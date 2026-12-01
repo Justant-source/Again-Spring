@@ -72,7 +72,7 @@ function formatTimeTo24h(
 }
 
 function formatScoreTooltip(row: MarketingHoldingRow): string {
-  return `조회 ${row.viewCount} · 댓글 ${row.commentCount} · 투표 ${row.voteCount}`;
+  return `실조회 ${row.viewCount} · 댓글 ${row.commentCount} · 투표 ${row.voteCount}`;
 }
 
 function statusBadgeClass(status: MarketingHoldingStatus): string {

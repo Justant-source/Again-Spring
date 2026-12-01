@@ -353,7 +353,9 @@ public class DashboardOpsService {
 
     /**
      * 핫 포스트: 최근 hours 시간 내 engagement score 상위 limit개
-     * score = vote_count * 3 + comment_count * 2 + view_count * 0.1
+     * score = vote_count * 3 + comment_count * 2 + human_views * 0.1
+     * view_count 응답 필드 = 실조회(post_views.viewer_class LIKE 'HUMAN%', 2026-12-01). 공개 카운터
+     * posts.view_count는 합성 조회가 섞여 있어 운영 통계에 쓰지 않는다.
      */
     public List<HotPostDto> getHotPosts(int hours, int limit) {
         int clampedHours = Math.max(1, Math.min(168, hours));
@@ -364,13 +366,15 @@ public class DashboardOpsService {
             SELECT p.id, p.title, p.author_id, u.synthetic,
                    COALESCE(vc.cnt,0) as vote_count,
                    COALESCE(cc.cnt,0) as comment_count,
-                   COALESCE(p.view_count,0) as view_count,
-                   (COALESCE(vc.cnt,0)*3 + COALESCE(cc.cnt,0)*2 + COALESCE(p.view_count,0)*0.1) as score,
+                   COALESCE(hv.cnt,0) as view_count,
+                   (COALESCE(vc.cnt,0)*3 + COALESCE(cc.cnt,0)*2 + COALESCE(hv.cnt,0)*0.1) as score,
                    p.created_at as created_at
             FROM posts p
             JOIN users u ON p.author_id = u.id
             LEFT JOIN (SELECT post_id, COUNT(*) cnt FROM votes GROUP BY post_id) vc ON vc.post_id=p.id
             LEFT JOIN (SELECT post_id, COUNT(*) cnt FROM post_comments WHERE deleted_at IS NULL GROUP BY post_id) cc ON cc.post_id=p.id
+            LEFT JOIN (SELECT post_id, COUNT(*) cnt FROM post_views WHERE viewer_class LIKE 'HUMAN%' GROUP BY post_id) hv
+                   ON hv.post_id = p.id COLLATE utf8mb4_uca1400_ai_ci
             WHERE p.created_at >= ? AND p.deleted_at IS NULL AND p.status != 'BLOCKED'
             ORDER BY score DESC
             LIMIT ?

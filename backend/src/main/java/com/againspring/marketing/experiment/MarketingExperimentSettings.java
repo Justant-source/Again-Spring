@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Optional;
 
 /** 포맷 실험 system_setting 읽기·쓰기. 기본값은 전부 꺼짐. */
 @Component
@@ -18,6 +19,15 @@ public class MarketingExperimentSettings {
     public static final String KEY_TOPIC_BIAS = "marketing.experiment.topic_bias_enabled";
     public static final String KEY_MIN_SAMPLES = "marketing.experiment.min_samples";
     public static final int DEFAULT_MIN_SAMPLES = 8;
+    /** arm 배정 방식: {@code ucb}(기본, 설계 §2.3) | {@code balanced}(§2.7 균등 무작위). */
+    public static final String KEY_ALLOCATION_MODE = "marketing.experiment.allocation_mode";
+    /** 사전 등록한 판정 표본 수(arm·플랫폼당 SCORED outcome). */
+    public static final String KEY_TARGET_OUTCOMES = "marketing.experiment.target_outcomes_per_arm";
+    /** 현재 실험 단계의 시작 시각(ISO-8601 UTC). 이 시각 이후 배정·outcome만 균형·판정에 쓴다. */
+    public static final String KEY_EPOCH = "marketing.experiment.epoch";
+    public static final String MODE_UCB = "ucb";
+    public static final String MODE_BALANCED = "balanced";
+    public static final int DEFAULT_TARGET_OUTCOMES = 30;
 
     private final SystemSettingRepository repo;
 
@@ -41,6 +51,46 @@ public class MarketingExperimentSettings {
                 }
             })
             .orElse(DEFAULT_MIN_SAMPLES);
+    }
+
+    /** 키가 없거나 모르는 값이면 {@code ucb} — 설정을 넣기 전 동작과 같다. */
+    public String allocationMode() {
+        return repo.findById(KEY_ALLOCATION_MODE)
+            .map(SystemSetting::getSettingValue)
+            .map(raw -> raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT))
+            .filter(MODE_BALANCED::equals)
+            .orElse(MODE_UCB);
+    }
+
+    public boolean isBalancedAllocation() {
+        return MODE_BALANCED.equals(allocationMode());
+    }
+
+    public int targetOutcomesPerArm() {
+        return repo.findById(KEY_TARGET_OUTCOMES)
+            .map(SystemSetting::getSettingValue)
+            .map(raw -> {
+                try {
+                    int v = (int) Math.round(Double.parseDouble(raw.trim()));
+                    return v < 1 ? DEFAULT_TARGET_OUTCOMES : v;
+                } catch (Exception e) {
+                    return DEFAULT_TARGET_OUTCOMES;
+                }
+            })
+            .orElse(DEFAULT_TARGET_OUTCOMES);
+    }
+
+    /** 단계 시작 시각. 키가 없거나 해석할 수 없으면 empty(호출 쪽이 기본 기간 창을 쓴다). */
+    public Optional<Instant> epoch() {
+        return repo.findById(KEY_EPOCH)
+            .map(SystemSetting::getSettingValue)
+            .flatMap(raw -> {
+                try {
+                    return Optional.of(Instant.parse(raw.trim()));
+                } catch (Exception e) {
+                    return Optional.empty();
+                }
+            });
     }
 
     @Transactional

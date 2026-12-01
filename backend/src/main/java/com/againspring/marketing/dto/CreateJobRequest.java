@@ -334,6 +334,14 @@ public class CreateJobRequest {
         @JsonProperty("auto_publish")
         private boolean autoPublish;
 
+        /**
+         * 테스트(렌더 전용) 잡이면 true. null이면 JSON에 나가지 않는다. 현재 ASM {@code JobOptions}는 모르는 필드를
+         * 무시하므로 동작 변화는 없고, ASM이 이 값으로 publish/republish를 거부하도록 확장할 수 있게 미리 보낸다.
+         */
+        @JsonProperty("test_render")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean testRender;
+
         /** {@code story_{localJobId}} — same value embedded in post_url query. */
         @JsonProperty("utm_campaign")
         private String utmCampaign;

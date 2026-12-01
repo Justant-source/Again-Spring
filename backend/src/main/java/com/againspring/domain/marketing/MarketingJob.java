@@ -186,6 +186,19 @@ public class MarketingJob {
     @Column(name = "format_arm", length = 32)
     private String formatArm;
 
+    /**
+     * 테스트(렌더 전용) 잡(V135). true면 어떤 경로로도 실제 플랫폼에 게시하지 않는다.
+     * 수동 생성(autoPublish=false)·테스트 탭 arm 렌더·일괄 테스트 렌더와 그 재시도/재구동 자식이 해당한다.
+     * {@link com.againspring.marketing.MarketingPublishGuard}가 게시 직전에 확인한다.
+     */
+    @Column(name = "test_job", nullable = false)
+    @Builder.Default
+    private Boolean testJob = false;
+
+    /** AS가 ASM 게시(publish/republish)를 마지막으로 요청한 시각(V135). 플랫폼별 burst 가드가 센다. */
+    @Column(name = "publish_requested_at")
+    private Instant publishRequestedAt;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

@@ -396,6 +396,24 @@ public class AsmClient {
     }
 
     /**
+     * X post stats by tweet id {@code POST /api/v1/stats/x-posts} (story-scoop originals — no ASM
+     * job behind them). Up to 10 posts per call; each post is up to three Playwright page loads.
+     */
+    public JsonNode collectXPostStats(JsonNode body) {
+        try {
+            return statsRestClient
+                .post()
+                .uri("/api/v1/stats/x-posts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(JsonNode.class);
+        } catch (Exception e) {
+            throw new AsmUnavailableException("Failed to collect X post stats: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * 계정 지표 {@code GET /api/v1/stats/accounts}.
      * 응답: {@code {"x":{followers,following},"youtube":{subscribers,views,videos},
      * "instagram":{followers,media_count},"errors":{platform:reason}}}.

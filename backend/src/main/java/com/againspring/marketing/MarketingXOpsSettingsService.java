@@ -42,6 +42,22 @@ public class MarketingXOpsSettingsService {
     /** CSV "HH:mm" (KST). DB-only key: not part of {@link XOpsSettings}, no admin UI. */
     public static final String KEY_ORIGINAL_POST_TIMES = "marketing.x.original_post_times";
     public static final String DEFAULT_ORIGINAL_POST_TIMES = "12:30,19:30";
+    /** {@code reply} | {@code profile}. DB-only key, no admin UI. */
+    public static final String KEY_ORIGINAL_LINK_PLACEMENT = "marketing.x.original_link_placement";
+    /** Daily original-post stats scrape. DB-only key, no admin UI. Missing row = on. */
+    public static final String KEY_ORIGINAL_STATS_ENABLED = "marketing.x.original_stats_enabled";
+
+    /** Where the story link of an original post goes. */
+    public enum OriginalLinkPlacement {
+        /** Link as a self-reply under the original (default). */
+        REPLY,
+        /** No link reply; readers reach the site through the profile link only. */
+        PROFILE;
+
+        static OriginalLinkPlacement parse(String raw) {
+            return raw != null && "profile".equalsIgnoreCase(raw.trim()) ? PROFILE : REPLY;
+        }
+    }
     public static final String KEY_OUTBOUND_PER_TICK = "marketing.x.outbound_per_tick";
     public static final String KEY_OUTBOUND_PER_ACCOUNT_DAILY_CAP = "marketing.x.outbound_per_account_daily_cap";
     public static final String KEY_INBOUND_PER_TICK = "marketing.x.inbound_per_tick";
@@ -206,6 +222,25 @@ public class MarketingXOpsSettingsService {
             .map(SystemSetting::getSettingValue)
             .orElse(null));
         return parsed.isEmpty() ? parseTimesCsv(DEFAULT_ORIGINAL_POST_TIMES) : parsed;
+    }
+
+    /** Unknown / missing value falls back to {@link OriginalLinkPlacement#REPLY}. */
+    @Transactional(readOnly = true)
+    public OriginalLinkPlacement originalLinkPlacement() {
+        return OriginalLinkPlacement.parse(systemSettingRepository
+            .findById(KEY_ORIGINAL_LINK_PLACEMENT)
+            .map(SystemSetting::getSettingValue)
+            .orElse(null));
+    }
+
+    /**
+     * X 원글 지표 수집(ASM Playwright로 X를 실제로 연다) 스위치. 행이 없으면 꺼짐 —
+     * 운영자가 켜기로 결정할 때까지 보류(2026-12-01). 켜기: {@code system_setting}에
+     * {@code marketing.x.original_stats_enabled=true} 행 추가.
+     */
+    @Transactional(readOnly = true)
+    public boolean originalStatsEnabled() {
+        return readBool(KEY_ORIGINAL_STATS_ENABLED, false);
     }
 
     static java.util.List<LocalTime> parseTimesCsv(String csv) {

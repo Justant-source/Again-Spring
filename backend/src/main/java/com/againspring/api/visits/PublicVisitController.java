@@ -133,11 +133,16 @@ public class PublicVisitController {
     }
 
     /**
-     * UA·국가 분류 후, 해외 사람 후보만 직전 스캐너 행을 한 번 조회해 의심 여부를 정한다.
+     * UA·국가 분류 후, utm_source/referrer 모순 후보는 visitor_key 첫 행 여부를,
+     * 해외 사람 후보는 직전 스캐너 행을 한 번 조회해 의심 여부를 정한다.
      * 조회 실패가 방문 기록을 막지 않도록 예외는 삼키고 기본 분류를 쓴다.
      */
     private VisitorClassifier.Classification classify(VisitRequest req, String userAgent, String country) {
         VisitorClassifier.Classification base = visitorClassifier.classify(userAgent, country);
+        if (visitorClassifier.needsUtmReferrerCheck(
+                base, req.utmSource, req.referrer, visitorClassifier.deviceType(userAgent))) {
+            return classifyUtmReferrerContradiction(req, base);
+        }
         if (!visitorClassifier.needsScannerProximityCheck(base, req.referrer)) {
             return base;
         }
@@ -153,6 +158,27 @@ public class PublicVisitController {
             return visitorClassifier.applyScannerProximity(base, nearby, byCampaign);
         } catch (Exception e) {
             log.warn("scanner proximity lookup failed: {}", e.toString());
+            return base;
+        }
+    }
+
+    /**
+     * utm_source/referrer 모순 후보: 이 visitor_key의 첫 행일 때만 의심으로 바꾼다.
+     * visitor_key가 없으면 "새 키"를 확인할 수 없으므로 바꾸지 않는다. 조회 실패 시 기본 분류.
+     *
+     * <p>쌍둥이 자동 접속은 여기서 판정하지 않는다 — 두 요청이 1초 안에 동시에 들어와 서로를 못 본다.
+     * {@link com.againspring.service.acquisition.VisitReclassifyService}가 저장 뒤에 묶어서 재분류한다.
+     */
+    private VisitorClassifier.Classification classifyUtmReferrerContradiction(
+            VisitRequest req, VisitorClassifier.Classification base) {
+        if (req.visitorKey == null || req.visitorKey.isBlank()) {
+            return base;
+        }
+        try {
+            boolean firstRow = !visitEventRepository.existsByVisitorKey(req.visitorKey);
+            return visitorClassifier.applyUtmReferrerContradiction(base, req.utmSource, req.referrer, firstRow);
+        } catch (Exception e) {
+            log.warn("visitor key lookup failed: {}", e.toString());
             return base;
         }
     }

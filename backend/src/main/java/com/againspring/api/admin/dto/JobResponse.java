@@ -31,6 +31,8 @@ public class JobResponse {
     private Double progress;
     private List<String> targets;
     private Boolean autoPublish;
+    /** 테스트(렌더 전용) 잡 — 게시 승인·게시 재시도가 409로 거부된다(V135). */
+    private Boolean testJob;
     private Map<String, Object> artifacts;
     private List<Map<String, Object>> publications;
     private String errorMessage;
@@ -100,6 +102,7 @@ public class JobResponse {
             .progress(job.getProgress())
             .targets(targets)
             .autoPublish(job.getAutoPublish())
+            .testJob(job.getTestJob())
             .artifacts(artifacts)
             .publications(publications)
             .errorMessage(job.getErrorMessage())

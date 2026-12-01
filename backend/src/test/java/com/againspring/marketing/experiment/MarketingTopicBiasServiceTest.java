@@ -40,7 +40,7 @@ class MarketingTopicBiasServiceTest {
     }
 
     private void rows(List<MarketingPublicationOutcome> rows) {
-        when(outcomeRepository.findByPlatformAndStatusAndPublishedAtGreaterThanEqual(
+        when(outcomeRepository.findByPlatformAndStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(
             eq("youtube_shorts"), eq("SCORED"), any())).thenReturn(rows);
     }
 

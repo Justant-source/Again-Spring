@@ -1,6 +1,6 @@
 ---
 title: L4 Data — environment variables
-last_updated: 2026-09-01
+last_updated: 2026-12-01
 ---
 
 # 환경 변수
@@ -109,7 +109,10 @@ last_updated: 2026-09-01
 |---|---|---|
 | `marketing.experiment.enabled` | `false` | 영상 자동 게시 잡에 포맷 arm 배정. 꺼짐 = `format_arm` NULL, 기존 동작 |
 | `marketing.experiment.topic_bias_enabled` | `false` | 소재 선택 점수에 성과 기반 주제 배수(0.5~2.0) 적용 |
-| `marketing.experiment.min_samples` | `8` | arm 배정 시 arm당 최소 배정 수(최근 30일). 이 수를 채운 뒤 UCB1로 고른다 |
+| `marketing.experiment.min_samples` | `8` | arm 배정 시 arm당 최소 배정 수(최근 30일). 이 수를 채운 뒤 UCB1로 고른다 (`allocation_mode=ucb`일 때만) |
+| `marketing.experiment.allocation_mode` | V133 시드 `balanced` (키 없으면 `ucb`) | `balanced` = 성과를 보지 않는 블록 무작위 균등 배정. `ucb` = 표본 채우기 → UCB1 |
+| `marketing.experiment.target_outcomes_per_arm` | `30` | 사전 등록한 판정 표본 수(arm·플랫폼당 SCORED outcome). 어드민 현황 `progress.reached` 기준 |
+| `marketing.experiment.epoch` | V133 적용 시각 | 현재 실험 단계 시작(ISO-8601 UTC). 이 시각 이후 배정·outcome만 균형·진행 집계에 쓴다. 키가 없으면 최근 30일(배정)·60일(outcome) |
 
 상세 `docs/shared/marketing/10-context.md` 반응 루프.
 
@@ -351,6 +354,10 @@ dev 갱신을 되돌린다. 상세: `docs/ai-user/60-runtime/operations.md` §7)
 - Instagram/Meta `app_id`·`app_secret`·`access_token`은 **env에 두지 않음** — ASM `instagram_reels` credential(AES-256-GCM)만. 상세 [`docs/shared/marketing/credentials.md`](../shared/marketing/40-data/credentials.md)
 - ASM 런타임 (`ASM_BEARER_TOKEN`, `ASM_CALLBACK_TOKEN`, `WAGGLEBOT_API_KEY`, ASM `ANTHROPIC_API_KEY`) → ASM `system_secret`. ASM `.env`에는 `ASM_DATABASE_URL` + `ASM_CREDENTIAL_KEY`만.
 - ASM 로컬 mp4 보존: `VIDEO_RETENTION_DAYS`(기본 30) · `VIDEO_RETENTION_POLL_INTERVAL_SECONDS`(기본 3600). AS env가 아님. 정책 [`docs/shared/marketing/youtube-shorts-strategy.md`](../shared/marketing/70-policy/youtube-shorts-strategy.md).
+- 마케팅 게시 관문(`MarketingPublishGuard`, V135). 테스트 잡(`marketing_job.test_job=1`)은 아래 값과 무관하게 항상 게시 차단.
+  - `MARKETING_PUBLISH_GUARD_AS_GATED`(기본 `true`) — `true`면 ASM에 `auto_publish=false`로 잡을 만들고 AS 폴링(15초)이 관문을 거쳐 `POST /jobs/{id}/publish`를 트리거한다. `false`면 예전처럼 ASM이 READY 직후 스스로 게시하고 burst 상한은 AS 트리거 게시(게시 승인·재시도)에만 걸린다.
+  - `MARKETING_PUBLISH_BURST_ENABLED`(기본 `true`) · `MARKETING_PUBLISH_BURST_WINDOW_MINUTES`(기본 `60`) · `MARKETING_PUBLISH_BURST_MAX_PER_WINDOW`(기본 `3`, 영상·피드) · `MARKETING_PUBLISH_BURST_X_THREAD_MAX_PER_WINDOW`(기본 `4`).
+    플랫폼별로 최근 창 안에 `publish_requested_at`이 찍힌 잡 수가 상한 이상이면 게시를 보류한다(잡은 READY 유지, 창이 비면 다음 폴링이 게시). 근거: prod 2026-09-15~12-01 `scheduled_publish_at` 60분 최대치 = 영상·피드 3, x_thread 4. 2026-11-21 YouTube 31분 7건은 4건째부터 보류된다.
 - `MARKETING_TELEGRAM_BUTTONS_ENABLED` — 마케팅 실패 알림 메시지에 인라인 버튼(재구동/무시) 표시 여부. 기본값 `false` (안전 장치).
   `true`일 때 Telegram 인라인 버튼 클릭 → ASM webhook → AS `/api/admin/marketing/jobs/redrive` API 호출. 
   상세: [`docs/shared/marketing/api.md`](../shared/marketing/50-api.md) §1.6 및 `TelegramNotifier`·`MarketingJobService.buildFailureAlertMarkup()`.

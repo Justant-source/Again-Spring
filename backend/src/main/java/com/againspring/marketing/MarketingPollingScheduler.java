@@ -170,6 +170,10 @@ public class MarketingPollingScheduler {
                 try {
                     marketingJobService.triggerPublish(due.getId());
                     log.info("Triggered immediate auto-publish for marketing job {}", due.getId());
+                } catch (MarketingPublishBlockedException e) {
+                    // 잡은 READY 그대로. burst면 창이 비는 다음 폴링에서 다시 시도한다(30분 넘으면 지연 알림).
+                    log.info("Publish of marketing job {} held by guard ({}): {}",
+                        due.getId(), e.getReason(), e.getMessage());
                 } catch (Exception e) {
                     log.warn("Failed to trigger scheduled publish for job {}: {}",
                         due.getId(), e.getMessage());
@@ -245,6 +249,9 @@ public class MarketingPollingScheduler {
         try {
             marketingJobService.triggerPublish(job.getId());
             log.info("Immediately triggered READY marketing job {}", job.getId());
+        } catch (MarketingPublishBlockedException e) {
+            log.info("Publish of READY marketing job {} held by guard ({}): {}",
+                job.getId(), e.getReason(), e.getMessage());
         } catch (Exception e) {
             log.warn("Failed to immediately trigger READY job {}: {}", job.getId(), e.getMessage());
             handlePublishTriggerFailure(job, e);

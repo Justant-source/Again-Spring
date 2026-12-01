@@ -20,7 +20,9 @@ import java.util.List;
 /**
  * Story-scoop original posts at the KST slots in {@code marketing.x.original_post_times}
  * (fallback 12:30,19:30). The body carries no link (links cut reach); the story link is posted
- * as a self-reply after the original succeeds. Alternates opinion / question posts. Default off.
+ * as a self-reply after the original succeeds ({@code marketing.x.original_link_placement=reply},
+ * default) or left out so readers go through the profile link ({@code profile}). The placement and
+ * the reply id are stamped on the ledger row. Alternates opinion / question posts. Default off.
  * Do not enable in prod before the 95% mimicry gate.
  */
 @Slf4j
@@ -97,7 +99,8 @@ public class XOriginalPostService {
             if (summary.isBlank()) {
                 continue;
             }
-            String link = MarketingUtmUrls.buildUrl(post.getId(), "x", "story_scoop");
+            String link = MarketingUtmUrls.buildPlacedUrl(post.getId(), "x",
+                MarketingUtmUrls.CAMPAIGN_STORY_SCOOP, MarketingUtmUrls.PLACEMENT_REPLY);
             attempts++;
             XCommentComposer.Draft draft = composeOriginal(summary, kind);
             if (draft == null || draft.skip() || draft.body() == null || draft.body().isBlank()) {
@@ -124,7 +127,11 @@ public class XOriginalPostService {
                         now,
                         refPostId);
                     telegramNotifier.send(XOpsTelegramAlerts.originalPosted(result, link, text));
-                    postLinkReply(result.tweetId(), link, post.getId());
+                    MarketingXOpsSettingsService.OriginalLinkPlacement placement = linkPlacement();
+                    String linkTweetId = placement == MarketingXOpsSettingsService.OriginalLinkPlacement.PROFILE
+                        ? null
+                        : postLinkReply(result.tweetId(), link, post.getId());
+                    recordLink(result.tweetId(), placement, linkTweetId);
                     return;
                 }
                 ledger.recordFailed(XOpsAction.Kind.ORIGINAL, sentinel, "PUBLISH_FAILED", now);
@@ -138,19 +145,47 @@ public class XOriginalPostService {
         ledger.recordSkipped(XOpsAction.Kind.ORIGINAL, sentinel, "NO_MATERIAL", now);
     }
 
-    /** Link self-reply. Failure never affects the already-recorded original. */
-    private void postLinkReply(String originalTweetId, String link, String postId) {
+    /** Missing / unreadable setting → REPLY (the behaviour since 2026-11-21). */
+    private MarketingXOpsSettingsService.OriginalLinkPlacement linkPlacement() {
+        try {
+            MarketingXOpsSettingsService.OriginalLinkPlacement p = settingsService.originalLinkPlacement();
+            return p != null ? p : MarketingXOpsSettingsService.OriginalLinkPlacement.REPLY;
+        } catch (Exception e) {
+            log.warn("[x-original] link placement read failed, using REPLY: {}", e.getMessage());
+            return MarketingXOpsSettingsService.OriginalLinkPlacement.REPLY;
+        }
+    }
+
+    /** Ledger stamp for the stats report. Failure never affects the already-recorded original. */
+    private void recordLink(String originalTweetId,
+        MarketingXOpsSettingsService.OriginalLinkPlacement placement, String linkTweetId) {
+        try {
+            ledger.recordOriginalLink(originalTweetId, placement.name(), linkTweetId);
+        } catch (Exception e) {
+            log.warn("[x-original] link stamp failed tweetId={}: {}", originalTweetId, e.getMessage());
+        }
+    }
+
+    /**
+     * Link self-reply. Failure never affects the already-recorded original.
+     *
+     * @return the reply tweet id, or null when the reply was not posted
+     */
+    private String postLinkReply(String originalTweetId, String link, String postId) {
         if (originalTweetId == null || originalTweetId.isBlank()) {
             log.warn("[x-original] no tweetId, link reply skipped postId={}", postId);
-            return;
+            return null;
         }
         try {
             AsmClient.XPublishResult r = asmClient.publishX(linkReplyText(link), originalTweetId, null, null);
             if (r == null || !r.ok()) {
                 log.warn("[x-original] link reply not ok postId={}", postId);
+                return null;
             }
+            return r.tweetId();
         } catch (Exception e) {
             log.warn("[x-original] link reply failed postId={}: {}", postId, e.getMessage());
+            return null;
         }
     }
 

@@ -60,6 +60,7 @@ public class CommunityPostController {
     private final com.againspring.repository.community.PostRepository postRepository;
     private final BotWriteIdempotencyService botWriteIdempotencyService;
     private final PromoTitleService promoTitleService;
+    private final com.againspring.service.acquisition.VisitorClassifier visitorClassifier;
 
     /**
      * 포스트 생성 — 원문 즉시 등록 + VoteOption 저장
@@ -276,13 +277,19 @@ public class CommunityPostController {
     @Operation(summary = "조회수 기록")
     public ResponseEntity<Map<String, Long>> recordView(
             @PathVariable String id,
-            @RequestBody Map<String, String> body) {
+            @RequestBody Map<String, String> body,
+            jakarta.servlet.http.HttpServletRequest httpReq) {
 
         String deviceId = body.get("deviceId");
         if (deviceId == null || deviceId.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        long viewCount = viewService.recordViewAndGetCount(id, deviceId);
+        // 조회자 분류(UA·국가)를 함께 남긴다. 조회수는 그대로 오르고, 실조회만 따로 셀 수 있게 된다.
+        // 2026-11 비합성 조회 545건 중 사람 분류는 51건뿐이었다(ASM 캡처 216 · 링크 검사기 275).
+        String viewerClass = visitorClassifier
+            .classify(httpReq.getHeader("User-Agent"), visitorClassifier.country(httpReq))
+            .visitorClass().name();
+        long viewCount = viewService.recordViewAndGetCount(id, deviceId, viewerClass);
         return ResponseEntity.ok(Map.of("viewCount", viewCount));
     }
 

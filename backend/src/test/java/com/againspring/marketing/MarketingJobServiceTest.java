@@ -43,6 +43,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -100,6 +101,9 @@ class MarketingJobServiceTest {
 
     @Mock
     com.againspring.marketing.experiment.MarketingFormatArmService formatArmService;
+
+    @Mock
+    MarketingPublishGuard publishGuard;
 
     @InjectMocks
     MarketingJobService marketingJobService;
@@ -1932,6 +1936,7 @@ class MarketingJobServiceTest {
         assertThat(json).doesNotContain("format_arm").doesNotContain("comment_count").doesNotContain("outro_mode");
         assertThat(job.getFormatArm()).isNull();
         assertThat(req.getBrief().getMaxDurationReelsSec()).isEqualTo(30);
+        assertThat(req.getBrief().getPostUrl()).endsWith("utm_content=" + TEST_POST_ID + "_master");
         verify(videoVariantService).generate(
             any(), any(), any(), any(), eq(true), eq(false), any());
     }
@@ -1958,6 +1963,8 @@ class MarketingJobServiceTest {
             any(), any(), any(), any(), eq(false), eq(true), any(), eq("dilemma"));
         String json = new ObjectMapper().writeValueAsString(req);
         assertThat(json).contains("\"format_arm\":\"dilemma\"").contains("\"comment_count\":1");
+        // arm 키가 영상 링크의 utm_content에 붙는다(방문의 arm별 귀속).
+        assertThat(req.getBrief().getPostUrl()).endsWith("utm_content=" + TEST_POST_ID + "_master.dilemma");
     }
 
     @Test
@@ -2076,5 +2083,148 @@ class MarketingJobServiceTest {
         assertThat(req.getOptions().getFormatArm()).isEqualTo("reaction_reveal");
         verify(videoVariantService).generate(
             any(), any(), any(), any(), eq(true), eq(false), any(), eq("dilemma"));
+    }
+
+    // ── 테스트 잡 게시 차단 + burst 가드 (V135) ─────────────────────────────────
+
+    @Test
+    void createJob_manualNonAutoPublish_isPersistedAsTestJob_andFlaggedToAsm() throws Exception {
+        stubVideoJob("youtube_shorts");
+
+        MarketingJob job = marketingJobService.createJob(TEST_POST_ID, List.of("youtube_shorts"), false, null);
+
+        assertThat(job.getTestJob()).isTrue();
+        assertThat(job.getAutoPublish()).isFalse();
+        CreateJobRequest req = sentRequest();
+        assertThat(req.getOptions().isAutoPublish()).isFalse();
+        assertThat(req.getOptions().getTestRender()).isTrue();
+    }
+
+    @Test
+    void createJob_autoPublish_isNotTestJob_andOmitsTestRender() throws Exception {
+        stubVideoJob("youtube_shorts");
+
+        MarketingJob job = marketingJobService.createJob(
+            TEST_POST_ID, List.of("youtube_shorts"), true, "system:holding-commit-trigger");
+
+        assertThat(job.getTestJob()).isFalse();
+        assertThat(job.getAutoPublish()).isTrue();
+        assertThat(sentRequest().getOptions().getTestRender()).isNull();
+    }
+
+    @Test
+    void createJob_asGated_keepsLocalAutoPublishButAsmDoesNotSelfPublish() throws Exception {
+        stubVideoJob("youtube_shorts");
+        when(publishGuard.isAsGated()).thenReturn(true);
+
+        MarketingJob job = marketingJobService.createJob(
+            TEST_POST_ID, List.of("youtube_shorts"), true, "system:holding-commit-trigger");
+
+        // AS 폴링이 READY 잡을 관문을 거쳐 트리거하도록 로컬은 autoPublish=true, ASM은 auto_publish=false.
+        assertThat(job.getAutoPublish()).isTrue();
+        assertThat(sentRequest().getOptions().isAutoPublish()).isFalse();
+    }
+
+    @Test
+    void createTestJobWithArm_isPersistedAsTestJob() throws Exception {
+        stubVideoJob("youtube_shorts");
+        when(formatArmService.find("short_reveal")).thenReturn(Optional.of(
+            arm("short_reveal", "marketing_hook_a", "narrative", 0, "vote_reveal", 25)));
+
+        MarketingJob job = marketingJobService.createTestJobWithArm(
+            TEST_POST_ID, List.of("youtube_shorts"), "preview-batch", "short_reveal");
+
+        assertThat(job.getTestJob()).isTrue();
+        assertThat(sentRequest().getOptions().getTestRender()).isTrue();
+    }
+
+    @Test
+    void regenerateJob_ofTestJobEvenWithAutoPublishTrue_staysTestAndNonPublishing() throws Exception {
+        // 3d7cca25 이전 결함 재현: 테스트 잡 계보인데 autoPublish=true로 저장돼 있어도 자식은 테스트로 남는다.
+        stubVideoJob("youtube_shorts");
+        MarketingJob previous = MarketingJob.builder()
+            .id(9L).postId(TEST_POST_ID).status("FAILED").failureCode("VARIANT_LLM_ERROR")
+            .generationAttempt(1).targets("[\"youtube_shorts\"]").autoPublish(true).testJob(true)
+            .renderProfile("marketing_hook_a").build();
+        when(marketingJobRepository.findById(9L)).thenReturn(Optional.of(previous));
+        when(objectMapper.readValue(anyString(), any(TypeReference.class))).thenReturn(List.of("youtube_shorts"));
+
+        MarketingJob child = marketingJobService.regenerateJob(9L, "system:auto-retry");
+
+        assertThat(child.getTestJob()).isTrue();
+        assertThat(child.getAutoPublish()).isFalse();
+        assertThat(sentRequest().getOptions().isAutoPublish()).isFalse();
+    }
+
+    @Test
+    void redriveJobs_recreateOfTestJob_staysTest() throws Exception {
+        stubVideoJob("youtube_shorts");
+        MarketingJob source = MarketingJob.builder()
+            .id(11L).postId(TEST_POST_ID).status("FAILED").failureCode("ASM_TIMEOUT")
+            .generationAttempt(1).targets("[\"youtube_shorts\"]").autoPublish(true).testJob(true)
+            .build();
+        when(marketingJobRepository.findById(11L)).thenReturn(Optional.of(source));
+        when(marketingJobRepository.findByRetryOfJobId(11L)).thenReturn(List.of());
+        when(objectMapper.readValue(anyString(), any(TypeReference.class))).thenReturn(List.of("youtube_shorts"));
+
+        List<Map<String, Object>> results = marketingJobService.redriveJobs(List.of(11L), false, "admin:redrive");
+
+        assertThat(results.get(0).get("action")).isEqualTo("RECREATED");
+        assertThat(sentRequest().getOptions().isAutoPublish()).isFalse();
+        assertThat(sentRequest().getOptions().getTestRender()).isTrue();
+    }
+
+    @Test
+    void triggerPublish_blockedByGuard_neverCallsAsmPublish() {
+        MarketingJob job = MarketingJob.builder()
+            .id(700L).remoteJobId("asm-test").postId(TEST_POST_ID).status("READY")
+            .targets("[\"youtube_shorts\"]").autoPublish(false).testJob(true).build();
+        when(marketingJobRepository.findById(700L)).thenReturn(Optional.of(job));
+        doThrow(new MarketingPublishBlockedException(
+            MarketingPublishBlockedException.Reason.TEST_JOB, null, "test job"))
+            .when(publishGuard).assertPublishable(eq(job), any(Instant.class));
+
+        assertThatThrownBy(() -> marketingJobService.triggerPublish(700L))
+            .isInstanceOf(MarketingPublishBlockedException.class);
+
+        verify(asmClient, never()).publish(anyString());
+        assertThat(job.getPublishRequestedAt()).isNull();
+        assertThat(job.getStatus()).isEqualTo("READY");
+    }
+
+    @Test
+    void triggerPublish_allowed_recordsPublishRequestedAtBeforeAsmCall() throws Exception {
+        MarketingJob job = MarketingJob.builder()
+            .id(701L).remoteJobId("asm-ok").postId(TEST_POST_ID).status("READY")
+            .targets("[\"youtube_shorts\"]").autoPublish(true).build();
+        when(marketingJobRepository.findById(701L)).thenReturn(Optional.of(job));
+        when(marketingJobRepository.save(any(MarketingJob.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(asmClient.publish("asm-ok")).thenAnswer(inv -> {
+            assertThat(job.getPublishRequestedAt()).isNotNull();
+            return AsmJobView.builder().status("PUBLISHING")
+                .publications(List.of(Map.of("platform", "youtube_shorts", "state", "PUBLISHING"))).build();
+        });
+        doReturn("[]").when(objectMapper).writeValueAsString(any());
+
+        marketingJobService.triggerPublish(701L);
+
+        verify(publishGuard).assertPublishable(eq(job), any(Instant.class));
+        verify(asmClient).publish("asm-ok");
+        assertThat(job.getPublishRequestedAt()).isNotNull();
+    }
+
+    @Test
+    void republishJob_ofTestJob_blockedBeforeAsm() {
+        MarketingJob job = MarketingJob.builder()
+            .id(702L).remoteJobId("asm-test2").postId(TEST_POST_ID).status("FAILED")
+            .targets("[\"youtube_shorts\"]").autoPublish(false).testJob(true).build();
+        doThrow(new MarketingPublishBlockedException(
+            MarketingPublishBlockedException.Reason.TEST_JOB, null, "test job"))
+            .when(publishGuard).assertPublishable(eq(job), any(Instant.class));
+
+        assertThatThrownBy(() -> marketingJobService.republishJob(job))
+            .isInstanceOf(MarketingPublishBlockedException.class);
+
+        verify(asmClient, never()).republish(anyString());
     }
 }

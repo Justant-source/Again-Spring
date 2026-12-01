@@ -36,7 +36,7 @@
 | 텔레그램 | 발행 후 N시간(기본 24h) 신규 댓글 → WaggleBot 텔레그램 · 수동 답글 | [`architecture.md`](20-containers.md) |
 | **유입 계측** | 전 페이지뷰 기록 · 봇 분리 · `as_utm` first-touch → 가입 채널 귀속 · 어드민 퍼널 화면 | [`acquisition-measurement.md`](40-data/acquisition-measurement.md) |
 | **검색 기반** | robots·sitemap(348 URL)·홈/광장 SSR·구글(DNS)/네이버(HTML 파일) 소유확인 | [`seo.md`](70-policy/seo.md) |
-| **클릭 경로** | YT = **채널 프로필 링크가 유일**(설명란·고정댓글 불가) · X = 링크를 **첫 답글**에 · IG = 프로필 | [`youtube-shorts-strategy.md`](70-policy/youtube-shorts-strategy.md) §5.2 · [`x-thread-strategy.md`](70-policy/x-thread-strategy.md) |
+| **클릭 경로** | YT = 채널 프로필 링크가 유일(설명란·고정댓글 불가). **YT의 목표는 구독·채널 성장이며 사이트 방문으로 판정하지 않는다(2026-12-01, §0)** · X = 링크를 **첫 답글**에 · IG = 프로필 | [`youtube-shorts-strategy.md`](70-policy/youtube-shorts-strategy.md) §5.2 · [`x-thread-strategy.md`](70-policy/x-thread-strategy.md) |
 | 고지 | **2027-01**까지 AI/합성 고지 없음 · 배심원 카피 금지 | 본 절 |
 
 ---
@@ -97,6 +97,12 @@ POST /api/v1/jobs → [Again-Spring-Marketing (ASM)]
 1. `marketing.experiment.enabled=false`면 배정하지 않는다(`format_arm` NULL, 현행 동작 그대로). 켜진 arm이 없거나 영상 플랫폼이 아니어도 배정 없음. 켜진 arm이 하나뿐이면 그 arm.
 2. 켜진 arm 중 최근 30일 배정 수가 `marketing.experiment.min_samples`(기본 8) 미만이거나 채점 건수가 0인 arm이 있으면, 배정 수가 가장 적은 arm(동률은 key 사전순).
 3. 모두 채웠으면 UCB1: `meanReward + sqrt(2*ln(N)/n)`이 가장 큰 arm. `n` = 해당 arm의 최근 60일 채점 건수, `N` = 그 합.
+
+위 2~3은 `marketing.experiment.allocation_mode=ucb`(코드 기본값)일 때다. **`balanced`(V133 시드, 2026-12-01 재설계)면 성과를 보지 않고 블록 무작위로 균등 배정한다**: `marketing.experiment.epoch` 이후 해당 플랫폼의 살아 있는 배정 수(`auto_publish=1`, `status <> 'FAILED'`)가 가장 적은 arm들 가운데 하나를 무작위로 고른다. 사전 등록한 판정 시점(arm당 SCORED `target_outcomes_per_arm`=30건)까지 이 방식을 쓴다. 근거·판정 규칙: [`docs/_active/marketing-breakout-loop.md`](../../_active/marketing-breakout-loop.md) §2.7·§2.9.
+
+**통계에서 빼는 표본**: `marketing_publication_outcome.excluded=1`인 행은 arm 통계·UCB·주제 편향·기준선 중앙값·어드민 현황에서 빠진다. 사유는 `TEST_RETRY`(테스트 잡의 자동 재시도가 게시됨)와 `MANUAL_ARM`(자동 게시가 아닌 arm 잡)이다. 채점할 때 `MarketingOutcomeService`가 표시한다.
+
+**방문의 arm별 귀속**: arm 잡의 영상 링크는 `utm_content=<placement>.<armKey>`다(예: `{postId}_master.short_reveal`). 규약 전문은 [`50-api.md` §2.1 UTM](50-api.md).
 
 실험 프로필(`marketing_hook_b/c`)은 arm이 정한 경우에만 자동 게시를 허용한다. arm 없이 들어온 요청은 지금처럼 400으로 거부한다. arm 적용 동작의 세부는 `MarketingJobService`가 권위본이다(배선 진행 중).
 
@@ -223,6 +229,12 @@ remote job ID를 계속 조회하며, 나중에 `READY`가 되면 그 폴링 주
 
 `scheduled_publish_at`은 **DB NOT NULL**이다(2026-08-15, `V117`). 값은 잡 생성 시각이며
 **자동 발행을 게이팅하지 않는다** — `auto_publish=true` 잡은 READY 도달 즉시 게시한다.
+
+**게시 관문 (2026-12-01, V135, `MarketingPublishGuard`)** — AS의 모든 ASM 게시 요청(자동 트리거·게시 승인·게시 재시도)이 지난다.
+① 테스트 잡(`test_job=1`: 수동 생성 `autoPublish=false`·테스트 탭 arm·`preview-batch`와 그 재시도/재구동 자식)은 영구 차단.
+② 플랫폼별 burst 상한: 최근 60분에 게시 요청 3건(x_thread 4건) 이상이면 보류(READY 유지, 다음 폴링 재시도).
+기본 `as-gated=true`라 ASM에는 `auto_publish=false`로 만들고, 게시는 AS 폴링이 관문을 거쳐 트리거한다(지연 ≤ 폴링 15초).
+계기: 2026-11-21 17:28~17:59 KST 테스트 잡의 자동 재시도 자식 7건이 31분 안에 YouTube에 실게시·삭제됨. 설정: `docs/env/40-data.md`.
 저녁 고정 슬롯·다음날 이월은 폐기했다(2026-08-16).
 
 ---

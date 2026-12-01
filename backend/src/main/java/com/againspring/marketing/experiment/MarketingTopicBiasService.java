@@ -56,7 +56,7 @@ public class MarketingTopicBiasService {
     public List<TopicCell> cells() {
         Instant since = Instant.now(clock).minus(Duration.ofDays(WINDOW_DAYS));
         List<MarketingPublicationOutcome> all = outcomeRepository
-            .findByStatusAndPublishedAtGreaterThanEqual(MarketingPublicationOutcome.SCORED, since).stream()
+            .findByStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(MarketingPublicationOutcome.SCORED, since).stream()
             .filter(o -> o.getReward() != null).toList();
         Map<String, Double> platformMean = new LinkedHashMap<>();
         all.stream().map(MarketingPublicationOutcome::getPlatform).distinct().forEach(p ->
@@ -87,7 +87,7 @@ public class MarketingTopicBiasService {
 
     private List<MarketingPublicationOutcome> load(String platform) {
         Instant since = Instant.now(clock).minus(Duration.ofDays(WINDOW_DAYS));
-        return outcomeRepository.findByPlatformAndStatusAndPublishedAtGreaterThanEqual(
+        return outcomeRepository.findByPlatformAndStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(
                 platform, MarketingPublicationOutcome.SCORED, since).stream()
             .filter(o -> o.getReward() != null).toList();
     }

@@ -58,7 +58,7 @@ class AdminMarketingExperimentControllerTest {
             new FormatArm("dilemma", "marketing_hook_a", "dilemma", 0, "vote_reveal", 30, false, "d2")));
         when(armRepository.countAssignedSince(eq("baseline"), any())).thenReturn(12L);
         when(armRepository.countAssignedSince(eq("dilemma"), any())).thenReturn(0L);
-        when(outcomeRepository.findByStatusAndPublishedAtGreaterThanEqual(eq("SCORED"), any())).thenReturn(List.of(
+        when(outcomeRepository.findByStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(eq("SCORED"), any())).thenReturn(List.of(
             MarketingPublicationOutcome.builder().formatArm("baseline").reward(1.0).breakout(false).build(),
             MarketingPublicationOutcome.builder().formatArm("baseline").reward(3.0).breakout(true).build()));
         when(topicBiasService.cells()).thenReturn(List.of());

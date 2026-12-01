@@ -1,11 +1,11 @@
 ---
 title: L4 Data — MariaDB 스키마 · Flyway
-last_updated: 2026-09-01
+last_updated: 2026-12-01
 ---
 
 # 데이터베이스 스키마 (MariaDB 11)
 
-> last-verified: 2026-10-08 · code-ref: `backend/src/main/resources/db/migration/V48~V132.sql` · `backend/.../domain/community/` · `backend/.../domain/marketing/` · `ai-user/orchestrator/src/main/resources/db/migration/V1~V13.sql`
+> last-verified: 2026-10-08 · code-ref: `backend/src/main/resources/db/migration/V48~V136.sql` · `backend/.../domain/community/` · `backend/.../domain/marketing/` · `ai-user/orchestrator/src/main/resources/db/migration/V1~V13.sql`
 >
 > 충돌 시 Flyway 마이그레이션 SQL이 우선. 이 ER은 코드 기준 현행 상태 반영.
 
@@ -153,16 +153,17 @@ CHARSET: `utf8mb4` / COLLATION: `utf8mb4_unicode_ci` / TIMEZONE: `UTC`
 | `encrypted_secret` | 앱 시크릿 AES-GCM vault (마케팅 제외) | `secret_key` VARCHAR(128) **V101** |
 | `system_setting` | KV 운영 설정. X 한도·스위치 `marketing.x.*` 포함. 어드민 저장 = 행 UPDATE, 커밋 없음 | `setting_key` VARCHAR(100) **V81** |
 | `marketing_holding` | 마케팅 대기 보드 (초안·순위 스냅샷) | `post_id` VARCHAR(32) PK **V102** |
-| `marketing_job` | ASM 마케팅 잡 | BIGINT auto · `requested_by` VARCHAR(128) · 품질 진단/재생성 추적 **V115** · 구조화 실패 계약 **V116** · `scheduled_publish_at` NOT NULL **V117** · 포맷 arm `format_arm` **V132** |
+| `marketing_job` | ASM 마케팅 잡 | BIGINT auto · `requested_by` VARCHAR(128) · 품질 진단/재생성 추적 **V115** · 구조화 실패 계약 **V116** · `scheduled_publish_at` NOT NULL **V117** · 포맷 arm `format_arm` **V132** · 테스트 잡 `test_job`·게시 요청 시각 `publish_requested_at` **V135** |
 | `marketing_format_arm` | 영상 포맷 arm 정의 (렌더 프로필·대본 스타일·댓글 수·아웃트로·길이 상한·켜짐) | `arm_key` VARCHAR(32) PK **V132** |
-| `marketing_publication_outcome` | 게시 48시간 성과 점수 (잡×플랫폼 1행, SCORED/MISSING) | BIGINT auto **V132** |
+| `marketing_publication_outcome` | 게시 48시간 성과 점수 (잡×플랫폼 1행, SCORED/MISSING). `excluded=1`은 통계 제외 **V133** | BIGINT auto **V132** |
 | `marketing_account_stats` | 계정 지표 일별 스냅샷 (팔로워·구독자) | BIGINT auto **V132** |
 | `marketing_generation_trace` | LLM 생성 기록 (프롬프트·응답·시봄이 선택) | BIGINT auto **V119** |
 | `marketing_publication_stats` | 플랫폼 참여 스냅샷 (X/IG/YT best-effort) | BIGINT auto **V110** |
 | `marketing_stats_event` | 통계 탭 활동 타임라인 (수집·제안·확정) | BIGINT auto **V111** |
 | `visit_events` | 방문 계측 (경로·UTM·referrer·봇 판정·고유방문자) | BIGINT auto · 유입 귀속 확장 **V120** |
 | `marketing_holding_exclusion` | 홀딩 풀 콘텐츠 가드 제외 사유 (조용한 누락 방지) | `post_id` VARCHAR(32) PK **V121** |
-| `x_ops_action` | X 성장 루프 원장 (ritual / inbound / outbound / original) | BIGINT auto · `ref_post_id` **V126** |
+| `x_ops_action` | X 성장 루프 원장 (ritual / inbound / outbound / original) | BIGINT auto · `ref_post_id` **V126** · 원글 링크 위치 `link_placement`·`link_tweet_id` **V136** |
+| `x_original_post_stats` | X 원글(사연 스쿱) 지표 스냅샷 (원글 노출·반응 + 링크 답글 노출·클릭) | BIGINT auto **V136** |
 | `x_comment_trace` | Justant-Bot 선댓글·대댓글 입력·모델 출력·게시 결과 | BIGINT auto **V127** |
 | `x_persona_example` | Justant-Bot 말투 코퍼스 (TIMELINE · TIMELINE_POST gold / DELETED_AUTO avoid) | BIGINT auto **V123** · 드릴 행 삭제 **V124** · source 코멘트 **V125** |
 | `x_persona_eval` | 페르소나 held-out 재현 채점 (28일 닮음 지표) | BIGINT auto **V125** |
@@ -447,13 +448,27 @@ MariaDB는 MySQL `FULLTEXT … WITH PARSER ngram` 미지원. 광장 검색용 �
 | `visitor_key` | VARCHAR(64) | **V120** | 1년 쿠키(`as_vid`). 고유 방문자·재방문 |
 | `user_agent` | VARCHAR(300) | **V120** | 봇 판정 근거 보존 — 규칙 변경 시 재분류용 |
 | `is_bot` | TINYINT(1) | **V120** | `VisitorClassifier` 판정. **집계는 항상 `is_bot=0` 필터** |
-| `visitor_class` | VARCHAR(32) NULL | **V130** | 방문자 분류(`VisitorClass`: HUMAN_KR/HUMAN_OVERSEAS/HUMAN_UNKNOWN_GEO/BOT_SELF/BOT_SCANNER/BOT_CRAWLER/BOT_SOCIAL_PREVIEW/BOT_AUTOMATION/SUSPECT_SCANNER_PROXY/UNKNOWN_LEGACY). `is_bot`은 이 값의 파생(HUMAN_*·UNKNOWN_LEGACY=0, 나머지=1). VARCHAR — ENUM 아님 |
-| `class_reason` | VARCHAR(80) NULL | **V130** | 분류 근거(`ua:<토큰>`, `geo:KR`, `scanner<=10s:campaign,no-referrer,overseas`, 백필=`bf:*`) |
+| `visitor_class` | VARCHAR(32) NULL | **V130** | 방문자 분류(`VisitorClass`: HUMAN_KR/HUMAN_OVERSEAS/HUMAN_UNKNOWN_GEO/BOT_SELF/BOT_SCANNER/BOT_CRAWLER/BOT_SOCIAL_PREVIEW/BOT_AUTOMATION/SUSPECT_SCANNER_PROXY/UNKNOWN_LEGACY). `is_bot`은 이 값의 파생(HUMAN_*·UNKNOWN_LEGACY=0, 나머지=1). VARCHAR — ENUM 아님. **V134**: 쌍둥이 자동 접속·유입 출처 모순 행을 국가와 무관하게 SUSPECT_SCANNER_PROXY로 백필 |
+| `class_reason` | VARCHAR(80) NULL | **V130** | 분류 근거(`ua:<토큰>`, `geo:KR`, `scanner<=10s:campaign,no-referrer,overseas`, `twin<=3s:campaign+path,new-key,desktop`, `utm-ref-mismatch:youtube+t.co,new-key,desktop`, 백필=`bf:*`) |
 | `country` | VARCHAR(8) | **V120** | `CF-IPCountry` 헤더 |
 | `device_type` | VARCHAR(16) | **V120** | mobile/tablet/desktop/unknown |
 | `user_id` | VARCHAR(32) | **V120** | 로그인·게스트 상태면 기록 (방문→투표→가입 연결) |
 
 인덱스: `visitor_key` · `(is_bot, occurred_at)` · `(utm_source, occurred_at)` · `(visitor_class, occurred_at)`(V130, 스캐너 근접 조회) · users `(acquisition_source, created_at)`
+
+### `post_views` (**V134** 조회자 분류)
+
+사연 조회 1건 = 1행(unique `(post_id, device_id)`). `ViewService`가 저장하고 `SyntheticViewReconcileService`가 합성 조회를 넣는다.
+
+| 컬럼 | 타입 | Flyway | 비고 |
+|---|---|---|---|
+| `id` | BIGINT PK | V58 | auto |
+| `post_id` | VARCHAR(32) | V58 | |
+| `device_id` | VARCHAR(64) | V58 | 브라우저 UUID. 합성 조회는 `synthetic-<postId>-<seq>` |
+| `viewed_at` | TIMESTAMP(3) | V58 | |
+| `viewer_class` | VARCHAR(32) NULL | **V134** | 조회자 분류. 값은 `VisitorClass` 이름과 같다(VARCHAR — ENUM 아님). 조회 요청의 UA·국가로 기록 시점에 정하고, 쌍둥이 접속의 조회는 `VisitReclassifyService`가 SUSPECT_SCANNER_PROXY로 바꾼다. NULL = 분류하지 못한 행(합성 조회 · 방문 계측 이전 조회 · 짝이 되는 방문 행이 없는 조회). **실조회 = `viewer_class LIKE 'HUMAN%'`**. `posts.view_count`와 불변식은 그대로 |
+
+`system_setting` 키(V134에서 시드하지 않음, 없으면 제외 없음): `acquisition.operator_visitor_keys` · `acquisition.operator_user_ids` — 퍼널 `realVisitors`에서 뺄 운영자 목록. 규칙: `docs/shared/marketing/40-data/acquisition-measurement.md` §2.6
 
 ---
 
@@ -559,7 +574,11 @@ MariaDB는 MySQL `FULLTEXT … WITH PARSER ngram` 미지원. 광장 검색용 �
 | **V119** | `marketing_generation_trace` — 영상 변형 단계에서 LLM 호출·시봄이 선택 이력 저장(프롬프트·응답·가드 로그 포함). **사연 본문은 30일 후 NULL이지만 trace에 영구 보관** |
 | **V130** | `visit_events.visitor_class`·`class_reason` 추가 + 과거 행 멱등 백필(`visitor_class IS NULL`만). UA 규칙은 `VisitorClassifier`와 동일한 SQL 사본, SUSPECT_SCANNER_PROXY는 자기조인. 백필 구간은 `VisitorClassBackfillIT`가 그대로 실행 |
 | **V131** | `x_follow_account`(팔로우한 계정별 팔로우 시각·출처·맞팔·팔로워 수·상대의 마지막 반응·언팔 기록, handle unique) + `x_follow_event`(IN/OUT 교환 로그, unique `(handle,direction,kind,occurred_at)`). 7일 무반응 대형 계정 새벽 정리용 — 정책: `justant-bot-x-ops.md` |
+| **V133** | 포맷 실험 재설계. `marketing_publication_outcome.excluded` TINYINT(1) NOT NULL DEFAULT 0 · `exclude_reason` VARCHAR(32) NULL(`TEST_RETRY`\|`MANUAL_ARM`) — 통계에서 빼는 표본 표시(행은 남김). 기존 행 표시: 자동 게시 잡인데 재시도 원본이 자동 게시가 아닌 것(`TEST_RETRY`, 2026-11-21 오게시 7행), arm이 있는데 자동 게시가 아닌 것(`MANUAL_ARM`). `marketing_format_arm`의 `dilemma`·`reaction_reveal`을 `enabled=0`으로(끄기만 함). `system_setting` 3키 `marketing.experiment.allocation_mode=balanced`·`target_outcomes_per_arm=30`·`epoch`=적용 시각(UTC ISO-8601). 배정·판정 규칙: `docs/_active/marketing-breakout-loop.md` §2.7~§2.9 |
+| **V135** | 게시 관문. `marketing_job.test_job` TINYINT(1) NOT NULL DEFAULT 0(1=테스트·렌더 전용, 어떤 경로로도 게시 금지) · `publish_requested_at` DATETIME(6) NULL(+인덱스, AS가 ASM publish/republish를 요청한 마지막 시각 — 플랫폼별 burst 상한 계산). 백필: 미게시 `auto_publish=0` 잡, `requested_by='preview-batch'` 잡과 그 직계 재시도 자식(2026-11-21 YouTube 실게시 7건 #4117~4121·#4138·#4139 포함) → `test_job=1`. V133·V134(다른 작업 트랙) 다음에 적용해야 한다. 정책: `docs/shared/marketing/10-context.md` |
 | **V132** | 마케팅 반응 루프·포맷 실험. `marketing_job.format_arm` VARCHAR(32) NULL(+인덱스, NULL=실험 미적용) · `marketing_format_arm`(5행 시드: `baseline`만 `enabled=1`, `short_reveal`·`dilemma`·`kinetic_reveal`·`reaction_reveal`은 0) · `marketing_publication_outcome`(unique `(job_id, platform)`, `status` `SCORED`\|`MISSING`, `primary_metric`·`engagement`·`view_ratio`·`eng_ratio`·`reward`·`breakout`, 채점 당시 `format_arm`·`category`·`hook_emotion` 복사) · `marketing_account_stats`(unique `(platform, collected_on)`, `followers`, `extra_json`) · `system_setting` 3키 `marketing.experiment.enabled=false`·`topic_bias_enabled=false`·`min_samples=8`. 점수 공식·배정 규칙: `docs/shared/marketing/10-context.md` |
+| **V134** | 실사람 방문 지표 보정. `post_views.viewer_class` VARCHAR(32) NULL 추가 + 멱등 백필 3단계: ① 쌍둥이 자동 접속(path·`utm_campaign`·referrer가 같고 `visitor_key`가 다른 데스크톱 두 행이 3초 안, 둘 다 그 키의 첫 행) → `SUSPECT_SCANNER_PROXY` ② `utm_source=youtube` + referrer `t.co` 데스크톱 첫 행 → `SUSPECT_SCANNER_PROXY` ③ 합성이 아닌 `post_views` 행에 같은 사연 경로의 5초 안 방문 행 분류를 붙임(사람 방문이 있으면 사람 우선, 짝이 없으면 NULL). prod 실측 재분류: 방문 334행(쌍둥이 328 + 모순만 6). 규칙 SSOT는 `VisitorClassifier`·`VisitReclassifyService`, 백필 구간은 `VisitorTwinBackfillIT`가 그대로 실행. 번호 V133은 포맷 실험 재설계 마이그레이션 몫이다 |
+| **V136** | X 원글 지표. `x_ops_action.link_tweet_id` VARCHAR(64) NULL · `link_placement` VARCHAR(16) NULL(`REPLY`\|`PROFILE`, 기존 행 NULL — 백필 없음) · `x_original_post_stats`(원글별 지표 스냅샷, append-only, 인덱스 `(action_id, collected_at)`·`(collected_at)`). 시드 없음 — `marketing.x.original_link_placement`·`marketing.x.original_stats_enabled`는 행이 없으면 코드 기본값(`reply`·`false` — 원글 지표 수집은 기본 꺼짐) |
 | **V129** | `marketing_job.hook_rule` VARCHAR(16) NULL — 훅 프롬프트 규칙 버전 태그(NULL=v1). 테스트 탭 배지·필터, `scripts/marketing_ab_report.py` 코호트 분리용 |
 
 ### `marketing_generation_trace` (**V119**)
@@ -620,12 +639,38 @@ ritual / inbound / outbound / original 작문·게시 결과. 어드민 REST 없
 | `posted_tweet_id` | VARCHAR | 우리가 게시한 트윗 ID (`POSTED`일 때) |
 | `ref_post_id` | BIGINT NULL | ORIGINAL 스쿱 사연. `posts.id`는 VARCHAR(32)이라 숫자면 parse, 아니면 hash (**V126**). 다른 kind는 null |
 | `target_author_handle` | VARCHAR(64) NULL | OUTBOUND 대상 트윗 작성자(소문자·@ 제거). V128 이전 행은 NULL (백필 대상) (**V128**) |
+| `link_placement` | VARCHAR(16) NULL | ORIGINAL의 링크 위치. `REPLY`(자기답글 링크) \| `PROFILE`(링크 답글 없음). V136 이전 행은 NULL이며 집계는 `REPLY`로 읽는다 (**V136**) |
+| `link_tweet_id` | VARCHAR(64) NULL | ORIGINAL의 링크 자기답글 트윗 ID. 답글 실패·`PROFILE`이면 NULL. V136 이전 행은 지표 수집 때 ASM이 찾아 채운다 (**V136**) |
 | `body` | TEXT | 게시 본문 |
 | `status` | VARCHAR | `POSTED` \| `SKIPPED` \| `FAILED` |
 | `skip_reason` | VARCHAR(32) | `VIDEO` \| `UNSURE` \| `TOO_LONG` \| `LAUGH_SPAM` \| `ECHO` \| `SAFETY` \| `VISION_FAIL` \| `NO_VOICE` \| `LLM_ERROR` \| `CAP` \| `DISABLED` \| `DEV_LLM_OFF` \| `PUBLISH_FAILED` \| `ASM_ERROR` |
 | `created_at` | TIMESTAMP | 일일 cap·글당 cap 집계 |
 
 인덱스: `idx_xoa_kind_created(kind, created_at)` (일일 cap), `idx_xoa_target(target_tweet_id)` (중복 스킵), `idx_xoa_our_post_created(our_post_tweet_id, created_at)` (글당 inbound), `idx_xoa_ref_post(ref_post_id)` (**V126**, 기스쿱 제외), `idx_xoa_author_created(target_author_handle, created_at)` (**V128**, 계정별 분포·계정당 일일 상한).
+
+ORIGINAL 행은 `target_tweet_id`=센티넬 `original:<HHmm>:<날짜>`, `parent_tweet_id`=스쿱한 사연 `posts.id`, `posted_tweet_id`=원글 트윗 ID다.
+
+### `x_original_post_stats` (X 원글 지표 스냅샷) **V136**
+
+X 원글(사연 스쿱)은 `marketing_job` 없이 `AsmClient.publishX`로 바로 게시돼 `marketing_publication_stats`(`job_id` NOT NULL FK)에 넣을 수 없다. 그래서 전용 표를 둔다. 수집 시도 1회 = 1행(append-only). 수집 `XOriginalPostStatsCollector`, 조회 `XOriginalPostReportService`. 정책: `docs/shared/marketing/70-policy/justant-bot-x-ops.md` §3.4.
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `id` | BIGINT auto PK | |
+| `action_id` | BIGINT | `x_ops_action.id` (kind=ORIGINAL). FK 없음 |
+| `post_id` | VARCHAR(32) | 스쿱한 사연 `posts.id` |
+| `tweet_id` | VARCHAR(64) | 원글 트윗 ID |
+| `link_tweet_id` | VARCHAR(64) NULL | 링크 자기답글 트윗 ID |
+| `collected_at` | TIMESTAMP(3) | ASM이 읽은 시각 |
+| `metrics_json` | JSON | 원글: `impressions`·`views`·`likes`·`replies`·`reposts`·`profile_visits`·`engagements`·`detail_expands`·`link_clicks`. X가 안 보여 준 값은 `null`(0 아님) |
+| `link_metrics_json` | JSON NULL | 링크 답글: `impressions`·`link_clicks` 등 같은 키. 링크 답글이 없으면 NULL |
+| `partial` | BOOLEAN | 일부만 읽혔거나 오류가 있으면 true |
+| `error_message` | VARCHAR(500) NULL | 원글 오류 + `link: <링크 답글 오류>` |
+| `created_at` | TIMESTAMP(3) | |
+
+인덱스: `idx_xops_action_collected(action_id, collected_at)` (원글별 최신 스냅샷), `idx_xops_collected(collected_at)`.
+
+조회는 원글별로 스냅샷을 오래된 순으로 접어, **숫자가 있는 가장 최근 값**을 쓴다. 뒤에 쌓인 실패 스냅샷(`{}`)이 앞의 정상 값을 지우지 않는다.
 
 ### `x_follow_account` / `x_follow_event` (팔로잉 추적) **V131**
 

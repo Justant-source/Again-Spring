@@ -16,6 +16,7 @@ import com.againspring.domain.marketing.MarketingJob;
 import com.againspring.marketing.AsmClient;
 import com.againspring.marketing.MarketingJobService;
 import com.againspring.marketing.MarketingPlatformStatsCollectRunner;
+import com.againspring.marketing.MarketingPublishBlockedException;
 import com.againspring.marketing.MarketingPublishSlotService;
 import com.againspring.marketing.MarketingQuotaService;
 import com.againspring.marketing.MarketingScoreAutoAdjustService;
@@ -25,7 +26,6 @@ import com.againspring.marketing.MarketingXOpsSettingsService;
 import com.againspring.marketing.XOutboundService;
 import com.againspring.marketing.XPersonaLearnService;
 import com.againspring.marketing.XPersonaShadowEval;
-import com.againspring.marketing.dto.AsmJobView;
 import com.againspring.repository.marketing.MarketingJobRepository;
 import com.againspring.service.admin.MarketingStatsService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -420,8 +420,19 @@ public class AdminMarketingController {
     @ApiResponse(responseCode = "400", description = "Job not in READY status")
     @Auditable(action = "PUBLISH_MARKETING_JOB")
     public ResponseEntity<JobResponse> publishJob(@PathVariable Long id) {
-        MarketingJob job = marketingJobService.triggerPublish(id);
-        return ResponseEntity.ok(JobResponse.from(job));
+        try {
+            MarketingJob job = marketingJobService.triggerPublish(id);
+            return ResponseEntity.ok(JobResponse.from(job));
+        } catch (MarketingPublishBlockedException e) {
+            throw publishBlocked(e);
+        }
+    }
+
+    /** 테스트 잡 = 409(영구), burst 상한 = 429(창이 비면 자동 게시 폴링이 이어서 처리). */
+    private static ResponseStatusException publishBlocked(MarketingPublishBlockedException e) {
+        HttpStatus status = e.getReason() == MarketingPublishBlockedException.Reason.BURST
+            ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.CONFLICT;
+        return new ResponseStatusException(status, e.getMessage(), e);
     }
 
     /**
@@ -441,8 +452,11 @@ public class AdminMarketingController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Job has no remote ID");
         }
 
-        AsmJobView view = asmClient.republish(job.getRemoteJobId());
-        marketingJobService.applyPoll(job, view);
+        try {
+            marketingJobService.republishJob(job);
+        } catch (MarketingPublishBlockedException e) {
+            throw publishBlocked(e);
+        }
         return ResponseEntity.ok(JobResponse.from(job));
     }
 

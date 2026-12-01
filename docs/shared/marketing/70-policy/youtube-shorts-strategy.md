@@ -3,7 +3,23 @@
 > **권위본**: 이 문서. `youtube_shorts` / `instagram_reels` 영상 채널의 생성·검수·게시 계약.
 > 플랫폼 표·분배는 [`platforms.md`](platforms.md), 캡처/피드는 [`instagram-feed-strategy.md`](instagram-feed-strategy.md) · [`x-thread-strategy.md`](x-thread-strategy.md).
 > **시봄이 삽입(인트로·본문·brief)**: [`sibom-video-insertion.md`](sibom-video-insertion.md) — **메타포 일러스트는 영상 경로에서 사용 금지**. 본문 레이아웃 SSOT는 그 문서 §6 (job `#669`).
-> **작성**: 2026-08-04 · **Phase 2 타깃 SSOT**: 2026-08-11 · **시봄이 삽입**: 2026-08-12 · **본문 레이아웃 복구**: 2026-08-16
+> **작성**: 2026-08-04 · **Phase 2 타깃 SSOT**: 2026-08-11 · **시봄이 삽입**: 2026-08-12 · **본문 레이아웃 복구**: 2026-08-16 · **채널 목표 변경**: 2026-12-01
+
+---
+
+## 0. 채널 목표와 판정 지표 (2026-12-01 운영자 결정)
+
+**YouTube의 목표는 구독·채널 성장이다. 사이트 방문이 아니다.**
+
+| 항목 | 값 |
+|---|---|
+| 목표 | 채널 구독자 증가 · 채널 성장 |
+| 판정 지표 | **구독자 수**(증감) · **누적 조회수**. 출처: `marketing_account_stats`(ASM `GET /api/v1/stats/accounts`의 `youtube.subscribers`·`youtube.views`, 하루 1회 적재) |
+| 판정에 쓰지 않는 것 | YouTube에서 온 사이트 방문(`utm_source=youtube`)·가입. 계측은 계속하지만 **목표가 아니며 성과 판정에 쓰지 않는다** |
+| 링크 | 설명란·고정 댓글 링크를 넣는 플래그는 **꺼 둔다**(켜지 않는다). 방문을 늘리려고 링크 경로를 추가하지 않는다. §5.2의 클릭 경로 분석은 배경 기록으로 남긴다 |
+| 영상 단위 실험 | 포맷 arm 판정의 1차 지표는 게시 48시간 조회 그대로다([`marketing-breakout-loop.md`](../../../_active/marketing-breakout-loop.md) §2.9). 채널 단위 구독자 증감은 2차로 함께 기록한다 |
+
+배경: 누적 85,678조회에 사이트 방문 0이었고(§5.2), `utm_source=youtube` 방문의 대부분은 사람이 아닌 링크 검사기였다([`acquisition-measurement.md`](../40-data/acquisition-measurement.md) §2.4). Shorts 시청자를 사이트로 옮기는 경로가 구조적으로 막혀 있으므로 이 채널은 채널 자체의 성장으로 평가한다. 사이트 유입은 X 원글(사연 스쿱) 등 다른 경로가 맡는다.
 
 ---
 
@@ -175,6 +191,8 @@ Shorts 화면은 다시봄 앱의 **Tone L(편지지)** 팔레트·타이포를 
 
 ### 5.2 🚨 클릭 경로 — 설명란 링크는 클릭되지 않는다
 
+> **2026-12-01**: 이 절은 배경 기록이다. YouTube는 사이트 방문을 목표로 하지 않는다(§0). 아래 경로를 열려고 링크 플래그를 켜지 않는다.
+
 **2026-08-29 실측**: 누적 85,678조회에 사이트 방문 **0**이었다. 원인은 콘텐츠가 아니라
 **시청자가 누를 수 있는 링크가 화면 어디에도 없었다**는 것이다.
 
@@ -201,8 +219,8 @@ curl -sL -A "Mozilla/5.0 …" https://www.youtube.com/@againspring_official/abou
 
 현재 문구는 `당신은 어느 쪽에 공감하나요?` + 작은 도메인 텍스트다.
 플랫폼 안의 댓글 유도로 읽힐 여지가 있다(실제로 조회 85,678에 YouTube 댓글 63개가 달렸고
-사이트 방문은 0이었다). 변경 시 [`acquisition-measurement.md`](../40-data/acquisition-measurement.md)의
-기준선과 대조해 효과를 판정할 것.
+사이트 방문은 0이었다). 2026-12-01부터 YouTube는 사이트 방문으로 판정하지 않는다(§0) —
+문구를 바꾸면 구독자 증감·조회로 효과를 본다.
 
 
 ### 5.1 훅 규칙 v2 (2026-10-18, `VideoVariantService.buildChannelPrompt`)

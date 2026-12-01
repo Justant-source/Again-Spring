@@ -21,6 +21,13 @@ public interface XOpsActionRepository extends JpaRepository<XOpsAction, Long> {
 
     boolean existsByRefPostId(Long refPostId);
 
+    java.util.Optional<XOpsAction> findFirstByKindAndPostedTweetIdOrderByIdDesc(
+        XOpsAction.Kind kind, String postedTweetId);
+
+    /** Posted rows of one kind in {@code [since, until)}, oldest first. */
+    List<XOpsAction> findByKindAndStatusAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAsc(
+        XOpsAction.Kind kind, XOpsAction.Status status, Instant since, Instant until);
+
     List<XOpsAction> findByStatusAndKindInAndCreatedAtGreaterThanEqual(
         XOpsAction.Status status, Collection<XOpsAction.Kind> kinds, Instant since);
 

@@ -12,12 +12,14 @@ public interface MarketingPublicationOutcomeRepository extends JpaRepository<Mar
 
     boolean existsByJobIdAndPlatform(Long jobId, String platform);
 
+    // 아래 조회는 전부 excluded=false만 본다(V133: 테스트 오게시 등 오염 표본 제외).
+
     /** 기준선: 해당 플랫폼에서 이 게시 이전에 채점된 최근 30건. */
-    List<MarketingPublicationOutcome> findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(
+    List<MarketingPublicationOutcome> findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(
         String platform, String status, Instant publishedAt);
 
-    List<MarketingPublicationOutcome> findByStatusAndPublishedAtGreaterThanEqual(String status, Instant since);
+    List<MarketingPublicationOutcome> findByStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(String status, Instant since);
 
-    List<MarketingPublicationOutcome> findByPlatformAndStatusAndPublishedAtGreaterThanEqual(
+    List<MarketingPublicationOutcome> findByPlatformAndStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(
         String platform, String status, Instant since);
 }

@@ -73,7 +73,7 @@ score = wHook*hook + wVoteSkew*vote_skew + wComments*comments
 
 | 신호 | 의미 |
 |---|---|
-| `views` | 조회 |
+| `views` | **실조회** — `post_views.viewer_class LIKE 'HUMAN%'` 행 수(2026-12-01). 공개 카운터 `posts.view_count`가 아니다. 규칙: [`acquisition-measurement.md`](../40-data/acquisition-measurement.md) §2.7 |
 | `comments` | 탑레벨 댓글 수 |
 | `votes` | 투표 수 |
 | `vote_skew` | \|author% − 50\| / 50 |

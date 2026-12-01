@@ -3,7 +3,7 @@
 > **For agentic workers:** 이 문서가 설계와 계획을 겸한다. 자기 작업(Task) 절과 "전역 제약"만 지키면 된다. 다른 Task의 파일은 건드리지 않는다.
 
 - `상태`: 진행 중
-- `마지막 갱신`: 2026-11-21
+- `마지막 갱신`: 2026-12-01
 - 작성: 2026-11-21 · 트랙 종료 시 `docs/shared/marketing/`로 승격 후 삭제
 
 **Goal:** 게시 성공이 아니라 사람의 반응을 기준으로 영상 포맷과 소재를 자동으로 고르는 구조를 만든다. 목표는 플랫폼의 시험 노출을 통과하는 게시물이 나올 때까지 포맷을 바꿔 가며 시험하는 것이다.
@@ -83,6 +83,124 @@ ASM이 X 팔로워, YouTube 구독자·누적 조회·영상 수, Instagram 팔�
 ### 2.6 게시량
 
 코드로 바꾸지 않는다. 운영 권고값만 남긴다: `marketing.cap.youtube_shorts=2`, `instagram_reels=1`, `x_thread=2`, `instagram_feed=0`. 후보가 하루 6~7편이라 cap을 줄여야 주제 편향이 실제로 고를 여지가 생긴다.
+
+### 2.7 재설계: arm 3개 + 균등 무작위 배정 (2026-12-01)
+
+2026-11-21~11-30 1차 운영 결과(arm 5개, arm당 n=4~6)로는 판정할 수 없었다. YouTube Kruskal-Wallis p=0.59, 릴스 p=0.94이고, n=5에서 검출 가능한 최소 차이가 YouTube 약 4.3배다. 그래서 실험을 아래처럼 다시 짠다. 구현은 V133과 `MarketingFormatArmService`·`MarketingOutcomeService`·`MarketingUtmUrls`에 있다.
+
+**arm 3개로 줄인다.** `baseline` · `short_reveal` · `kinetic_reveal`을 남기고 `dilemma` · `reaction_reveal`을 끈다(V133이 `enabled=0`으로 바꾼다. 끄기만 하고 켜지는 않는다).
+
+| 남기는 arm | baseline과 다른 점 | 이 arm이 답하는 질문 |
+|---|---|---|
+| `baseline` | — | 대조군 |
+| `short_reveal` | 댓글 낭독 0, 25초, `vote_reveal` | 짧게 줄이고 영상 안에서 결과를 보여 주면 나아지는가 |
+| `kinetic_reveal` | 렌더 프로필 `marketing_hook_b`, 댓글 1, 30초, `vote_reveal` | 화면 연출을 바꾸면 나아지는가 |
+
+`dilemma` 대신 `kinetic_reveal`을 고른 근거(2026-12-01 prod 조회, 오염 7건 제외, 36~96h 스냅샷):
+
+| arm | YT n | YT 조회(정렬) | YT 중앙 | YT 400 미만 | 릴스 n | 릴스 중앙 |
+|---|---:|---|---:|---:|---:|---:|
+| `baseline` | 5 | 116, 329, 938, 982, 1,070 | 938 | 2/5 | 6 | 127 |
+| `short_reveal` | 4 | 398, 964, 1,024, 1,097 | 994 | 1/4 | 5 | 120 |
+| `kinetic_reveal` | 3 | 153, 688, 1,015 | 688 | 1/3 | 5 | 119 |
+| `dilemma` | 5 | 141, 208, 259, 913, 1,041 | 259 | 3/5 | 6 | 122 |
+
+- YouTube에서 `dilemma`가 점추정으로 가장 낮다(중앙 259, 평균 reward 0.39. `kinetic_reveal`은 688, 1.42). 릴스 중앙값은 두 arm이 같다(122 대 119). 릴스 `dilemma`의 평균 reward 1.67은 892 도달 1건이 만든 값이다.
+- `dilemma`는 `short_reveal`과 대본 지시만 다르다. `kinetic_reveal`은 남은 arm 중 유일하게 렌더 프로필이 다르다. 세 arm이 "길이·보상"과 "화면 연출" 두 축을 나눠 시험한다.
+- **이 선택의 증거는 약하다.** `dilemma` 대 나머지 차이는 p=0.33이고 유의하지 않다. 위 수치는 arm을 고르는 사전 근거로만 쓰고, 2차 판정에는 넣지 않는다. `dilemma`는 2차가 끝난 뒤 다시 시험할 수 있다.
+
+**UCB를 멈추고 블록 무작위 균등 배정을 쓴다.** `marketing.experiment.allocation_mode=balanced`(V133 시드. 코드 기본값은 `ucb`).
+
+1. 켜진 arm마다 "살아 있는 배정 수"를 센다: 해당 플랫폼, `auto_publish=1`, `status <> 'FAILED'`, `created_at >= marketing.experiment.epoch`. 실패한 잡은 게시되지 않으므로 세지 않는다(실패 잡과 그 재시도 잡을 두 번 세지 않는다).
+2. 배정 수가 가장 적은 arm들 가운데 하나를 무작위로 고른다. arm이 3개면 연속 3건마다 세 arm이 무작위 순서로 한 번씩 나온다.
+3. 성과(reward)를 읽지 않는다. 초기 잡음이 arm을 굶기지 않는다. 순서를 섞으므로 arm이 하루 중 게시 순번(= 소재 순위)에 고정으로 묶이지 않는다. 사전순 동률 규칙은 arm 3개에 하루 3건이면 한 arm이 늘 1순위 소재를 받는다.
+4. `marketing.experiment.epoch`는 V133이 적용된 시각(UTC)이다. 키가 없으면 최근 30일 창을 쓴다.
+5. UCB 코드는 그대로 둔다. `allocation_mode=ucb`로 되돌리면 §2.3 동작이다.
+
+**오염 표본을 통계에서 뺀다.** `marketing_publication_outcome.excluded`(+`exclude_reason`). 행은 지우지 않는다.
+
+| 사유 | 규칙 | 2026-12-01 prod 해당 |
+|---|---|---|
+| `TEST_RETRY` | 재시도 사슬의 조상 중 자동 게시가 아닌 잡이 있다(테스트 탭·일괄 미리보기 잡의 자동 재시도가 게시된 것) | 7행 — job 4117~4121, 4138, 4139 (11-21 17:28~17:59 KST, SCORED 2 · MISSING 5) |
+| `MANUAL_ARM` | arm이 있는데 자동 게시 잡이 아니다(사람이 arm을 골랐다) | 0행 |
+
+V133이 기존 행을 표시하고, `MarketingOutcomeService`가 새로 채점할 때 같은 규칙으로 표시한다. arm 통계·UCB·주제 편향·`viewRatio` 기준선 중앙값·어드민 현황이 전부 `excluded=0`만 읽는다.
+
+**cap은 실험이 끝날 때까지 3으로 둔다.** §2.6의 축소 권고는 표본을 줄이므로 판정 뒤로 미룬다. 주제 편향도 판정 전에는 켜지 않는다(소재 선택이 arm과 얽힌다).
+
+### 2.8 방문의 arm별 귀속 (`utm_content` 규약)
+
+```
+utm_content = <placement>[.<armKey>]
+```
+
+- `placement` — 링크가 놓인 자리. 문자는 `[A-Za-z0-9_-]`만 쓴다. **점(.)을 쓰지 않는다.**
+- `armKey` — `marketing_format_arm.arm_key`(`[a-z0-9_]`, 최대 32자). 영상 타깃(`instagram_reels`·`youtube_shorts`)이고 잡에 arm이 있을 때만 붙는다.
+- 해석: 마지막 점 뒤가 `[a-z0-9_]{1,32}`이면 arm, 그 앞이 placement다. 점이 없으면 값 전체가 placement이고 arm은 없다.
+- `utm_campaign=story_{jobId}`는 바꾸지 않는다(AS 통계가 `story_%`로 센다).
+
+| 링크 | 만드는 쪽 | `utm_content` (arm 없음 → arm 있음) |
+|---|---|---|
+| 대표 링크 `brief.post_url` | AS `MarketingUtmUrls` | `{postId}_master` → `{postId}_master.short_reveal` |
+| YouTube 설명란 링크 | ASM `build_shorts_link_url` | `description` → `description.short_reveal` |
+| YouTube 고정 댓글 링크 | ASM `build_shorts_link_url` | `pinned_comment` → `pinned_comment.short_reveal` |
+
+arm이 없으면 값이 기존과 바이트 단위로 같다. X 스레드·IG 피드 링크에는 arm이 붙지 않는다. `visit_events.utm_content`는 VARCHAR(100)이고 최장 값은 72자다.
+
+ASM은 `brief.post_url`을 그대로 쓰므로 대표 링크에는 ASM 변경이 필요 없다. ASM이 쿼리를 다시 쓰는 경로(`build_shorts_link_url`)는 AS URL의 `utm_content`에서 arm을 꺼내 `<placement>.<arm>`으로 실어야 한다(ASM 쪽 후속 작업).
+
+arm별 방문 집계는 두 길이 있고 결과가 같아야 한다.
+
+```sql
+-- (1) utm_content의 arm 접미사 (V133 배포 뒤 게시분부터)
+SELECT SUBSTRING_INDEX(utm_content, '.', -1) AS arm, COUNT(DISTINCT session_key) AS sessions
+FROM visit_events
+WHERE utm_campaign LIKE 'story_%' AND utm_content LIKE '%.%' AND occurred_at >= :epoch
+GROUP BY arm;
+
+-- (2) 잡 조인 (UTM 변경 전 게시분에도 쓸 수 있다. 영상 잡은 타깃 하나에 arm 하나다)
+SELECT j.format_arm AS arm, COUNT(DISTINCT v.session_key) AS sessions
+FROM visit_events v
+JOIN marketing_job j ON v.utm_campaign = CONCAT('story_', j.id)
+WHERE j.format_arm IS NOT NULL AND v.occurred_at >= :epoch
+GROUP BY j.format_arm;
+```
+
+두 집계 모두 사람 방문만 세려면 `visitor_class` 조건을 건다(분류 규칙은 방문자 분류기 문서가 권위본이다).
+
+### 2.9 사전 등록 (2차 실험)
+
+데이터를 보기 전에 정한다. 아래를 바꾸려면 판정 전에 이 절에 날짜와 사유를 적는다.
+
+| 항목 | 값 |
+|---|---|
+| 가설 | `short_reveal` 또는 `kinetic_reveal`이 `baseline`보다 게시 48시간 성과가 높다 |
+| arm | `baseline`(대조) · `short_reveal` · `kinetic_reveal` |
+| 배정 | 플랫폼별 블록 무작위 균등 배정(`allocation_mode=balanced`). 자동 게시 영상 잡만 |
+| 1차 지표 | 게시 48시간 `primary_metric`의 자연로그. `marketing_publication_outcome`의 값(게시 +36h~+96h 중 지표가 있는 가장 이른 스냅샷). YouTube = 조회, 릴스 = 도달 |
+| 1차 플랫폼 | **YouTube Shorts.** 릴스는 같은 방식으로 따로 분석하되 2차 결과로만 보고한다 |
+| 분석 표본 | `status='SCORED' AND excluded=0 AND published_at >= epoch`. `MISSING`은 arm별 건수만 보고한다. 1차 운영분(epoch 이전)은 넣지 않는다 |
+| 표본 수 | YouTube에서 세 arm이 모두 SCORED 30건(`marketing.experiment.target_outcomes_per_arm`). 합계 90건 |
+| 검정 | arm 대 `baseline` 두 비교. `ln(primary_metric + 1)`에 Welch t 검정, 양측. Bonferroni로 비교당 α=0.025. 민감도 확인으로 Mann-Whitney U를 함께 적는다 |
+| 검정력 | n=30, 검정력 80%, α=0.025에서 검출 가능한 최소 차이는 YouTube 약 1.9배(로그 표준편차 0.82), 릴스 약 1.33배(0.36). 그보다 작은 차이는 이 실험으로 판정하지 못한다 |
+| 2차 지표 | 확산 건수(`breakout`, viewRatio ≥ 3) · `engRatio` · arm별 사람 방문 수(§2.8) · **채널 단위 구독자 증감**(`marketing_account_stats`의 YouTube `subscribers`, epoch 대비. 채널 값이라 arm별로 나눌 수 없어 실험 기간 전체 추이로만 적는다). 2차 지표로 1차 판정을 뒤집지 않는다 |
+| 중간 판정 | 하지 않는다. 주간 보고에는 arm별 n만 적는다(어드민 현황의 `progress`) |
+| 예상 판정일 | YouTube 자동 게시가 하루 약 2.5건(11-26~12-01 실측)이면 arm당 30건 게시에 약 36일, 채점 창 4일을 더해 **epoch + 약 40일**. epoch가 2026-12-03이면 **2027-01-12 무렵** |
+| 기한 | **epoch + 63일**(epoch가 2026-12-03이면 2027-02-04). 그때까지 30건이 안 차면 있는 표본으로 한 번 분석하고 "검정력 미달"로 적는다. 연장하지 않는다 |
+
+> **2026-12-01 메모 (운영자 결정 #4)**: YouTube 채널의 목표는 구독·채널 성장이고 사이트 방문이 아니다([`youtube-shorts-strategy.md`](../shared/marketing/70-policy/youtube-shorts-strategy.md) §0). 이 실험의 1차 지표는 **게시 48시간 조회 그대로** 둔다(영상 단위로 arm에 귀속할 수 있는 유일한 지표다). 구독자 증감은 채널 단위 2차 지표로 함께 추적한다. arm별 사람 방문 수는 참고 기록일 뿐 YouTube 판정 근거가 아니다. 판정 전 변경 기록: 2차 지표에 구독자 증감 추가(사유: 채널 목표 변경).
+
+판정 규칙(YouTube 기준, arm마다 따로 적용):
+
+| 결과 | 조건 | 조치 |
+|---|---|---|
+| 채택 | p < 0.025 이고 기하평균 비(arm/baseline) ≥ 1.5 | 그 arm을 기본 포맷으로 삼는다(`baseline`을 끈다). 두 arm이 모두 채택이면 기하평균 비가 큰 쪽 |
+| 탈락 | p < 0.025 이고 기하평균 비 ≤ 1/1.5 | 그 arm을 끈다 |
+| 차이 없음 | 그 밖 | `baseline`을 유지하고 그 arm을 끈다. 이 정도 포맷 변화로는 1.9배 차이가 나지 않는다고 적는다 |
+
+판정 뒤에 할 일: 결과와 무관하게 `allocation_mode`를 `ucb`로 되돌릴지, 다음 arm(`dilemma` 등)으로 3차를 열지 정한다. 3차를 열면 `epoch`를 새로 적고 이 절을 다시 쓴다. cap 축소(§2.6)와 주제 편향은 그때 정한다.
+
+판정을 무효로 하는 조건: 실험 중 arm 정의(`marketing_format_arm`의 렌더·대본·길이 값)를 바꿨다 / 켜진 arm 집합을 바꿨다 / 테스트 영상이 다시 자동 게시됐다(`TEST_RETRY` 신규 발생) / YouTube 채널이 제한을 받아 400 미만 조회 비율이 전 arm에서 50%를 넘는 주가 2주 이상 이어졌다. 이 경우 `epoch`를 다시 잡는다.
 
 ## 전역 제약
 
@@ -245,7 +363,21 @@ public class MarketingTopicBiasService {
 - [ ] `docs/_index.md` 트리거맵에 따라 `docs/backend/40-data.md`(V132), `docs/shared/50-api/rest-spec.md`·`docs/shared/marketing/50-api.md`(어드민·ASM API, options 필드), `docs/shared/marketing/10-context.md`·`30-components.md`(실험 구조), `docs/env/40-data.md`(새 설정 키), `docs/frontend/30-components/`를 코드에 맞춘다.
 - [ ] `python3 scripts/lint_docs.py` 통과.
 
+### Task 8 — 실험 재설계 (2026-12-01, §2.7~§2.9)
+
+- [x] V133: `marketing_publication_outcome.excluded`·`exclude_reason`, 11-21 오염 7행 표시, `dilemma`·`reaction_reveal` 끔, 설정 3키 시드. `FlywayMigrationIT` 개수 133.
+- [x] `MarketingExperimentSettings`: `allocationMode()`·`targetOutcomesPerArm()`·`epoch()`.
+- [x] `MarketingFormatArmService`: `balanced` 분기(블록 무작위), `progress()`. UCB 경로는 그대로.
+- [x] `MarketingOutcomeService.excludeReason`, outcome 조회 4곳이 `excluded=0`만 읽음.
+- [x] `MarketingUtmUrls`: `utm_content=<placement>.<arm>`, `MarketingJobService`가 arm 키를 넘김.
+- [x] 어드민 현황에 `settings.allocationMode`·`targetOutcomesPerArm`·`epoch`와 `progress[]` 추가.
+- [ ] ASM `build_shorts_link_url`이 arm을 보존하게 고친다(§2.8). ASM 저장소 작업.
+- [ ] 어드민 `실험` 패널에 `progress` 표를 붙인다(지금은 API만 있다).
+- [ ] 판정 분석 스크립트(§2.9의 Welch t · Mann-Whitney)를 `scripts/`에 둔다.
+
 ## 구현 뒤 남는 운영 절차 (사람이 결정)
+
+재설계분(V133)은 배포하면 바로 적용된다: prod에서 `dilemma`·`reaction_reveal`이 꺼지고 배정이 `balanced`로 바뀌며 `epoch`가 배포 시각으로 잡힌다. 배포 뒤 `GET /api/admin/marketing/experiment`의 `settings.epoch`를 §2.9 표에 옮겨 적는다.
 
 1. dev 배포 → e2e → (명시 지시 시) prod 배포. ASM 재빌드와 WaggleBot 백엔드 재빌드·워커 재시작.
 2. 테스트 탭에서 새 arm 영상을 눈으로 확인한 뒤 arm을 켠다.

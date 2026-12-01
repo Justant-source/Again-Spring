@@ -136,8 +136,20 @@ public interface MarketingJobRepository extends JpaRepository<MarketingJob, Long
         SELECT mj FROM MarketingJob mj
         WHERE mj.status = 'READY'
         AND mj.autoPublish = true
+        AND mj.testJob = false
         """)
     List<MarketingJob> findDueAutoPublishJobs(@Param("now") Instant now);
+
+    /**
+     * 플랫폼별 burst 가드(V135): {@code since} 이후 AS가 ASM 게시를 요청한 잡 수.
+     * 한 잡은 마지막 요청 시각 하나만 가지므로 재시도해도 한 번만 센다. COUNT는 long으로 받는다(MariaDB).
+     */
+    @Query(nativeQuery = true, value = """
+        SELECT COUNT(*) FROM marketing_job
+        WHERE publish_requested_at >= :since
+        AND JSON_CONTAINS(targets, JSON_QUOTE(:platform)) = TRUE
+        """)
+    long countPublishRequestsSince(@Param("platform") String platform, @Param("since") Instant since);
 
     /**
      * Find READY auto-publish jobs that have been sitting READY for 30+ minutes

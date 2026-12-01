@@ -158,6 +158,39 @@ class XOriginalPostServiceTest {
         ArgumentCaptor<String> reply = ArgumentCaptor.forClass(String.class);
         verify(asmClient).publishX(reply.capture(), eq("orig-1"), isNull(), isNull());
         assertThat(reply.getValue()).contains("utm_campaign=story_scoop");
+        assertThat(reply.getValue()).contains("utm_content=1001_reply");
+    }
+
+    @Test
+    void replyPlacement_stampsLedgerWithReplyTweetId() {
+        when(asmClient.publishX(anyString(), eq("orig-1"), any(), any()))
+            .thenReturn(new AsmClient.XPublishResult(true, "reply-9", "https://x.com/i/reply", null));
+
+        service.runIfDue(noon);
+
+        verify(ledger).recordOriginalLink("orig-1", "REPLY", "reply-9");
+    }
+
+    @Test
+    void profilePlacement_postsNoLinkReply_andStampsProfile() {
+        when(settingsService.originalLinkPlacement())
+            .thenReturn(MarketingXOpsSettingsService.OriginalLinkPlacement.PROFILE);
+
+        service.runIfDue(noon);
+
+        verify(asmClient).publishX(anyString(), isNull(), isNull(), isNull());
+        verify(asmClient, never()).publishX(anyString(), eq("orig-1"), any(), any());
+        verify(ledger).recordOriginalLink("orig-1", "PROFILE", null);
+    }
+
+    @Test
+    void linkReplyFailure_stampsPlacementWithoutReplyId() {
+        when(asmClient.publishX(anyString(), eq("orig-1"), any(), any()))
+            .thenThrow(new AsmUnavailableException("down"));
+
+        service.runIfDue(noon);
+
+        verify(ledger).recordOriginalLink("orig-1", "REPLY", null);
     }
 
     @Test

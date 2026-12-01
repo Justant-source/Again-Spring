@@ -76,6 +76,14 @@ public class XOpsAction {
     @Column(name = "ref_post_id")
     private Long refPostId;
 
+    /** {@link Kind#ORIGINAL}: tweet id of the link self-reply. Null when none was posted. */
+    @Column(name = "link_tweet_id", length = 64)
+    private String linkTweetId;
+
+    /** {@link Kind#ORIGINAL}: REPLY / PROFILE. Null on rows older than V136 (read as REPLY). */
+    @Column(name = "link_placement", length = 16)
+    private String linkPlacement;
+
     @Column(name = "created_at", nullable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();

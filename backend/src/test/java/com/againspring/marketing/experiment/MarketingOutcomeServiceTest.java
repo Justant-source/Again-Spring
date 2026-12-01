@@ -56,7 +56,7 @@ class MarketingOutcomeServiceTest {
         post.setHookEmotion("anger");
         lenient().when(postRepository.findById("p1")).thenReturn(Optional.of(post));
         lenient().when(outcomeRepository
-            .findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(any(), any(), any()))
+            .findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(any(), any(), any()))
             .thenReturn(List.of());
     }
 
@@ -119,7 +119,7 @@ class MarketingOutcomeServiceTest {
         jobs(job());
         when(statsRepository.findByJobIdOrderByCollectedAtDesc(1L)).thenReturn(List.of(
             snap(PUBLISHED.plus(Duration.ofHours(40)), "{\"views\":500,\"likes\":5}")));
-        when(outcomeRepository.findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(
+        when(outcomeRepository.findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(
             any(), any(), any())).thenReturn(baseline(9, 100, 1));
 
         service.scorePending();
@@ -135,7 +135,7 @@ class MarketingOutcomeServiceTest {
         jobs(job());
         when(statsRepository.findByJobIdOrderByCollectedAtDesc(1L)).thenReturn(List.of(
             snap(PUBLISHED.plus(Duration.ofHours(40)), "{\"views\":300,\"likes\":3}")));
-        when(outcomeRepository.findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(
+        when(outcomeRepository.findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(
             any(), any(), any())).thenReturn(baseline(10, 100, 1));
 
         service.scorePending();
@@ -151,7 +151,7 @@ class MarketingOutcomeServiceTest {
         jobs(job());
         when(statsRepository.findByJobIdOrderByCollectedAtDesc(1L)).thenReturn(List.of(
             snap(PUBLISHED.plus(Duration.ofHours(40)), "{\"views\":299,\"likes\":3}")));
-        when(outcomeRepository.findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(
+        when(outcomeRepository.findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(
             any(), any(), any())).thenReturn(baseline(10, 100, 1));
 
         service.scorePending();
@@ -163,7 +163,7 @@ class MarketingOutcomeServiceTest {
         jobs(job());
         when(statsRepository.findByJobIdOrderByCollectedAtDesc(1L)).thenReturn(List.of(
             snap(PUBLISHED.plus(Duration.ofHours(40)), "{\"views\":100,\"likes\":5}")));
-        when(outcomeRepository.findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(
+        when(outcomeRepository.findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(
             any(), any(), any())).thenReturn(baseline(10, 100, 0));
 
         service.scorePending();
@@ -221,5 +221,99 @@ class MarketingOutcomeServiceTest {
             .isEqualTo(new MarketingOutcomeService.Metrics(800, 10 + 4 + 9));
         assertThat(service.extract("youtube_shorts", "{\"views\":900,\"likes\":10,\"comments\":3}"))
             .isEqualTo(new MarketingOutcomeService.Metrics(900, 16));
+    }
+
+    // ── 오염 표본 제외 (V133) ───────────────────────────────────────
+
+    private void oneSnapshot() {
+        when(statsRepository.findByJobIdOrderByCollectedAtDesc(1L)).thenReturn(List.of(
+            snap(PUBLISHED.plus(Duration.ofHours(40)), "{\"views\":500,\"likes\":5,\"comments\":0}")));
+    }
+
+    @Test
+    void normalAutoJob_isNotExcluded() {
+        MarketingJob j = job();
+        j.setAutoPublish(true);
+        jobs(j);
+        oneSnapshot();
+
+        service.scorePending();
+
+        MarketingPublicationOutcome o = savedOutcome();
+        assertThat(o.isExcluded()).isFalse();
+        assertThat(o.getExcludeReason()).isNull();
+    }
+
+    @Test
+    void autoRetryOfTestJob_isExcludedAsTestRetry() {
+        MarketingJob j = job();
+        j.setAutoPublish(true);
+        j.setRetryOfJobId(90L);
+        when(jobRepository.findById(90L)).thenReturn(Optional.of(
+            MarketingJob.builder().id(90L).postId("p1").autoPublish(false).build()));
+        jobs(j);
+        oneSnapshot();
+
+        service.scorePending();
+
+        MarketingPublicationOutcome o = savedOutcome();
+        assertThat(o.isExcluded()).isTrue();
+        assertThat(o.getExcludeReason()).isEqualTo("TEST_RETRY");
+        assertThat(o.getStatus()).isEqualTo("SCORED");
+    }
+
+    @Test
+    void retryChain_findsTestAncestorTwoLevelsUp() {
+        MarketingJob j = job();
+        j.setAutoPublish(true);
+        j.setRetryOfJobId(91L);
+        when(jobRepository.findById(91L)).thenReturn(Optional.of(
+            MarketingJob.builder().id(91L).postId("p1").autoPublish(true).retryOfJobId(90L).build()));
+        when(jobRepository.findById(90L)).thenReturn(Optional.of(
+            MarketingJob.builder().id(90L).postId("p1").autoPublish(false).build()));
+
+        assertThat(service.excludeReason(j)).isEqualTo("TEST_RETRY");
+    }
+
+    @Test
+    void autoRetryOfAutoJob_isNotExcluded() {
+        MarketingJob j = job();
+        j.setAutoPublish(true);
+        j.setRetryOfJobId(91L);
+        when(jobRepository.findById(91L)).thenReturn(Optional.of(
+            MarketingJob.builder().id(91L).postId("p1").autoPublish(true).build()));
+
+        assertThat(service.excludeReason(j)).isNull();
+    }
+
+    @Test
+    void manuallyPublishedArmJob_isExcludedAsManualArm_butArmlessManualJobIsNot() {
+        MarketingJob withArm = job();
+        withArm.setAutoPublish(false);
+        assertThat(service.excludeReason(withArm)).isEqualTo("MANUAL_ARM");
+
+        MarketingJob noArm = job();
+        noArm.setAutoPublish(false);
+        noArm.setFormatArm(null);
+        assertThat(service.excludeReason(noArm)).isNull();
+    }
+
+    @Test
+    void missingOutcomeOfTestRetry_isAlsoFlagged() {
+        now = PUBLISHED.plus(Duration.ofHours(100));
+        build();
+        MarketingJob j = job();
+        j.setAutoPublish(true);
+        j.setRetryOfJobId(90L);
+        when(jobRepository.findById(90L)).thenReturn(Optional.of(
+            MarketingJob.builder().id(90L).postId("p1").autoPublish(false).build()));
+        jobs(j);
+        when(statsRepository.findByJobIdOrderByCollectedAtDesc(1L)).thenReturn(List.of());
+
+        service.scorePending();
+
+        MarketingPublicationOutcome o = savedOutcome();
+        assertThat(o.getStatus()).isEqualTo("MISSING");
+        assertThat(o.isExcluded()).isTrue();
     }
 }

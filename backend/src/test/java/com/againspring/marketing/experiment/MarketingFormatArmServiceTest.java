@@ -66,7 +66,7 @@ class MarketingFormatArmServiceTest {
     }
 
     private void outcomes(MarketingPublicationOutcome... rows) {
-        lenient().when(outcomeRepository.findByPlatformAndStatusAndPublishedAtGreaterThanEqual(
+        lenient().when(outcomeRepository.findByPlatformAndStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(
             eq(PLAT), eq("SCORED"), any())).thenReturn(List.of(rows));
     }
 
@@ -146,5 +146,114 @@ class MarketingFormatArmServiceTest {
     void find_unknownKey_empty() {
         when(armRepository.findById("nope")).thenReturn(Optional.empty());
         assertThat(service.find("nope")).isEmpty();
+    }
+
+    // ── balanced (블록 무작위 균등 배정) ─────────────────────────────
+
+    private void balanced(java.time.Instant epoch) {
+        when(settings.isBalancedAllocation()).thenReturn(true);
+        when(settings.epoch()).thenReturn(Optional.ofNullable(epoch));
+    }
+
+    private void live(String key, long n) {
+        lenient().when(armRepository.countLiveAssignedSinceForPlatform(eq(key), eq(PLAT), any())).thenReturn(n);
+    }
+
+    @Test
+    void balanced_picksArmWithFewestLiveAssignments_andNeverReadsRewards() {
+        balanced(null);
+        enabledArms("baseline", "kinetic_reveal", "short_reveal");
+        live("baseline", 5);
+        live("kinetic_reveal", 5);
+        live("short_reveal", 4);
+
+        assertThat(service.pickForAutoJob(PLAT)).get().extracting(FormatArm::key).isEqualTo("short_reveal");
+        org.mockito.Mockito.verifyNoInteractions(outcomeRepository);
+    }
+
+    @Test
+    void balanced_tieIsBrokenAtRandom_notByKeyOrder() {
+        balanced(null);
+        enabledArms("baseline", "kinetic_reveal", "short_reveal");
+        live("baseline", 2);
+        live("kinetic_reveal", 2);
+        live("short_reveal", 2);
+
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        service.setRandom(new java.util.Random(7));
+        for (int i = 0; i < 60; i++) {
+            seen.add(service.pickForAutoJob(PLAT).orElseThrow().key());
+        }
+        assertThat(seen).containsExactlyInAnyOrder("baseline", "kinetic_reveal", "short_reveal");
+    }
+
+    @Test
+    void balanced_tieExcludesArmsAheadOfTheMinimum() {
+        balanced(null);
+        enabledArms("baseline", "kinetic_reveal", "short_reveal");
+        live("baseline", 3);
+        live("kinetic_reveal", 2);
+        live("short_reveal", 2);
+
+        service.setRandom(new java.util.Random(1));
+        for (int i = 0; i < 30; i++) {
+            assertThat(service.pickForAutoJob(PLAT).orElseThrow().key()).isNotEqualTo("baseline");
+        }
+    }
+
+    @Test
+    void balanced_countsFromEpoch_whenSet() {
+        java.time.Instant epoch = Instant.parse("2026-11-15T00:00:00Z");
+        balanced(epoch);
+        enabledArms("baseline", "short_reveal");
+        when(armRepository.countLiveAssignedSinceForPlatform("baseline", PLAT, epoch)).thenReturn(1L);
+        when(armRepository.countLiveAssignedSinceForPlatform("short_reveal", PLAT, epoch)).thenReturn(0L);
+
+        assertThat(service.pickForAutoJob(PLAT)).get().extracting(FormatArm::key).isEqualTo("short_reveal");
+    }
+
+    @Test
+    void balanced_withoutEpoch_fallsBackToAssignWindow() {
+        balanced(null);
+        enabledArms("baseline", "short_reveal");
+        java.time.Instant since = NOW.minus(java.time.Duration.ofDays(MarketingFormatArmService.ASSIGN_WINDOW_DAYS));
+        when(armRepository.countLiveAssignedSinceForPlatform("baseline", PLAT, since)).thenReturn(0L);
+        when(armRepository.countLiveAssignedSinceForPlatform("short_reveal", PLAT, since)).thenReturn(3L);
+
+        assertThat(service.pickForAutoJob(PLAT)).get().extracting(FormatArm::key).isEqualTo("baseline");
+    }
+
+    @Test
+    void ucbMode_doesNotUseBalancedCounts() {
+        enabledArms("baseline", "dilemma");
+        assigned("baseline", 20);
+        assigned("dilemma", 3);
+        outcomes();
+
+        assertThat(service.pickForAutoJob(PLAT)).get().extracting(FormatArm::key).isEqualTo("dilemma");
+        org.mockito.Mockito.verify(armRepository, org.mockito.Mockito.never())
+            .countLiveAssignedSinceForPlatform(any(), any(), any());
+    }
+
+    @Test
+    void progress_reportsScoredAgainstTarget_perPlatformAndArm() {
+        when(settings.targetOutcomesPerArm()).thenReturn(2);
+        when(settings.epoch()).thenReturn(Optional.empty());
+        enabledArms("baseline", "short_reveal");
+        outcomes(outcome("baseline", 1.0), outcome("baseline", 1.0), outcome("short_reveal", 1.0),
+            outcome("dilemma", 9.0));
+        lenient().when(outcomeRepository.findByPlatformAndStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(
+            eq("instagram_reels"), eq("SCORED"), any())).thenReturn(List.of());
+        live("baseline", 4);
+
+        List<MarketingFormatArmService.ArmProgress> p = service.progress();
+
+        assertThat(p).hasSize(4);
+        assertThat(p.get(0)).isEqualTo(
+            new MarketingFormatArmService.ArmProgress(PLAT, "baseline", 4, 2, 2, true));
+        assertThat(p.get(1)).isEqualTo(
+            new MarketingFormatArmService.ArmProgress(PLAT, "short_reveal", 0, 1, 2, false));
+        assertThat(p.get(2).platform()).isEqualTo("instagram_reels");
+        assertThat(p.get(2).reached()).isFalse();
     }
 }

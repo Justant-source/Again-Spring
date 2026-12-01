@@ -39,7 +39,7 @@
 | `GET` | `/action-center` | 즉시 조치 항목 | `ActionCenterDto` |
 | `GET` | `/kpis` | 운영 KPI | `KpiDto` |
 | `GET` | `/pulse` | 펄스 | `PulseDto` |
-| `GET` | `/hot-posts` | 뜨거운 글 | `HotPostsDto` |
+| `GET` | `/hot-posts` | 뜨거운 글. `viewCount`·점수의 조회 = 실조회(`post_views.viewer_class LIKE 'HUMAN%'`, 2026-12-01). 공개 카운터 아님 | `HotPostsDto` |
 | `GET` | `/insights` | 인사이트 | `InsightsDto` |
 | `GET` | `/traffic` | 트래픽 | `TrafficDto` |
 

@@ -59,6 +59,33 @@ public class VisitorClassifier {
     /** 스캐너 직후 판정 창(초). 마이그레이션 V130 백필도 같은 값을 쓴다. */
     public static final int SCANNER_PROXIMITY_SECONDS = 10;
 
+    /**
+     * 쌍둥이 자동 접속 판정 창(초). {@link VisitReclassifyService}와 마이그레이션 V134 백필이 같은 값을 쓴다.
+     *
+     * <p>근거(prod 2026-08-29~12-01, 사람 분류 행): 같은 path + 같은 utm_campaign을 서로 다른
+     * visitor_key로 연 연속 행의 간격은 0~1초 148건, 2~3초 15건, 4~5초 2건, 6~10초 2건,
+     * 11초 이상 7건으로 두 봉우리다. 3초 안의 쌍 328행은 전부 데스크톱 · 전부 utm_source=youtube ·
+     * visitor_key당 행이 정확히 1개였고, 모바일 · utm_source=x · 로그인 행은 0건이었다.
+     */
+    public static final int TWIN_WINDOW_SECONDS = 3;
+
+    /** 쌍둥이 판정 근거 문자열(실시간 재분류). 백필은 {@code bf:} 접두사를 붙인다. */
+    public static final String TWIN_REASON = "twin<=" + TWIN_WINDOW_SECONDS + "s:campaign+path,new-key,desktop";
+
+    /**
+     * utm_source와 referrer가 서로 다른 플랫폼을 가리키는 조합(utm_source → 나올 수 없는 referrer 호스트).
+     *
+     * <p>지금은 실측으로 확인한 한 쌍만 둔다. {@code utm_source=youtube} 링크는 YouTube 설명란에만
+     * 있는데 referrer가 X의 단축 도메인 {@code t.co}인 방문이다. prod 205행이 전부 데스크톱 ·
+     * visitor_key당 1행이었고 그중 199행은 쌍둥이 규칙에도 걸린다. 같은 기간 진짜 X 유입
+     * (utm_source=x + t.co)은 모바일이 28/40이었는데 이 조합은 모바일 0건이다.
+     * {@code utm_source=x} + google.com 같은 조합은 넣지 않는다 — UTM이 붙은 주소가 검색에
+     * 색인되면 사람도 그렇게 들어온다.
+     */
+    private static final java.util.Map<String, List<String>> UTM_REFERRER_CONTRADICTIONS = java.util.Map.of(
+        "youtube", List.of("t.co")
+    );
+
     /** 분류 결과. reason은 사람이 읽는 근거(80자 이내). */
     public record Classification(VisitorClass visitorClass, String reason) {
         public boolean bot() {
@@ -154,6 +181,72 @@ public class VisitorClassifier {
         return new Classification(VisitorClass.SUSPECT_SCANNER_PROXY,
             "scanner<=" + SCANNER_PROXIMITY_SECONDS + "s:" + (byCampaign ? "campaign" : "path")
                 + ",no-referrer,overseas");
+    }
+
+    /**
+     * utm_source와 referrer가 모순되는 사람 후보인가 — 사람 분류 · 데스크톱 · 모순 조합일 때만.
+     * true면 호출자가 "이 visitor_key의 첫 행인가"를 한 번 조회해 {@link #applyUtmReferrerContradiction}에 넘긴다.
+     */
+    public boolean needsUtmReferrerCheck(Classification base, String utmSource, String referrer, String deviceType) {
+        return isHuman(base.visitorClass())
+            && "desktop".equals(deviceType)
+            && contradictingReferrerHost(utmSource, referrer) != null;
+    }
+
+    /**
+     * utm_source/referrer 모순 의심 판정(보수적, 국가 무관).
+     *
+     * <p>규칙: 사람 분류 + 데스크톱 + 모순 조합 + <b>그 visitor_key의 첫 행</b>일 때만 SUSPECT로 바꾼다.
+     * 방문자가 사이트 안에서 더 이동하면 뒤따르는 행은 UTM·외부 referrer가 없어 사람으로 남으므로,
+     * 실제 사람이 이 규칙에 걸려도 고유 방문자 집계에서는 사라지지 않는다.
+     */
+    public Classification applyUtmReferrerContradiction(Classification base, String utmSource, String referrer,
+                                                        boolean firstRowOfVisitorKey) {
+        String host = contradictingReferrerHost(utmSource, referrer);
+        if (!firstRowOfVisitorKey || host == null || !isHuman(base.visitorClass())) {
+            return base;
+        }
+        return new Classification(VisitorClass.SUSPECT_SCANNER_PROXY,
+            "utm-ref-mismatch:" + utmSource.trim().toLowerCase(Locale.ROOT) + "+" + host + ",new-key,desktop");
+    }
+
+    /** 모순 조합이면 referrer 호스트를, 아니면 null을 돌려준다. */
+    String contradictingReferrerHost(String utmSource, String referrer) {
+        if (utmSource == null || referrer == null) {
+            return null;
+        }
+        List<String> hosts = UTM_REFERRER_CONTRADICTIONS.get(utmSource.trim().toLowerCase(Locale.ROOT));
+        if (hosts == null) {
+            return null;
+        }
+        String host = referrerHost(referrer);
+        return host != null && hosts.contains(host) ? host : null;
+    }
+
+    /** referrer URL의 호스트(소문자). scheme이 없거나 형식이 깨졌으면 null. */
+    static String referrerHost(String referrer) {
+        if (referrer == null) {
+            return null;
+        }
+        String r = referrer.trim().toLowerCase(Locale.ROOT);
+        int scheme = r.indexOf("://");
+        if (scheme < 0) {
+            return null;
+        }
+        String rest = r.substring(scheme + 3);
+        int end = rest.length();
+        for (char stop : new char[] {'/', '?', '#', ':'}) {
+            int i = rest.indexOf(stop);
+            if (i >= 0 && i < end) {
+                end = i;
+            }
+        }
+        String host = rest.substring(0, end);
+        return host.isEmpty() ? null : host;
+    }
+
+    private static boolean isHuman(VisitorClass c) {
+        return c == VisitorClass.HUMAN_KR || c == VisitorClass.HUMAN_OVERSEAS || c == VisitorClass.HUMAN_UNKNOWN_GEO;
     }
 
     private static String firstHit(String ua, List<String> tokens) {

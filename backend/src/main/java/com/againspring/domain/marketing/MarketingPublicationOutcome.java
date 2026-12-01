@@ -17,6 +17,10 @@ public class MarketingPublicationOutcome {
 
     public static final String SCORED = "SCORED";
     public static final String MISSING = "MISSING";
+    /** 제외 사유(V133): 테스트 잡의 자동 재시도가 게시된 것. */
+    public static final String EXCLUDE_TEST_RETRY = "TEST_RETRY";
+    /** 제외 사유(V133): arm이 무작위 배정이 아니라 사람이 고른 것(자동 게시가 아닌 arm 잡). */
+    public static final String EXCLUDE_MANUAL_ARM = "MANUAL_ARM";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -69,6 +73,13 @@ public class MarketingPublicationOutcome {
 
     @Column(name = "computed_at", nullable = false)
     private Instant computedAt;
+
+    /** true면 arm 통계·UCB·주제 편향·기준선 중앙값에서 뺀다(행은 감사용으로 남긴다). */
+    @Column(name = "excluded", nullable = false)
+    private boolean excluded;
+
+    @Column(name = "exclude_reason", length = 32)
+    private String excludeReason;
 
     public boolean isScored() {
         return SCORED.equals(status);

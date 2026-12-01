@@ -97,6 +97,8 @@ public class MarketingOutcomeService {
             .hookEmotion(post != null ? post.getHookEmotion() : null)
             .publishedAt(published)
             .computedAt(now);
+        String excludeReason = excludeReason(job);
+        b.excluded(excludeReason != null).excludeReason(excludeReason);
 
         if (snap.isEmpty()) {
             if (now.isBefore(to)) {
@@ -109,7 +111,7 @@ public class MarketingOutcomeService {
         Metrics m = extract(platform, snap.get().getMetricsJson());
         double engRate = (double) m.engagement() / Math.max(m.primary(), 1L);
         List<MarketingPublicationOutcome> base =
-            outcomeRepository.findTop30ByPlatformAndStatusAndPublishedAtBeforeOrderByPublishedAtDesc(
+            outcomeRepository.findTop30ByPlatformAndStatusAndExcludedFalseAndPublishedAtBeforeOrderByPublishedAtDesc(
                 platform, MarketingPublicationOutcome.SCORED, published);
 
         double viewRatio = 1.0;
@@ -138,6 +140,35 @@ public class MarketingOutcomeService {
             .breakout(viewRatio >= BREAKOUT_VIEW_RATIO)
             .build());
         return true;
+    }
+
+    /** 재시도 사슬을 거슬러 올라가는 최대 단계(순환 방지). */
+    static final int MAX_RETRY_DEPTH = 8;
+
+    /**
+     * 통계에서 뺄 표본이면 사유, 아니면 null.
+     * <ul>
+     *   <li>{@code TEST_RETRY} — 재시도 사슬의 조상 중 자동 게시가 아닌 잡(테스트 탭·일괄 미리보기)이 있다.
+     *       2026-11-21 테스트 영상이 자동 재시도로 게시된 사고가 이 꼴이다.</li>
+     *   <li>{@code MANUAL_ARM} — arm이 있는데 자동 게시 잡이 아니다. 사람이 arm을 고른 것이라 무작위 배정이 아니다.</li>
+     * </ul>
+     */
+    String excludeReason(MarketingJob job) {
+        Long parentId = job.getRetryOfJobId();
+        for (int depth = 0; parentId != null && depth < MAX_RETRY_DEPTH; depth++) {
+            MarketingJob parent = jobRepository.findById(parentId).orElse(null);
+            if (parent == null) {
+                break;
+            }
+            if (!Boolean.TRUE.equals(parent.getAutoPublish())) {
+                return MarketingPublicationOutcome.EXCLUDE_TEST_RETRY;
+            }
+            parentId = parent.getRetryOfJobId();
+        }
+        if (job.getFormatArm() != null && !Boolean.TRUE.equals(job.getAutoPublish())) {
+            return MarketingPublicationOutcome.EXCLUDE_MANUAL_ARM;
+        }
+        return null;
     }
 
     static double reward(double viewRatio, double engRatio) {

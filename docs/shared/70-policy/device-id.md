@@ -42,6 +42,7 @@ FE: POST /api/community/posts/{id}/view  { deviceId: "..." }
 | post_id | VARCHAR(32) | FK posts.id |
 | device_id | VARCHAR(64) | 브라우저 UUID |
 | viewed_at | TIMESTAMP(3) | 기록 시각 |
+| viewer_class | VARCHAR(32) NULL | 조회자 분류(V134). 실조회 = `HUMAN%`. 상세: `docs/shared/marketing/40-data/acquisition-measurement.md` §2.7 |
 | — | UNIQUE (post_id, device_id) | 중복 방지 제약 |
 
 ---

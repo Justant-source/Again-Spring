@@ -71,6 +71,7 @@ public class MarketingJobService {
     private final com.againspring.service.community.SibomCandidateService sibomCandidateService;
     private final org.springframework.core.env.Environment environment;
     private final com.againspring.marketing.experiment.MarketingFormatArmService formatArmService;
+    private final MarketingPublishGuard publishGuard;
 
     /**
      * 기본 렌더 프로필. Spring 컨텍스트에서는 {@code @Value}가 덮어쓰지만, 필드 이니셜라이저를
@@ -139,6 +140,12 @@ public class MarketingJobService {
                                    String explicitArmKey) {
         if (!asmProperties.isEnabled()) {
             throw new AsmUnavailableException("ASM is disabled (ASM_ENABLED=false)");
+        }
+        // 테스트(렌더 전용) 잡: 수동 생성(autoPublish=false)이거나 테스트 잡의 재시도/재구동 자식이면
+        // 영구히 테스트이며 자동 게시를 끈다. 게시 직전 MarketingPublishGuard가 test_job을 다시 막는다.
+        boolean testJob = !autoPublish || isTestJob(retryOfJobId);
+        if (testJob) {
+            autoPublish = false;
         }
         // 재시도/재생성이 arm을 승계한 잡은 arm이 고른 실험 프로필이므로 자동 게시를 허용한다.
         if (autoPublish && MarketingRenderProfiles.isExperimental(renderProfile)
@@ -328,11 +335,13 @@ public class MarketingJobService {
             .originalScheduledAt(scheduledPublishAt)
             .idempotencyKey(idempotencyKey)
             .renderProfile(resolvedRenderProfile)
-            .formatArm(formatArmKey);
+            .formatArm(formatArmKey)
+            .testJob(testJob);
         MarketingJob savedJob = marketingJobRepository.save(pendingBuilder.build());
 
         String campaign = MarketingUtmUrls.campaignForJob(savedJob.getId());
-        Map<String, String> postUrls = MarketingUtmUrls.buildPostUrls(postId, targets, campaign);
+        // arm 잡은 영상 링크의 utm_content에 arm 키를 붙여 방문을 arm별로 귀속한다(arm 없으면 기존 값 그대로).
+        Map<String, String> postUrls = MarketingUtmUrls.buildPostUrls(postId, targets, campaign, formatArmKey);
         String postUrl = MarketingUtmUrls.primaryPostUrl(postId, postUrls);
 
         String masterHook = MarketingBriefText.normalize(PromoTitleService.resolveOrFallback(post));
@@ -475,7 +484,9 @@ public class MarketingJobService {
         OptionsDto options = OptionsDto.builder()
             .voiceId("default")
             .tone("warm")
-            .autoPublish(autoPublish)
+            // as-gated: ASM이 READY 직후 스스로 게시하지 않게 하고, AS 폴링이 MarketingPublishGuard를 거쳐 트리거한다.
+            .autoPublish(autoPublish && !publishGuard.isAsGated())
+            .testRender(testJob ? Boolean.TRUE : null)
             .utmCampaign(campaign)
             .postUrls(postUrls.isEmpty() ? null : postUrls)
             // The AS variants are already final channel scripts.  Preserve the
@@ -513,6 +524,16 @@ public class MarketingJobService {
                 deriveAsmErrorCode(e), retryable, errorMsg);
             throw e;
         }
+    }
+
+    /** 재시도 원 잡이 테스트 잡이면 true (재시도가 아니면 false). */
+    private boolean isTestJob(Long retryOfJobId) {
+        if (retryOfJobId == null) {
+            return false;
+        }
+        return marketingJobRepository.findById(retryOfJobId)
+            .map(p -> Boolean.TRUE.equals(p.getTestJob()))
+            .orElse(false);
     }
 
     /** 재시도 원 잡의 format_arm (없거나 재시도가 아니면 null). */
@@ -901,6 +922,7 @@ public class MarketingJobService {
         if (!"READY".equals(job.getStatus())) {
             throw new IllegalStateException("Job must be in READY status to publish, current: " + job.getStatus());
         }
+        markPublishRequested(job);
 
         AsmJobView view = asmClient.publish(job.getRemoteJobId());
         if (view.getPublications() == null || view.getPublications().isEmpty()) {
@@ -908,6 +930,27 @@ public class MarketingJobService {
         }
         applyPoll(job, view);
         return job;
+    }
+
+    /**
+     * PARTIAL/FAILED/PUBLISHED 잡의 실패 플랫폼 게시를 ASM에 다시 요청한다. triggerPublish와 같은 관문을 지난다.
+     */
+    public MarketingJob republishJob(MarketingJob job) {
+        if (job.getRemoteJobId() == null) {
+            throw new IllegalArgumentException("Job has no remote ID");
+        }
+        markPublishRequested(job);
+        AsmJobView view = asmClient.republish(job.getRemoteJobId());
+        applyPoll(job, view);
+        return job;
+    }
+
+    /** 테스트 잡·burst 상한을 확인하고(막히면 예외, 잡은 그대로) 게시 요청 시각을 남긴다. */
+    private void markPublishRequested(MarketingJob job) {
+        Instant now = Instant.now();
+        publishGuard.assertPublishable(job, now);
+        job.setPublishRequestedAt(now);
+        marketingJobRepository.save(job);
     }
 
     /** 첫 번째 non-blank 값을 고른다(렌더 프로필 해석용). */

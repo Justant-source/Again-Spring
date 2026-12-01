@@ -16,6 +16,7 @@ import { MarketingStatsTodoStrip } from '@/components/admin/marketing/MarketingS
 import { MarketingThemeMatrixPanel } from '@/components/admin/marketing/MarketingThemeMatrixPanel';
 import { MarketingStatsTimeline } from '@/components/admin/marketing/MarketingStatsTimeline';
 import { MarketingWeeklyReportSection } from '@/components/admin/marketing/MarketingWeeklyReportSection';
+import { XOriginalsPanel } from '@/components/admin/marketing/XOriginalsPanel';
 import {
   collectMarketingPlatformStats,
   getMarketingStatsDashboard,
@@ -180,6 +181,9 @@ export function MarketingStatsTab() {
 
       {/* 2.5. 유입 퍼널 — 발행 다음 칸(방문→가입). 배경: 2026-08-29 */}
       <AcquisitionFunnelPanel />
+
+      {/* 2.6. X 원글(사연 스쿱) — 노출→클릭→실사람 방문, 14일 창 비교. 배경: 2026-12-01 */}
+      <XOriginalsPanel />
 
       {/* 5. Theme matrix + apply */}
       <MarketingThemeMatrixPanel

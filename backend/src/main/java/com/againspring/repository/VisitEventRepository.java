@@ -19,4 +19,7 @@ public interface VisitEventRepository extends JpaRepository<VisitEvent, Long> {
     /** utm이 없는 경우: 같은 path의 utm 없는 해당 분류 행. */
     boolean existsByVisitorClassAndPathAndUtmCampaignIsNullAndOccurredAtGreaterThanEqual(
         String visitorClass, String path, Instant since);
+
+    /** 이 visitor_key로 기록된 행이 이미 있는가("새 visitor_key" 판정). */
+    boolean existsByVisitorKey(String visitorKey);
 }

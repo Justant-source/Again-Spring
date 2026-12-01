@@ -167,6 +167,25 @@ public class XOpsActionLedger {
             XOpsAction.Status.FAILED, skipReason, now, null, null);
     }
 
+    /**
+     * Stamp a posted ORIGINAL with where its link went and (for a self-reply) the reply id.
+     * Looked up by tweet id so callers do not need the row. Unknown tweet id → no-op.
+     */
+    @Transactional
+    public void recordOriginalLink(String originalTweetId, String linkPlacement, String linkTweetId) {
+        if (originalTweetId == null || originalTweetId.isBlank()) {
+            return;
+        }
+        repository.findFirstByKindAndPostedTweetIdOrderByIdDesc(XOpsAction.Kind.ORIGINAL, originalTweetId)
+            .ifPresent(row -> {
+                row.setLinkPlacement(linkPlacement);
+                if (linkTweetId != null && !linkTweetId.isBlank()) {
+                    row.setLinkTweetId(linkTweetId);
+                }
+                repository.save(row);
+            });
+    }
+
     public boolean alreadyScooped(Long refPostId) {
         if (refPostId == null) {
             return false;

@@ -57,6 +57,22 @@ class MarketingQuotaServiceTest {
     }
 
     @Test
+    void getStatus_feedCapZero_isZeroNotDefaultOrUnlimited() {
+        // effect report rec #6: marketing.cap.instagram_feed=0 must mean "no feed slots"
+        when(systemSettingRepository.findById(any())).thenReturn(Optional.empty());
+        when(systemSettingRepository.findById("marketing.cap.instagram_feed")).thenReturn(Optional.of(
+            SystemSetting.builder().settingKey("marketing.cap.instagram_feed").settingValue("0").build()));
+        when(jobRepository.findPublishAttemptsSince(any())).thenReturn(List.of());
+
+        MarketingQuotaService.QuotaStatus status = service.getStatus();
+
+        assertThat(status.platformCaps().instagramFeed()).isZero();
+        assertThat(status.remainingByPlatform().get("instagram_feed")).isZero();
+        assertThat(service.remainingCapsMutable().get("instagram_feed")).isZero();
+        assertThat(status.platformCaps().instagramReels()).isEqualTo(3);
+    }
+
+    @Test
     void getStatus_countsOnlyActuallyPublishedPerPlatform() {
         when(systemSettingRepository.findById(any())).thenReturn(Optional.empty());
         when(jobRepository.findPublishAttemptsSince(any())).thenReturn(List.of(

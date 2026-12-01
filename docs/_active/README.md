@@ -22,4 +22,4 @@
 
 ## 현재 트랙
 
-- [`marketing-breakout-loop.md`](marketing-breakout-loop.md) — 마케팅 반응 루프 + 영상 포맷 실험(arm · 성과 점수 · 주제 편향). 구현 중, 기본 전부 꺼짐
+- [`marketing-breakout-loop.md`](marketing-breakout-loop.md) — 마케팅 반응 루프 + 영상 포맷 실험(arm · 성과 점수 · 주제 편향). 2026-12-01 재설계(arm 3개 · 균등 무작위 배정 · 사전 등록), 판정 대기

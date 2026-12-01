@@ -192,4 +192,34 @@ class MarketingXOpsSettingsServiceTest {
             .containsExactly(java.time.LocalTime.of(8, 15), java.time.LocalTime.of(21, 0));
         assertThat(MarketingXOpsSettingsService.parseTimesCsv("zzz")).isEmpty();
     }
+
+    @Test
+    void originalLinkPlacement_defaultsToReply_andReadsProfile() {
+        when(systemSettingRepository.findById(MarketingXOpsSettingsService.KEY_ORIGINAL_LINK_PLACEMENT))
+            .thenReturn(Optional.empty());
+        assertThat(service.originalLinkPlacement())
+            .isEqualTo(MarketingXOpsSettingsService.OriginalLinkPlacement.REPLY);
+
+        assertThat(MarketingXOpsSettingsService.OriginalLinkPlacement.parse(" Profile "))
+            .isEqualTo(MarketingXOpsSettingsService.OriginalLinkPlacement.PROFILE);
+        assertThat(MarketingXOpsSettingsService.OriginalLinkPlacement.parse("body"))
+            .isEqualTo(MarketingXOpsSettingsService.OriginalLinkPlacement.REPLY);
+        assertThat(MarketingXOpsSettingsService.OriginalLinkPlacement.parse(null))
+            .isEqualTo(MarketingXOpsSettingsService.OriginalLinkPlacement.REPLY);
+    }
+
+    @Test
+    void originalStatsEnabled_missingRowIsOff() {
+        when(systemSettingRepository.findById(MarketingXOpsSettingsService.KEY_ORIGINAL_STATS_ENABLED))
+            .thenReturn(Optional.empty());
+        assertThat(service.originalStatsEnabled()).isFalse();
+    }
+
+    @Test
+    void originalStatsEnabled_explicitTrueTurnsOn() {
+        when(systemSettingRepository.findById(MarketingXOpsSettingsService.KEY_ORIGINAL_STATS_ENABLED))
+            .thenReturn(Optional.of(SystemSetting.builder()
+                .settingKey(MarketingXOpsSettingsService.KEY_ORIGINAL_STATS_ENABLED).settingValue("true").build()));
+        assertThat(service.originalStatsEnabled()).isTrue();
+    }
 }

@@ -159,4 +159,73 @@ class VisitorClassifierTest {
         assertThat(classifier.applyScannerProximity(kr, true, true)).isEqualTo(kr);
         assertThat(classifier.applyScannerProximity(overseas, true, false).reason()).contains("path");
     }
+
+    @Test
+    @DisplayName("utm_source=youtube + referrer t.co는 데스크톱 새 visitor_key일 때만 SUSPECT — 국가 무관")
+    void utmReferrerContradiction() {
+        VisitorClassifier.Classification kr = classifier.classify(CHROME_WIN, "KR");
+        VisitorClassifier.Classification overseas = classifier.classify(CHROME_WIN, "JP");
+        String tco = "https://t.co/AbC123";
+
+        assertThat(classifier.needsUtmReferrerCheck(kr, "youtube", tco, "desktop")).isTrue();
+        assertThat(classifier.needsUtmReferrerCheck(overseas, "YouTube", tco, "desktop")).isTrue();
+
+        VisitorClassifier.Classification suspect = classifier.applyUtmReferrerContradiction(kr, "youtube", tco, true);
+        assertThat(suspect.visitorClass()).isEqualTo(VisitorClass.SUSPECT_SCANNER_PROXY);
+        assertThat(suspect.bot()).isTrue();
+        assertThat(suspect.reason()).isEqualTo("utm-ref-mismatch:youtube+t.co,new-key,desktop");
+        assertThat(suspect.reason().length()).isLessThanOrEqualTo(80);
+        assertThat(classifier.applyUtmReferrerContradiction(overseas, "youtube", tco, true).visitorClass())
+            .isEqualTo(VisitorClass.SUSPECT_SCANNER_PROXY);
+
+        // 이미 방문 기록이 있는 visitor_key는 바꾸지 않는다
+        assertThat(classifier.applyUtmReferrerContradiction(kr, "youtube", tco, false)).isEqualTo(kr);
+    }
+
+    @Test
+    @DisplayName("모순 규칙은 실제 유입 조합을 건드리지 않는다 — 모바일, X 유입, 검색 referrer, 유튜브 referrer")
+    void utmReferrerContradiction_leavesRealTrafficAlone() {
+        VisitorClassifier.Classification kr = classifier.classify(CHROME_WIN, "KR");
+        VisitorClassifier.Classification mobile = classifier.classify(MOBILE_KR, "KR");
+        VisitorClassifier.Classification scanner = classifier.classify("Google-Safety", "US");
+        String tco = "https://t.co/AbC123";
+
+        // 모바일은 후보가 아니다 (prod: 이 조합의 모바일 행 0건)
+        assertThat(classifier.needsUtmReferrerCheck(mobile, "youtube", tco, "mobile")).isFalse();
+        // 진짜 X 유입
+        assertThat(classifier.needsUtmReferrerCheck(kr, "x", tco, "desktop")).isFalse();
+        // UTM 주소가 검색에 색인된 경우 — 사람도 이렇게 들어온다
+        assertThat(classifier.needsUtmReferrerCheck(kr, "x", "https://www.google.com/", "desktop")).isFalse();
+        assertThat(classifier.needsUtmReferrerCheck(kr, "youtube", "https://www.youtube.com/", "desktop")).isFalse();
+        assertThat(classifier.needsUtmReferrerCheck(kr, "youtube", null, "desktop")).isFalse();
+        assertThat(classifier.needsUtmReferrerCheck(kr, null, tco, "desktop")).isFalse();
+        // t.co로 끝나는 다른 호스트는 t.co가 아니다
+        assertThat(classifier.needsUtmReferrerCheck(kr, "youtube", "https://next.co/x", "desktop")).isFalse();
+        assertThat(classifier.needsUtmReferrerCheck(kr, "youtube", "https://t.co.evil.example/x", "desktop")).isFalse();
+        // 이미 봇으로 분류된 행은 후보가 아니다
+        assertThat(classifier.needsUtmReferrerCheck(scanner, "youtube", tco, "desktop")).isFalse();
+        assertThat(classifier.applyUtmReferrerContradiction(scanner, "youtube", tco, true)).isEqualTo(scanner);
+        assertThat(classifier.applyUtmReferrerContradiction(kr, "x", tco, true)).isEqualTo(kr);
+    }
+
+    @Test
+    @DisplayName("referrer 호스트 추출 — scheme 없음·형식 오류는 null")
+    void referrerHostParsing() {
+        assertThat(VisitorClassifier.referrerHost("https://t.co/abc")).isEqualTo("t.co");
+        assertThat(VisitorClassifier.referrerHost("HTTPS://T.CO")).isEqualTo("t.co");
+        assertThat(VisitorClassifier.referrerHost("http://t.co:443/a?b#c")).isEqualTo("t.co");
+        assertThat(VisitorClassifier.referrerHost("android-app://com.twitter.android")).isEqualTo("com.twitter.android");
+        assertThat(VisitorClassifier.referrerHost("t.co/abc")).isNull();
+        assertThat(VisitorClassifier.referrerHost("null")).isNull();
+        assertThat(VisitorClassifier.referrerHost("https://")).isNull();
+        assertThat(VisitorClassifier.referrerHost(null)).isNull();
+    }
+
+    @Test
+    @DisplayName("쌍둥이 판정 창은 3초이고 근거 문자열은 class_reason 길이(80자) 안이다")
+    void twinConstants() {
+        assertThat(VisitorClassifier.TWIN_WINDOW_SECONDS).isEqualTo(3);
+        assertThat(VisitorClassifier.TWIN_REASON).isEqualTo("twin<=3s:campaign+path,new-key,desktop");
+        assertThat(("bf:" + VisitorClassifier.TWIN_REASON).length()).isLessThanOrEqualTo(80);
+    }
 }

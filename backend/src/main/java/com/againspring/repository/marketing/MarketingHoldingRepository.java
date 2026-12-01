@@ -21,11 +21,22 @@ public interface MarketingHoldingRepository extends JpaRepository<MarketingHoldi
     /**
      * Active waiting-board candidates: still inside the 24h window, not soft-deleted,
      * and not already COMMITTED/DROPPED on the holding table.
+     *
+     * <p>{@code viewCount} = 실조회(human views): {@code post_views.viewer_class LIKE 'HUMAN%'} 행 수
+     * (2026-12-01). 공개 카운터 {@code posts.view_count}는 합성 조회·ASM 캡처·링크 검사기가 섞여 있어
+     * 사연 선정 점수에 쓰지 않는다. 규칙: {@code PostViewRepository.countHumanViews}와 같다.
+     * {@code COLLATE}: {@code post_views.post_id}(V58, 서버 기본 uca1400_ai_ci)와 {@code posts.id}
+     * (unicode_ci)의 콜레이션이 달라 그대로 비교하면 "Illegal mix of collations"가 난다.
+     * post_views 쪽 콜레이션에 맞춰야 그 인덱스를 탄다.
      */
     @Query(nativeQuery = true, value = """
         SELECT
             p.id AS id,
-            COALESCE(p.view_count, 0) AS viewCount,
+            (
+                SELECT COUNT(*) FROM post_views pv
+                WHERE pv.post_id = p.id COLLATE utf8mb4_uca1400_ai_ci
+                AND pv.viewer_class LIKE 'HUMAN%'
+            ) AS viewCount,
             (
                 SELECT COUNT(*) FROM post_comments c
                 WHERE c.post_id = p.id
@@ -79,6 +90,7 @@ public interface MarketingHoldingRepository extends JpaRepository<MarketingHoldi
     /**
      * Holdings past the 24h window still awaiting commit/drop (S4 tick).
      * Rank/score fields come from the live post so commit ordering stays current.
+     * {@code viewCount} = 실조회(human views), {@link #findActiveCandidates()}와 같은 규칙.
      */
     @Query(nativeQuery = true, value = """
         SELECT
@@ -87,7 +99,11 @@ public interface MarketingHoldingRepository extends JpaRepository<MarketingHoldi
             mh.pin_format AS pinFormat,
             mh.score_snapshot AS scoreSnapshot,
             p.created_at AS postCreatedAt,
-            COALESCE(p.view_count, 0) AS viewCount,
+            (
+                SELECT COUNT(*) FROM post_views pv
+                WHERE pv.post_id = p.id COLLATE utf8mb4_uca1400_ai_ci
+                AND pv.viewer_class LIKE 'HUMAN%'
+            ) AS viewCount,
             (
                 SELECT COUNT(*) FROM post_comments c
                 WHERE c.post_id = p.id

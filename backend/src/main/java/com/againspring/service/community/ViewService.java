@@ -29,11 +29,22 @@ public class ViewService {
      * 동일 device_id의 재조회는 카운트 증가 없이 현재 값 반환
      */
     public long recordViewAndGetCount(String postId, String deviceId) {
+        return recordViewAndGetCount(postId, deviceId, null);
+    }
+
+    /**
+     * 조회자 분류를 함께 남긴다. 조회수(view_count)는 분류와 무관하게 지금처럼 오른다 —
+     * 분류는 "실조회"를 따로 셀 수 있게 하는 표식일 뿐이다.
+     *
+     * @param viewerClass VisitorClass 이름. 모르면 null
+     */
+    public long recordViewAndGetCount(String postId, String deviceId, String viewerClass) {
         if (!postViewRepository.existsByPostIdAndDeviceId(postId, deviceId)) {
             try {
                 postViewRepository.saveAndFlush(PostView.builder()
                         .postId(postId)
                         .deviceId(deviceId)
+                        .viewerClass(viewerClass)
                         .build());
                 postRepository.incrementViewCount(postId);
                 log.debug("View recorded: post={}, device={}", postId, deviceId);

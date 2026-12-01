@@ -162,4 +162,23 @@ class XOpsActionLedgerTest {
         assertThat(row.getParentTweetId()).isEqualTo("1001");
         assertThat(store.get(0).getRefPostId()).isEqualTo(1001L);
     }
+
+    @Test
+    void recordOriginalLink_stampsPlacementAndReplyId_andKeepsKnownReplyIdOnNull() {
+        XOpsAction original = XOpsAction.builder()
+            .kind(XOpsAction.Kind.ORIGINAL).status(XOpsAction.Status.POSTED).postedTweetId("900").build();
+        when(repository.findFirstByKindAndPostedTweetIdOrderByIdDesc(XOpsAction.Kind.ORIGINAL, "900"))
+            .thenReturn(java.util.Optional.of(original));
+
+        ledger.recordOriginalLink("900", "REPLY", "901");
+        assertThat(original.getLinkPlacement()).isEqualTo("REPLY");
+        assertThat(original.getLinkTweetId()).isEqualTo("901");
+
+        ledger.recordOriginalLink("900", "REPLY", null);
+        assertThat(original.getLinkTweetId()).isEqualTo("901");
+
+        ledger.recordOriginalLink(" ", "REPLY", "902");
+        ledger.recordOriginalLink("unknown", "REPLY", "902");
+        assertThat(original.getLinkTweetId()).isEqualTo("901");
+    }
 }

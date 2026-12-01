@@ -71,7 +71,7 @@ export function HotPostsCard({ posts, loading }: HotPostsCardProps) {
                   <MessageCircle size={12} className="text-blue-500" />
                   {post.commentCount}
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1" title="실조회(사람으로 분류된 조회)">
                   <Eye size={12} className="text-gray-500" />
                   {post.viewCount}
                 </span>

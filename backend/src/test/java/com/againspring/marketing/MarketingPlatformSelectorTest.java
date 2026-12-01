@@ -65,6 +65,25 @@ class MarketingPlatformSelectorTest {
     }
 
     @Test
+    void feedCapZero_neverSelectsFeed_evenWhenFeedWinsIgConflict() {
+        // a scores higher on feed than reels; with feed cap 0 it must still go to reels only
+        List<MarketingPlatformSelector.Candidate> candidates = List.of(
+            candidate("a", 1, 100, 90, 1),
+            candidate("b", 1, 80, 1, 1),
+            candidate("c", 1, 70, 1, 1)
+        );
+        Map<String, Integer> remaining = remaining(1, 0, 1, 1);
+
+        Map<String, List<String>> selected = MarketingPlatformSelector.selectAutos(candidates, remaining);
+
+        assertThat(selected.get("instagram_feed")).isEmpty();
+        assertThat(selected.get("instagram_reels")).containsExactly("a");
+        assertThat(remaining.get("instagram_feed")).isZero();
+        assertThat(MarketingPlatformSelector.invertSelections(selected).values())
+            .allSatisfy(platforms -> assertThat(platforms).doesNotContain("instagram_feed"));
+    }
+
+    @Test
     void invertSelections_groupsPlatformsPerStory() {
         Map<String, List<String>> byPlatform = Map.of(
             "x_thread", List.of("a", "b"),

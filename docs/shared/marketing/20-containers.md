@@ -151,6 +151,7 @@ for each job:
 
 ```
 어드민 "게시 승인" 클릭 (status==READY && autoPublish==false)
+    ※ 2026-12-01(V135)부터 autoPublish=false 신규 잡은 테스트 잡 — 게시 승인은 409로 거부된다
     │
     ▼
 POST /api/admin/marketing/jobs/{id}/publish
@@ -158,6 +159,7 @@ POST /api/admin/marketing/jobs/{id}/publish
     ▼
 MarketingJobService.triggerPublish(id)
     ├── status == READY 검증
+    ├── MarketingPublishGuard (테스트 잡 409 · burst 429) → publish_requested_at 기록
     └── AsmClient.publish(remoteJobId)
             └── POST /api/v1/jobs/{remote_job_id}/publish
                     └── ASM: status = PUBLISHING → 소셜 게시 → PUBLISHED (콜백)
@@ -170,7 +172,9 @@ X 캡처·IG 피드·Reels·Shorts 모두 채널 렌더가 READY가 되면 **즉
 `scheduled_publish_at`은 V117 NOT NULL용 생성 시각일 뿐 게이팅하지 않으며, 다음날 저녁 이월도 하지 않는다.
 
 ASM Waggle 영상 경로도 X와 같이 `auto_publish`면 READY 직후 `PUBLISHING`으로 올린다.
-Again-Spring 폴러는 READY auto-publish 잡을 슬롯 대기 없이 `triggerPublish`한다.
+단 2026-12-01부터 AS 기본값(`marketing.publish-guard.as-gated=true`)은 ASM에 `auto_publish=false`를 보낸다 —
+ASM은 READY에서 멈추고, Again-Spring 폴러가 READY auto-publish 잡을 슬롯 대기 없이 `triggerPublish`한다.
+`triggerPublish`/republish는 `MarketingPublishGuard`(테스트 잡 차단 + 플랫폼별 60분 3건·x_thread 4건 상한)를 먼저 지난다.
 `publish`가 409이고 ASM이 이미 `PARTIAL`/`PUBLISHED`/`FAILED`이면 그 상태를 로컬에 기록하고, 재발행하지 않는다. 이 잡의 전체 GET은 타임아웃으로 폴러를 멈추므로 쓰지 않는다.
 READY로 30분 넘게 남은 auto-publish 잡의 지연 텔레그램은 같은 프로세스에서 잡당 한 번이다.
 

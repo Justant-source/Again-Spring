@@ -306,4 +306,29 @@ class MarketingPollingSchedulerTest {
 
         verify(marketingJobRepository, never()).findReadyJobsPastScheduleBy30Minutes(any());
     }
+
+    @Test
+    @DisplayName("publish held by guard (burst/test) keeps job READY without failure alert or error marker")
+    void guardHeldPublishDoesNotAlertOrMarkError() {
+        MarketingJob job = MarketingJob.builder()
+            .id(590L)
+            .remoteJobId("asm-burst")
+            .postId("post_b")
+            .status("READY")
+            .autoPublish(true)
+            .artifacts("{\"mp4\":\"https://example/x.mp4\"}")
+            .build();
+        when(marketingJobRepository.findByStatusIn(any())).thenReturn(List.of(job));
+        when(marketingJobRepository.findDueAutoPublishJobs(any())).thenReturn(List.of(job));
+        when(marketingJobService.triggerPublish(590L)).thenThrow(new MarketingPublishBlockedException(
+            MarketingPublishBlockedException.Reason.BURST, "youtube_shorts", "cap reached"));
+
+        scheduler.pollJobs();
+
+        verify(marketingJobService).triggerPublish(590L);
+        verify(telegramNotifier, never()).send(anyString());
+        verify(marketingJobRepository, never()).save(any());
+        org.assertj.core.api.Assertions.assertThat(job.getErrorMessage()).isNull();
+        org.assertj.core.api.Assertions.assertThat(job.getStatus()).isEqualTo("READY");
+    }
 }

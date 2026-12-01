@@ -1,6 +1,6 @@
 ---
 title: Justant-Bot — X 선댓글·대댓글·의식·원글·페르소나 학습
-last_updated: 2026-10-08
+last_updated: 2026-12-01
 ---
 
 # Justant-Bot — X 성장 루프
@@ -62,6 +62,8 @@ last_updated: 2026-10-08
 | 페르소나 채점 | **true** (게시 아님) | `marketing.x.persona_eval_enabled` |
 | 원글 자동 작성 | **false** · 한도 1 (0–5) | `marketing.x.original_post_enabled` · `original_post_daily_cap` |
 | 원글 게시 시각 | `12:30,19:30` KST (CSV `HH:mm`, **어드민 UI 없이 DB 직접 편집**) | `marketing.x.original_post_times` |
+| 원글 링크 위치 | `reply` (`reply` \| `profile`, **DB 직접 편집**. 모르는 값은 `reply`) | `marketing.x.original_link_placement` |
+| 원글 지표 수집 | **false** (행이 없으면 **꺼짐**, 2026-12-01 운영자 보류. 켜려면 **DB에 `true` 행 추가**) | `marketing.x.original_stats_enabled` |
 
 **사람 같은 게시 패턴 (2026-10-22)** — 선댓글·맞팔로우는 cron이 아니라 `XHumanPacer`(1분 폴링)가 불규칙 간격으로 실행한다.
 - **하루 목표(`XDailyQuota`)**: KST 평일 200–250, 토·일·공휴일 230–300. 날짜 시드 추첨이라 재시작해도 같은 값. 키 `marketing.x.outbound_weekday_range`·`outbound_offday_range`(`"200-250"` 형식), 공휴일 추가 `marketing.x.holidays_extra`(CSV `yyyy-MM-dd`; 내장 목록은 2026-10~2027-05만). 실제 상한 = `min(오늘 목표, outbound_daily_cap)` — `outbound_daily_cap`(≤300)은 비상 천장이다.
@@ -201,9 +203,31 @@ flowchart TD
 - 시각: `marketing.x.original_post_times`(CSV, 폴백 `12:30,19:30`, KST). 슬롯 id = `HHmm`, 센티넬 `original:<HHmm>:<날짜>`. 한 슬롯에서 LLM 작문은 **최대 3개 후보**까지만 시도하고 모두 실패하면 `NO_MATERIAL`로 끝난다(`MAX_COMPOSE_ATTEMPTS`).
 - 작문: `composeOriginal(storySummary, kind)` — persona `post_style` + `fewShotPostBlock()`(`TIMELINE_POST`) + donts. **본문에 링크를 넣지 않는다**(링크 글은 노출이 깎인다). 본문 = 사연을 모르는 사람도 이해되는 "상황 한 줄 + 운영자 한마디", 유형은 슬롯·날짜 패리티로 **의견형(OPINION)/질문형(QUESTION)** 교대. 판결 금지(어조 지침일 뿐 필터로 차단하지 않는다). 길이 가드는 `XCommentComposer.originalTooLong` **한 곳**(URL 제외 140자 · 3줄). 모델이 URL을 붙여도 제거한다. 투표(poll)는 없다.
 - 링크: 원글 게시 성공 후 `AsmClient.publishX(text, replyTo=원글 tweetId)`로 UTM 링크(`story_scoop`)를 **자기 답글 1개**로 단다. 답글이 실패해도 원글은 `POSTED`로 남는다(원장에 별도 행 없음, 경고 로그만).
+- 링크 위치(2026-12-01): `marketing.x.original_link_placement`가 `reply`(기본)면 위처럼 자기답글을 달고, `profile`이면 **링크 답글을 달지 않는다**(독자는 프로필 링크로만 들어온다). 게시 직후 원장의 원글 행에 `link_placement`(`REPLY`\|`PROFILE`)와 `link_tweet_id`(답글 트윗 ID, 실패·`PROFILE`이면 NULL)를 남긴다(`XOpsActionLedger.recordOriginalLink`).
+- UTM: 자기답글 링크는 `utm_campaign=story_scoop` · `utm_content={postId}_reply`다. 2026-12-01 이전 링크는 `{postId}_master`였고 그것도 자기답글이다. 프로필 링크는 사연이 없어 `MarketingUtmUrls.xProfileUrl()`(`utm_campaign=x_profile` · `utm_content=profile`)을 쓴다. **X 프로필 웹사이트 칸은 운영자가 손으로 바꿔야 한다.** 바꾸기 전 프로필 방문은 UTM 없음 + 경로 `/` + `t.co` 리퍼러로 추정한다.
 - 과거 버그(2026-11-21): 프롬프트가 "공감+링크"를 출력시켰고 UTM 링크 자체가 161자라 가드(URL 포함 140자)가 거의 항상 `TOO_LONG`으로 떨어졌다.
 - 게시: `AsmClient.publishX` → `ledger.recordPosted(Kind.ORIGINAL, …, refPostId)` → Telegram 알림(알림 전용).
 - `ALL_KINDS`에 ORIGINAL 포함 → gold 오염 차단, 지운 원글은 avoid 학습.
+
+#### 3.4.1 원글 성과 측정 (2026-12-01)
+
+배경: 원글 + 자기답글 링크는 11-21 이후 실사람을 데려온 유일한 경로다(11-24 주 실사람 13명 중 7명). 그런데 X 지표 수집은 `x_thread` 잡만 대상이라 원글의 노출·클릭이 전혀 없었다. 원글은 `marketing_job`이 없어 잡 단위 수집에 잡히지 않는다.
+
+- **상태**: 기본 **꺼짐**. 아래 수집 규칙은 스위치를 켰을 때의 동작이다. 조회 API·화면은 스위치와 무관하게 동작하고, 수집 행이 없으면 지표 칸이 비어 있다(방문 집계는 나온다).
+- **수집**: `XOriginalPostStatsScheduler` 매일 **07:10 KST** → `XOriginalPostStatsCollector` → ASM `POST /api/v1/stats/x-posts` → `x_original_post_stats`(V136). 06:30 잡 단위 수집과 겹치지 않고 08:00 선댓글 창보다 앞이다.
+- **대상**: 게시 후 **20시간~3일** 된 `POSTED` 원글, 최신순 최대 16건, ASM 호출당 4건. 원글 하나가 약 1·2·3일차 스냅샷 3개를 갖는다. 20시간 안 된 글은 숫자가 아직 움직이고 페이지를 여는 비용만 들어 건너뛴다.
+- **페이지 수**: 원글당 최대 3번 연다(원글 상태 페이지 → 원글 통계 화면 → 링크 답글 통계 화면). 하루 최대 약 48번이다.
+- **멈춤 조건**: X 로그인 벽이나 ASM 오류가 나오면 그 회차를 끝낸다(재시도 없음). `ASM_ENABLED=false`(dev)면 ASM을 부르지 않는다 — dev도 같은 ASM·같은 X 계정을 쓰기 때문이다. **기본 꺼짐**: `marketing.x.original_stats_enabled` 행이 없거나 `true`가 아니면 정기·수동 수집 모두 `stoppedBy=SETTING_OFF`로 끝나고 ASM을 부르지 않는다(X 스크래핑 여부는 운영자 결정 보류, 2026-12-01). 켜기: `system_setting`에 `marketing.x.original_stats_enabled=true` 행을 넣는다.
+- **얻는 값**: 원글 `impressions`(= 조회수)·`likes`·`replies`·`reposts`·`profile_visits`·`engagements`, 링크 답글 `impressions`·`link_clicks`.
+- **얻지 못할 수 있는 값**: `link_clicks`·`profile_visits`는 X 글 통계 화면에서만 나온다. 이 화면은 우리 글에만 열리고 X가 일부를 가릴 수 있다. 안 보인 값은 **`null`**로 남고 0으로 읽지 않는다. 통계 화면을 못 읽으면 `error_message`에 화면 앞 200자가 남는다. **이 파싱은 실제 X 화면으로 검증하지 않았다 — 첫 수집 행을 눈으로 확인할 것.**
+- **링크 답글 ID**: V136 이후 게시분은 원장에 있다. 그 전 게시분은 ASM이 원글 페이지에서 "같은 작성자 + 링크가 있는 글"을 찾아 원장에 채운다.
+- **조회**: `GET /api/admin/marketing/stats/x-originals?windowDays=14&windows=2`(`XOriginalPostReportService`), 화면은 어드민 마케팅 → 통계 탭 `XOriginalsPanel`.
+  - 원글별: 노출·반응·프로필 방문·링크 클릭 + `story_scoop` 유입 전체(`landingHits`, 봇 포함)와 실사람 방문(`is_bot=0` ∧ `visitor_class LIKE 'HUMAN%'`).
+  - 사연과의 연결: `utm_content`에서 마지막 `_태그`를 뗀 값이 `posts.id`다. 방문은 클릭 시각이 아니라 **그 원글이 게시된 창**에 붙는다.
+  - 창(기본 14일, KST 날짜 경계): 링크 위치(`REPLY`/`PROFILE`/`MIXED`) · 원글 수 · 게시한 날 수 · 하루 평균 · 노출 합·중앙값 · 링크 클릭 · 답글 링크 실사람 · 프로필 링크 실사람 · 원글당 사람 · 노출 1천당 사람.
+  - 프로필 링크 방문은 원글 하나에 묶을 수 없어 **방문 시각 기준으로 창에만** 센다.
+- **비교 실험 방법**: 한 번에 하나만 바꾸고 14일을 채운다. 링크 위치는 `marketing.x.original_link_placement`, 하루 원글 수는 `original_post_daily_cap`·`story_scoops_per_day`·`original_post_times`로 바꾼다. 창 중간에 바꾸면 그 창은 `MIXED`로 표시된다. 설정을 KST 자정 직후, 창 경계일에 바꾸면 창이 깨끗하게 나뉜다(창은 오늘을 끝으로 14일씩 거슬러 자른다).
+- **한계**: 실사람이 주 10명 안팎이라 14일 창 하나로는 2배 차이도 가려내기 어렵다. 판정은 창 2개 이상을 모아서 한다.
 
 ## 4. 작문 스택
 
@@ -301,6 +325,7 @@ flowchart TD
 |---|---|---|
 | POST | `/api/v1/x/publish` | 댓글/트윗 게시 (원글 포함) |
 | POST | `/api/v1/x/ritual` | 의식 사진+텍스트 |
+| POST | `/api/v1/stats/x-posts` | 트윗 ID로 원글 지표 수집 (§3.4.1, stats 클라이언트). Body `{posts:[{tweet_id,link_tweet_id?,want_link}],analytics:true}`, 1~10건 |
 | GET | `/api/v1/x/inbox` | 우리 글에 달린 남 댓글 |
 | GET | `/api/v1/x/outbound-candidates` | 선댓글 후보 (stats 클라이언트, 타임아웃 기본 300s) |
 
@@ -315,6 +340,7 @@ flowchart TD
 | 대댓글 | `XInboundService` |
 | 의식 | `XRitualPublisher` |
 | 원글 스쿱 | `XOriginalPostService` |
+| 원글 지표 수집·조회 | `XOriginalPostStatsScheduler` · `XOriginalPostStatsCollector` · `XOriginalPostReportService` |
 | 작문 | `XCommentComposer` |
 | 길이·언어 가드 | `OutboundDraftGuard` |
 | 원장 | `XOpsActionLedger` |
@@ -336,3 +362,4 @@ flowchart TD
 - 운영자가 자동 댓글·원글을 지우면 다음 새벽(또는 수동 learn)에 avoid로 들어간다. 지운 직후 즉시 학습하려면 `POST /x-ops/learn`.
 - 한도·틱당 건수·스위치는 git이 아니라 `system_setting` / 어드민 X 운영. 코드 숫자는 빈 행 폴백만.
 - 원글 파이프는 게이트 통과 전까지 prod off.
+- `x_thread` 마케팅 잡 게시는 `MarketingPublishGuard`(V135)를 지난다 — 최근 60분 4건 이상이면 보류. 선댓글·대댓글·의식·원글(`publishX`/`publishRitual`)은 이 관문과 무관하다(자체 한도·`XPublishCooldown`).

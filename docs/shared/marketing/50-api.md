@@ -105,7 +105,9 @@ Authorization: Bearer <admin-jwt>
 ```
 
 **Response 200** — 업데이트된 `JobResponse`  
-**오류**: 404 (없는 id), 400 (`status != READY`)
+**오류**: 404 (없는 id), 400 (`status != READY`), 409 (테스트 잡 `testJob=true` — 영구 게시 금지), 429 (플랫폼별 burst 상한, `MarketingPublishGuard`)
+
+`POST /api/admin/marketing/jobs/{id}/republish`도 같은 관문(409/429)을 지난다. 테스트 잡 판정: 수동 생성(`autoPublish=false`)·테스트 탭 arm 렌더·`preview-batch`와 그 재시도/재구동 자식 → `marketing_job.test_job=1`(V135). ASM 생성 요청 `options.test_render=true`도 함께 보낸다(현재 ASM은 무시).
 
 ---
 
@@ -286,7 +288,15 @@ Idempotency-Key: <uuid>
 >
 > UTM (Phase 1 유지): AS가 잡 생성 시 `brief.post_url`(+ `options.post_urls`/`utm_campaign`)에 부착.
 > `utm_source`=`x`|`instagram`|`youtube`, `utm_medium=organic`, `utm_campaign=story_{localJobId}`,
-> `utm_content={postId}_{hookType}` (`master`|`reels`|`shorts`|`feed` …). 랜딩 = 사연 상세. **IG 캡션에는 URL/UTM 없음**.
+> `utm_content=<placement>[.<armKey>]`. 랜딩 = 사연 상세. **IG 캡션에는 URL/UTM 없음**.
+>
+> **`utm_content` 규약 (2026-12-01)** — AS와 ASM이 같이 지킨다. 코드 권위본: `MarketingUtmUrls`.
+> - `placement` = 링크가 놓인 자리. `[A-Za-z0-9_-]`만 쓰고 **점(.)은 쓰지 않는다.** AS 대표 링크는 `{postId}_master`(코드는 `_master`만 만든다), ASM YouTube 링크는 `description` · `pinned_comment`.
+> - `armKey` = 포맷 arm 키(`[a-z0-9_]`, 최대 32자). 영상 타깃(`instagram_reels`·`youtube_shorts`)이고 잡에 arm이 있을 때만 `.`으로 이어 붙인다. arm이 없으면 값이 기존과 같다.
+> - 해석: 마지막 점 뒤가 `[a-z0-9_]{1,32}`이면 arm, 그 앞이 placement. 예: `abc123_master.short_reveal`, `description.kinetic_reveal`, `pinned_comment`(arm 없음).
+> - ASM이 쿼리를 다시 쓸 때는 AS URL의 `utm_campaign`(`story_{jobId}`)과 `utm_content`의 arm 접미사를 보존한다.
+> - 영상 잡이 아닌 링크도 같은 규약을 쓴다(arm 없음, placement만). **X 원글(사연 스쿱)**은 잡이 없어 `utm_campaign=story_scoop` 고정이고 placement는 `{postId}_reply`(링크 셀프 답글. 2026-12-01 이전 게시분은 `{postId}_master` — 그것도 셀프 답글이다). **X 프로필 링크**는 `utm_campaign=x_profile` · placement `profile`(`MarketingUtmUrls.xProfileUrl()`).
+> - placement 값 목록: `{postId}_master` · `{postId}_reply` · `profile` · `description` · `pinned_comment`.
 
 **Request Body (StoryBrief)** — Phase 1 유지 + Phase 2 영상 필드
 ```json
@@ -749,6 +759,8 @@ ASM: `POST /api/v1/stats/collect` (`skip_slow`) · social-poster `POST /stats/x`
 
 일 06:30 KST 스케줄 수집(`skip_slow=false`, X 포함). 실패는 배치 전체를 막지 않음.
 
+**X 원글(사연 스쿱)은 별도 경로 (2026-12-01, 기본 꺼짐)**: 원글은 `marketing_job`이 없어 위 수집에 잡히지 않는다. `marketing.x.original_stats_enabled=true`일 때만(행 없음 = 꺼짐) 매일 07:10 KST에 `XOriginalPostStatsCollector`가 ASM `POST /api/v1/stats/x-posts`(트윗 ID 기준)를 불러 `x_original_post_stats`(V136)에 쌓는다. 원글의 노출·반응·프로필 방문과 링크 자기답글의 노출·**링크 클릭**을 읽는다. 링크 클릭·프로필 방문은 X 글 통계 화면에서만 나오고 안 보이면 `null`이다. 조회는 §4.5 `x-originals`, 규칙은 [`justant-bot-x-ops.md`](70-policy/justant-bot-x-ops.md) §3.4.1.
+
 #### 2026-08-22~23 장애 대응 — 4채널 전부 미수집이었던 근본원인과 조치
 
 **증상**: admin `/marketing` 통계 탭 "데이터 건강"이 4채널 전부 오류/미확인, 실제로 X를 제외한 IG·YT는 며칠째 지표가 전혀 안 쌓이고 있었다. 표면 오류를 하나 고치면 그 뒤에 또 다른 원인이 있는 패턴이 채널마다 반복됐다 — **오류 메시지가 지목하는 원인을 그대로 믿지 말고, 실제 값이 들어오는 것까지 확인**해야 한다는 게 이번 사고의 핵심 교훈이다.
@@ -801,13 +813,32 @@ GET  /api/admin/marketing/stats/dashboard
          utm, health, unknownCounts, todoHints }
 
 GET  /api/admin/marketing/stats/acquisition?days=30
-     → { days, totalVisits, totalVisitors, totalSignups, botSplit{human,bot},
+     → { days, totalVisits, totalVisitors, totalSignups, botSplit{human,bot}, operatorVisitors,
          byChannel[{source,visits,visitors,sessions,signups,realVisitors}],
          byClass[{visitorClass,visits,visitors}],
          daily[{date,visits,visitors,signups}], topReferrers[], topPaths[] }
      유입 퍼널 — 발행 건수 다음 칸(방문·고유방문자·가입)을 채운다 (2026-08-29).
      집계에서 is_bot=1 행은 항상 제외. 가입은 users.acquisition_source 기준이며
      채널 미상은 '(unknown)'으로 분리해 합계를 부풀리지 않는다.
+     realVisitors = HUMAN_KR 고유 방문자에서 운영자 visitor_key를 뺀 수, operatorVisitors = 그렇게 뺀 수
+     (2026-12-01, system_setting acquisition.operator_* — 40-data/acquisition-measurement.md §2.6).
+
+GET  /api/admin/marketing/stats/x-originals?windowDays=14&windows=2
+     → { windowDays, profileUrl,
+         windows[{startKst,endKst,placement,originals,activeDays,originalsPerActiveDay,
+                  measured,impressions,medianImpressions,linkClicksMeasured,linkClicks,
+                  scoopHumanVisitors,profileHumanVisitors,humansPerOriginal,humansPer1kImpressions}],
+         posts[{actionId,postedAt,postedDateKst,postId,title,tweetId,tweetUrl,placement,linkTweetId,
+                impressions,likes,replies,reposts,profileVisits,linkImpressions,linkClicks,collectedAt,
+                landingHits,humanVisits,humanVisitors}] }
+     X 원글(사연 스쿱) 성과 (2026-12-01). 창은 KST 날짜 경계, 최신 창이 먼저. endKst는 미포함.
+     placement = REPLY | PROFILE | MIXED | (none). 수집 안 된 지표는 null(0 아님).
+     사람 = is_bot=0 ∧ visitor_class LIKE 'HUMAN%'. landingHits는 봇 포함 전체.
+
+POST /api/admin/marketing/stats/x-originals/collect?lookbackDays=3&limit=2
+     → { requested, stored, partial, errors, stoppedBy }
+     수동 수집(동기, limit 최대 4). ASM Playwright가 X를 실제로 연다. 정기 수집은 07:10 KST.
+     marketing.x.original_stats_enabled가 true가 아니면(행 없음 = 기본 꺼짐) stoppedBy=SETTING_OFF로 ASM 호출 없이 끝난다.
 
 GET  /api/admin/marketing/stats/theme-matrix?platform=&weeksAgo=0
      → { platform, emotions[], categories[], cells[{emotion,category,n,score,delta,boost,locked}],
@@ -836,11 +867,12 @@ GET  /api/admin/marketing/stats/events?limit=50
 
 ```
 GET  /api/admin/marketing/experiment
-     → { settings:{enabled, topicBiasEnabled, minSamples},
+     → { settings:{enabled, topicBiasEnabled, minSamples, allocationMode, targetOutcomesPerArm, epoch},
          arms:[{key, renderProfile, scriptStyle, commentCount, outroMode, maxDurationSec, enabled,
                 description, assigned30d, outcomes60d, meanReward, breakouts}],
          topics:[{platform, category, hookEmotion, n, meanReward, multiplier}],   (배수 내림차순)
-         accounts:[{platform, collectedOn, followers}] }                         (최근 60일)
+         accounts:[{platform, collectedOn, followers}],                          (최근 60일)
+         progress:[{platform, armKey, assigned, scored, target, reached}] }      (켜진 arm × 영상 플랫폼, epoch 이후)
 
 PUT   /api/admin/marketing/experiment/settings
       Body: { enabled?, topicBiasEnabled? }   → settings   (부분 갱신)
@@ -853,4 +885,4 @@ POST  /api/admin/marketing/experiment/preview-batch   body {postCount?, arms?, p
       → { created }                            지금 채점. 새로 만든 outcome 행 수
 ```
 
-**설정 키** (`system_setting`, V132 시드): `marketing.experiment.enabled`(기본 false) · `marketing.experiment.topic_bias_enabled`(기본 false) · `marketing.experiment.min_samples`(기본 8). `PUT /settings`는 앞의 두 키만 바꾼다. 변경은 `@Auditable`로 감사 로그에 남는다.
+**설정 키** (`system_setting`, V132 시드): `marketing.experiment.enabled`(기본 false) · `marketing.experiment.topic_bias_enabled`(기본 false) · `marketing.experiment.min_samples`(기본 8). V133 시드: `marketing.experiment.allocation_mode`(`balanced`\|`ucb`, 키가 없으면 `ucb`) · `marketing.experiment.target_outcomes_per_arm`(30) · `marketing.experiment.epoch`(V133 적용 시각, ISO-8601 UTC). 통계는 `excluded=0`인 outcome만 센다. `PUT /settings`는 `enabled`·`topic_bias_enabled` 두 키만 바꾼다(나머지는 `system_setting`을 직접 고친다). 변경은 `@Auditable`로 감사 로그에 남는다.

@@ -55,7 +55,8 @@ public class AdminMarketingExperimentController {
     private final MarketingAccountStatsRepository accountStatsRepository;
     private final Clock clock;
 
-    public record SettingsView(boolean enabled, boolean topicBiasEnabled, int minSamples) {}
+    public record SettingsView(boolean enabled, boolean topicBiasEnabled, int minSamples,
+                               String allocationMode, int targetOutcomesPerArm, Instant epoch) {}
 
     public record ArmView(String key, String renderProfile, String scriptStyle, int commentCount,
                           String outroMode, Integer maxDurationSec, boolean enabled, String description,
@@ -64,7 +65,8 @@ public class AdminMarketingExperimentController {
     public record AccountView(String platform, LocalDate collectedOn, Long followers) {}
 
     public record ExperimentView(SettingsView settings, List<ArmView> arms,
-                                 List<MarketingTopicBiasService.TopicCell> topics, List<AccountView> accounts) {}
+                                 List<MarketingTopicBiasService.TopicCell> topics, List<AccountView> accounts,
+                                 List<MarketingFormatArmService.ArmProgress> progress) {}
 
     public record SettingsRequest(Boolean enabled, Boolean topicBiasEnabled) {}
 
@@ -77,7 +79,7 @@ public class AdminMarketingExperimentController {
         Instant assignSince = now.minus(Duration.ofDays(MarketingFormatArmService.ASSIGN_WINDOW_DAYS));
         Instant outcomeSince = now.minus(Duration.ofDays(MarketingFormatArmService.OUTCOME_WINDOW_DAYS));
         List<MarketingPublicationOutcome> outcomes = outcomeRepository
-            .findByStatusAndPublishedAtGreaterThanEqual(MarketingPublicationOutcome.SCORED, outcomeSince).stream()
+            .findByStatusAndExcludedFalseAndPublishedAtGreaterThanEqual(MarketingPublicationOutcome.SCORED, outcomeSince).stream()
             .filter(o -> o.getReward() != null).toList();
 
         List<ArmView> arms = armService.listAll().stream().map(a -> armView(a, outcomes, assignSince)).toList();
@@ -87,8 +89,7 @@ public class AdminMarketingExperimentController {
             .map(AdminMarketingExperimentController::accountView).toList();
 
         return ResponseEntity.ok(new ExperimentView(
-            new SettingsView(settings.isEnabled(), settings.isTopicBiasEnabled(), settings.minSamples()),
-            arms, topicBiasService.cells(), accounts));
+            settingsView(), arms, topicBiasService.cells(), accounts, armService.progress()));
     }
 
     @PutMapping("/settings")
@@ -101,8 +102,7 @@ public class AdminMarketingExperimentController {
         if (body != null && body.topicBiasEnabled() != null) {
             settings.setTopicBiasEnabled(body.topicBiasEnabled());
         }
-        return ResponseEntity.ok(
-            new SettingsView(settings.isEnabled(), settings.isTopicBiasEnabled(), settings.minSamples()));
+        return ResponseEntity.ok(settingsView());
     }
 
     @PatchMapping("/arms/{key}")
@@ -146,6 +146,11 @@ public class AdminMarketingExperimentController {
         Map<String, Integer> out = new LinkedHashMap<>();
         out.put("created", outcomeService.scorePending());
         return ResponseEntity.ok(out);
+    }
+
+    private SettingsView settingsView() {
+        return new SettingsView(settings.isEnabled(), settings.isTopicBiasEnabled(), settings.minSamples(),
+            settings.allocationMode(), settings.targetOutcomesPerArm(), settings.epoch().orElse(null));
     }
 
     private ArmView armView(FormatArm a, List<MarketingPublicationOutcome> outcomes, Instant assignSince) {

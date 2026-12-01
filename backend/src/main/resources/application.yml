@@ -189,6 +189,18 @@ marketing:
   # 근거: 실측 렌더 소요시간 분포(3일 이내 완료 잡) = 20~60분. SLA_BREACHED/FAILED는 94분+ 멈춘 상태.
   # 임계값 60분 → 정상 렌더(50분 이내)는 계속 활성, 좀비 잡(94분+)은 제외되어 새 잡 생성 허가.
   active-job-recency-minutes: ${MARKETING_ACTIVE_JOB_RECENCY_MINUTES:90}
+  # 게시 관문(MarketingPublishGuard, V135). 테스트 잡(test_job=1)은 설정과 무관하게 항상 게시 차단.
+  publish-guard:
+    # true: ASM에 auto_publish=false로 만들고 AS 폴링이 관문을 거쳐 게시 트리거(ASM 자체 자동 게시 없음).
+    # false: 예전처럼 ASM이 READY 직후 자동 게시 — burst 상한은 AS가 트리거하는 게시에만 걸린다.
+    as-gated: ${MARKETING_PUBLISH_GUARD_AS_GATED:true}
+    burst:
+      enabled: ${MARKETING_PUBLISH_BURST_ENABLED:true}
+      # 근거: prod 2026-09-15~12-01 scheduled_publish_at 기준 플랫폼별 60분 최대 = 영상·피드 3, x_thread 4.
+      # 2026-11-21 사고(YouTube 31분 7건)는 4건째부터 보류된다.
+      window-minutes: ${MARKETING_PUBLISH_BURST_WINDOW_MINUTES:60}
+      max-per-window: ${MARKETING_PUBLISH_BURST_MAX_PER_WINDOW:3}
+      x-thread-max-per-window: ${MARKETING_PUBLISH_BURST_X_THREAD_MAX_PER_WINDOW:4}
 
 logging:
   level:

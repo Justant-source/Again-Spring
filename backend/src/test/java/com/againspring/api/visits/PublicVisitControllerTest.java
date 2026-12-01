@@ -322,4 +322,67 @@ class PublicVisitControllerTest {
         assertThat(saved.getVisitorClass()).isEqualTo("SUSPECT_SCANNER_PROXY");
         assertThat(saved.getClassReason()).contains("path");
     }
+
+    // ── 4. utm_source/referrer 모순 ──────────────────────────────────────
+
+    private static PublicVisitController.VisitRequest youtubeViaTco(String visitorKey) {
+        return PublicVisitController.VisitRequest.builder().path("/community/post_1")
+            .utmSource("youtube").utmCampaign("story_1").referrer("https://t.co/abc").visitorKey(visitorKey).build();
+    }
+
+    @Test
+    @DisplayName("한국 데스크톱 + utm_source=youtube + referrer t.co + 새 visitor_key → SUSPECT_SCANNER_PROXY")
+    void youtubeUtmViaTco_newKey_isSuspectEvenInKorea() {
+        when(visitEventRepository.existsByVisitorKey("vk-new")).thenReturn(false);
+        VisitEvent saved = record("10.0.2.1", CHROME_WIN, "KR", youtubeViaTco("vk-new"));
+        assertThat(saved.getVisitorClass()).isEqualTo("SUSPECT_SCANNER_PROXY");
+        assertThat(saved.getClassReason()).isEqualTo("utm-ref-mismatch:youtube+t.co,new-key,desktop");
+        assertThat(saved.isBot()).isTrue();
+    }
+
+    @Test
+    @DisplayName("같은 조합이어도 이미 방문 기록이 있는 visitor_key면 사람으로 남는다")
+    void youtubeUtmViaTco_knownKey_staysHuman() {
+        when(visitEventRepository.existsByVisitorKey("vk-known")).thenReturn(true);
+        VisitEvent saved = record("10.0.2.2", CHROME_WIN, "KR", youtubeViaTco("vk-known"));
+        assertThat(saved.getVisitorClass()).isEqualTo("HUMAN_KR");
+        assertThat(saved.isBot()).isFalse();
+    }
+
+    @Test
+    @DisplayName("visitor_key가 없으면 새 키를 확인할 수 없으므로 조회 없이 사람으로 남는다")
+    void youtubeUtmViaTco_noKey_staysHuman() {
+        VisitEvent saved = record("10.0.2.3", CHROME_WIN, "KR", youtubeViaTco(null));
+        assertThat(saved.getVisitorClass()).isEqualTo("HUMAN_KR");
+        verify(visitEventRepository, never()).existsByVisitorKey(any());
+    }
+
+    @Test
+    @DisplayName("모바일과 진짜 X 유입(utm_source=x + t.co)은 visitor_key 조회조차 하지 않는다")
+    void mobileAndRealXTraffic_noLookup() {
+        String mobile = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 "
+            + "(KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1";
+        VisitEvent saved = record("10.0.2.4", mobile, "KR", youtubeViaTco("vk-m"));
+        assertThat(saved.getVisitorClass()).isEqualTo("HUMAN_KR");
+        verify(visitEventRepository, never()).existsByVisitorKey(any());
+    }
+
+    @Test
+    @DisplayName("X 원글 링크(story_scoop)로 들어온 한국 데스크톱 방문자는 사람이다")
+    void storyScoopDesktop_staysHuman() {
+        PublicVisitController.VisitRequest req = PublicVisitController.VisitRequest.builder()
+            .path("/community/post_1").utmSource("x").utmCampaign("story_scoop")
+            .referrer("https://t.co/abc").visitorKey("vk-x").build();
+        VisitEvent saved = record("10.0.2.5", CHROME_WIN, "KR", req);
+        assertThat(saved.getVisitorClass()).isEqualTo("HUMAN_KR");
+        verify(visitEventRepository, never()).existsByVisitorKey(any());
+    }
+
+    @Test
+    @DisplayName("visitor_key 조회가 실패해도 방문은 기본 분류로 저장된다")
+    void visitorKeyLookupFailure_fallsBackToBase() {
+        when(visitEventRepository.existsByVisitorKey("vk-err")).thenThrow(new RuntimeException("db down"));
+        VisitEvent saved = record("10.0.2.6", CHROME_WIN, "KR", youtubeViaTco("vk-err"));
+        assertThat(saved.getVisitorClass()).isEqualTo("HUMAN_KR");
+    }
 }

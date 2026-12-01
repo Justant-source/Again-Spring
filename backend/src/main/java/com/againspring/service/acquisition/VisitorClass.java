@@ -20,7 +20,10 @@ public enum VisitorClass {
     BOT_SOCIAL_PREVIEW(true),
     /** headless/curl/라이브러리/UA 없음. */
     BOT_AUTOMATION(true),
-    /** 브라우저 UA지만 직전 스캐너 방문 직후 해외에서 들어온 링크검사 프록시 의심. */
+    /**
+     * 브라우저 UA지만 링크검사 프록시로 의심되는 방문. 세 규칙 중 하나에 걸린 행이다:
+     * 스캐너 직후 해외 방문(V130), 쌍둥이 자동 접속, utm_source/referrer 모순(V134, 둘 다 국가 무관).
+     */
     SUSPECT_SCANNER_PROXY(true),
     /** UA 수집(2026-08-29) 이전의 user_agent NULL 행. */
     UNKNOWN_LEGACY(false);

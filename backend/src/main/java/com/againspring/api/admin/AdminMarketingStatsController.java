@@ -7,6 +7,8 @@ import com.againspring.marketing.MarketingStatsDashboardService;
 import com.againspring.marketing.MarketingStatsEventService;
 import com.againspring.marketing.MarketingThemeBoostService;
 import com.againspring.marketing.MarketingThemeProposeService;
+import com.againspring.marketing.XOriginalPostReportService;
+import com.againspring.marketing.XOriginalPostStatsCollector;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,6 +48,8 @@ public class AdminMarketingStatsController {
     private final MarketingThemeProposeService themeProposeService;
     private final MarketingThemeBoostService themeBoostService;
     private final MarketingStatsEventService statsEventService;
+    private final XOriginalPostReportService xOriginalPostReportService;
+    private final XOriginalPostStatsCollector xOriginalPostStatsCollector;
     private final ObjectMapper objectMapper;
 
     @GetMapping("/dashboard")
@@ -68,6 +72,31 @@ public class AdminMarketingStatsController {
     public ResponseEntity<AcquisitionFunnelService.FunnelDto> acquisition(
             @RequestParam(defaultValue = "30") int days) {
         return ResponseEntity.ok(acquisitionFunnelService.funnel(days));
+    }
+
+    @GetMapping("/x-originals")
+    @Operation(summary = "X 원글(story-scoop) 성과",
+        description = "원글별 노출·링크 클릭·실사람 방문(utm story_scoop)과 windowDays 단위 비교(링크 위치·하루 원글 수). "
+            + "수집 안 된 지표는 null (2026-12-01).")
+    @ApiResponse(responseCode = "200", description = "Report returned")
+    public ResponseEntity<XOriginalPostReportService.ReportDto> xOriginals(
+            @RequestParam(defaultValue = "14") int windowDays,
+            @RequestParam(defaultValue = "2") int windows) {
+        return ResponseEntity.ok(xOriginalPostReportService.report(windowDays, windows, Instant.now()));
+    }
+
+    @PostMapping("/x-originals/collect")
+    @Operation(summary = "X 원글 지표 수동 수집",
+        description = "ASM Playwright로 X를 실제로 연다(원글당 최대 3페이지, 약 20~30초). 동기 응답이라 "
+            + "limit 기본 2·최대 4로 작게 잡는다. 정기 수집은 매일 07:10 KST. ASM 비활성(dev)이면 건너뛴다. "
+            + "marketing.x.original_stats_enabled가 true가 아니면(행 없음 포함) stoppedBy=SETTING_OFF로 건너뛴다.")
+    @ApiResponse(responseCode = "200", description = "Collect summary")
+    @Auditable(action = "COLLECT_X_ORIGINAL_STATS")
+    public ResponseEntity<XOriginalPostStatsCollector.CollectSummary> collectXOriginals(
+            @RequestParam(defaultValue = "3") int lookbackDays,
+            @RequestParam(defaultValue = "2") int limit) {
+        return ResponseEntity.ok(xOriginalPostStatsCollector.collect(
+            lookbackDays, 0, Math.max(1, Math.min(limit, 4)), Instant.now()));
     }
 
     @GetMapping("/theme-matrix")
