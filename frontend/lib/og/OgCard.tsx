@@ -2,7 +2,7 @@
  * OG 카드 JSX (Satori / next/og ImageResponse 용).
  *
  * Satori 제약: flexbox 서브셋만 (grid 없음, CSS var 없음, 웹폰트 없음).
- * 색상은 factionColors.ts SSOT 기준.
+ * 진영색은 factionColors.ts SSOT, 나머지는 블라인드 기준 --B-* 토큰 값(docs/_active/blind-ui-spec.md).
  */
 import type { OgPostData } from './fetchPostForOg';
 import { OG_CAT_LABELS } from './fetchPostForOg';
@@ -15,11 +15,11 @@ const PARTNER_COLOR = '#5F8F76';  // 상대방 세이지
 const PARTNER_DK    = '#487961';  // 상대방 라벨
 const PARTNER_MUTED = '#E6EFE8';  // votes=0 시 muted fill
 
-const BRAND_INK  = '#2E3A2E';
-const BRAND_SUB  = '#7C8A77';
-const BRAND_BG   = '#EDF1E8';
-const BRAND_CARD = '#F7F9F2';
-const BRAND_BORDER = '#D3DCC9';
+const BRAND_INK  = '#222222';
+const BRAND_SUB  = '#5F6B7C';
+const BRAND_BG   = '#FFFFFF';
+const BRAND_CARD = '#F8F8F8';
+const BRAND_BORDER = '#D4D4D4';
 
 // ── Satori는 React 없이 JSX만 소비 — 타입 alias ──────────────────
 type CSSProp = Record<string, string | number>;
@@ -41,7 +41,7 @@ export function OgCard({ data }: OgCardProps) {
           height: '100%',
           background: BRAND_BG,
           border: `1px solid ${BRAND_BORDER}`,
-          borderRadius: 24,
+          borderRadius: 0,
           padding: 64,
           fontFamily: 'NotoSansKR',
           justifyContent: 'center',
@@ -78,7 +78,7 @@ export function OgCard({ data }: OgCardProps) {
     display: 'flex',
     alignItems: 'center',
     background: BRAND_CARD,
-    borderRadius: 999,
+    borderRadius: 4,
     padding: '6px 16px',
     fontSize: 20,
     color: BRAND_SUB,
@@ -132,7 +132,7 @@ export function OgCard({ data }: OgCardProps) {
           display: 'flex',
           marginTop: 48,
           height: 96,
-          borderRadius: 16,
+          borderRadius: 8,
           overflow: 'hidden',
           border: `1px solid ${BRAND_BORDER}`,
         }}
