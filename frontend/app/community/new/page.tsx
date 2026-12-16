@@ -98,10 +98,11 @@ export default function CommunityNewPage() {
   // Step 1: 사연 작성
   if (step === 'compose') {
     return (
-      <div style={{ background: 'var(--L-bg)', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--B-bg)', minHeight: '100vh' }}>
         {/* 헤더 바 — 3-part layout: ✕ (left) + "사연 올리기" (center) + UserChip (right) */}
         <div style={{
-          padding: '14px 20px 0',
+          padding: '12px 16px',
+          borderBottom: '1px solid var(--B-line)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -112,26 +113,25 @@ export default function CommunityNewPage() {
               background: 'none',
               border: 'none',
               fontSize: 17,
-              color: 'var(--L-sub)',
+              color: 'var(--B-ink)',
               cursor: 'pointer',
               padding: 0,
             }}
           >
             ✕
           </button>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>사연 올리기</span>
+          <span style={{ fontSize: 16, fontWeight: 500, color: 'var(--B-ink)' }}>사연 올리기</span>
           <UserChip user={user} />
         </div>
 
-        <div style={{ padding: '20px', paddingBottom: 120 }}>
+        <div style={{ padding: '16px', paddingBottom: 120 }}>
           {/* 카테고리 칩 */}
           <div style={{ marginBottom: 24 }}>
             <label style={{
-              fontSize: 11,
-              color: 'var(--L-sub)',
+              fontSize: 12,
+              color: 'var(--B-meta)',
               marginBottom: 8,
               display: 'block',
-              letterSpacing: '0.5px',
               fontWeight: 500,
             }}>
               카테고리
@@ -151,13 +151,14 @@ export default function CommunityNewPage() {
                     onClick={() => setCategory(cat.id)}
                     style={{
                       flexShrink: 0,
-                      padding: '8px 14px',
-                      borderRadius: 999,
-                      border: `1.5px solid ${isSelected ? 'var(--L-ink)' : 'var(--L-border)'}`,
-                      background: isSelected ? 'var(--L-ink)' : 'transparent',
-                      color: isSelected ? 'var(--L-bg)' : 'var(--L-ink)',
-                      fontSize: 13,
-                      fontWeight: isSelected ? 500 : 400,
+                      height: 32,
+                      padding: '0 14px',
+                      borderRadius: 4,
+                      border: `1px solid ${isSelected ? 'var(--B-ink)' : 'var(--B-border)'}`,
+                      background: isSelected ? 'var(--B-ink)' : 'var(--B-bg)',
+                      color: isSelected ? 'var(--B-accent-fg)' : 'var(--B-ink)',
+                      fontSize: 14,
+                      fontWeight: 500,
                       cursor: 'pointer',
                       transition: 'all 0.15s',
                       whiteSpace: 'nowrap',
@@ -173,11 +174,10 @@ export default function CommunityNewPage() {
           {/* 제목 입력 */}
           <div style={{ marginBottom: 24 }}>
             <label style={{
-              fontSize: 11,
-              color: 'var(--L-sub)',
+              fontSize: 12,
+              color: 'var(--B-meta)',
               marginBottom: 8,
               display: 'block',
-              letterSpacing: '0.5px',
               fontWeight: 500,
             }}>
               제목
@@ -193,17 +193,17 @@ export default function CommunityNewPage() {
               placeholder="제목을 입력하세요"
               style={{
                 width: '100%',
-                padding: '12px 0',
-                borderBottom: '1px solid var(--L-ink)',
+                padding: '10px 0',
                 background: 'transparent',
                 fontSize: 18,
-                fontFamily: 'var(--font-serif)',
-                color: 'var(--L-ink)',
+                fontWeight: 500,
+                lineHeight: '24px',
+                color: 'var(--B-ink)',
                 outline: 'none',
                 border: 'none',
                 borderBottomWidth: 1,
                 borderBottomStyle: 'solid',
-                borderBottomColor: 'var(--L-ink)',
+                borderBottomColor: 'var(--B-line)',
               }}
             />
           </div>
@@ -211,11 +211,10 @@ export default function CommunityNewPage() {
           {/* 본문 입력 */}
           <div style={{ marginBottom: 24 }}>
             <label style={{
-              fontSize: 11,
-              color: 'var(--L-sub)',
+              fontSize: 12,
+              color: 'var(--B-meta)',
               marginBottom: 8,
               display: 'block',
-              letterSpacing: '0.5px',
               fontWeight: 500,
             }}>
               본문
@@ -232,15 +231,14 @@ export default function CommunityNewPage() {
                 width: '100%',
                 minHeight: 160,
                 padding: '12px 14px',
-                border: '1px solid var(--L-border)',
-                borderRadius: 6,
+                border: '1px solid var(--B-border)',
+                borderRadius: 4,
                 fontSize: 14,
-                fontFamily: 'var(--font-serif)',
-                lineHeight: 1.6,
+                lineHeight: '20px',
                 outline: 'none',
                 resize: 'vertical',
-                color: 'var(--L-ink)',
-                background: 'var(--L-card)',
+                color: 'var(--B-ink)',
+                background: 'var(--B-bg)',
               }}
             />
             <div style={{
@@ -249,10 +247,10 @@ export default function CommunityNewPage() {
               alignItems: 'center',
               marginTop: 8,
             }}>
-              <span style={{ fontSize: 12, color: 'var(--L-sub)' }}>
+              <span style={{ fontSize: 12, color: 'var(--B-meta)' }}>
                 익명
               </span>
-              <span data-testid="compose-char-count" style={{ fontSize: 12, color: 'var(--L-sub)' }}>
+              <span data-testid="compose-char-count" style={{ fontSize: 12, color: 'var(--B-meta)' }}>
                 {bodyRaw.length} / 2000
               </span>
             </div>
@@ -262,11 +260,11 @@ export default function CommunityNewPage() {
             <div
               style={{
                 padding: '12px 14px',
-                background: '#FEE',
-                border: '1px solid #F99',
-                borderRadius: 8,
-                fontSize: 12,
-                color: '#C33',
+                background: 'var(--B-bg)',
+                border: '1px solid var(--B-accent)',
+                borderRadius: 4,
+                fontSize: 13,
+                color: 'var(--B-accent-dk)',
                 marginBottom: 20,
               }}
             >
@@ -280,11 +278,12 @@ export default function CommunityNewPage() {
             disabled={loading}
             style={{
               width: '100%',
-              padding: '14px 16px',
-              background: 'var(--L-ink)',
-              color: 'white',
+              height: 40,
+              padding: '0 16px',
+              background: 'var(--B-accent)',
+              color: 'var(--B-accent-fg)',
               border: 'none',
-              borderRadius: 8,
+              borderRadius: 4,
               fontSize: 14,
               fontWeight: 500,
               cursor: 'pointer',
@@ -323,7 +322,7 @@ export default function CommunityNewPage() {
         <div style={{
           width: 50,
           height: 50,
-          borderTop: '3px solid var(--L-ink)',
+          borderTop: '3px solid var(--B-accent)',
           borderRight: '3px solid transparent',
           borderBottom: '3px solid transparent',
           borderLeft: '3px solid transparent',
@@ -334,8 +333,7 @@ export default function CommunityNewPage() {
         <div style={{
           fontSize: 16,
           fontWeight: 500,
-          fontFamily: 'var(--font-serif)',
-          color: 'var(--L-ink)',
+          color: 'var(--B-ink)',
           textAlign: 'center',
         }}>
           시선을 모으고 있어요

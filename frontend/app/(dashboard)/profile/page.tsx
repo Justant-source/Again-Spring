@@ -70,7 +70,7 @@ export default function ProfilePage() {
 
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-          <span style={{ fontFamily: 'var(--font-serif)', fontSize: 17, fontWeight: 500, color: 'var(--L-ink)' }}>
+          <span style={{ fontSize: 17, fontWeight: 500, color: 'var(--L-ink)' }}>
             마이페이지
           </span>
         </div>
@@ -81,7 +81,7 @@ export default function ProfilePage() {
             width: 46, height: 46, borderRadius: '50%',
             background: 'var(--P-a)',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--font-serif)', fontSize: 18, color: '#fff',
+            fontSize: 18, color: '#fff',
             flexShrink: 0,
           }}>
             {avatarChar}

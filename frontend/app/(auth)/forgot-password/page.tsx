@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
           {submitted ? (
             <>
               <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>이메일 확인</div>
-              <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
                 메일을 확인해주세요
               </div>
               <div style={{ fontSize: 14, color: 'var(--L-sub)', lineHeight: 1.6, marginBottom: 28 }}>
@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <>
               <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>비밀번호를 잊으셨나요?</div>
-              <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
                 가입하신 이메일로<br />임시 비밀번호를 보내드릴게요
               </div>
 

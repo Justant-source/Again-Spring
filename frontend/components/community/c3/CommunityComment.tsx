@@ -67,38 +67,38 @@ export function CommunityComment({
     whiteSpace: 'nowrap',
   };
 
-  const sub = 'var(--L-sub)';
-  const ink = 'var(--L-ink)';
-  const nickColor = isAuthor ? 'var(--faction-author)' : isPartner ? 'var(--faction-partner)' : sub;
+  const sub = 'var(--B-meta)';
+  const ink = 'var(--B-ink)';
+  const nickColor = isAuthor ? 'var(--faction-author)' : isPartner ? 'var(--faction-partner)' : 'var(--B-ink)';
   const hasStar = isAuthor || isPartner;
-  const likeColor = isLiked ? 'var(--faction-author)' : sub;
+  const likeColor = isLiked ? 'var(--B-accent)' : sub;
 
   return (
     <div
       style={{
         position: 'relative',
-        background: isReply ? 'var(--L-card)' : 'transparent',
-        borderTop: isReply ? 'none' : '1px solid var(--L-border)',
-        padding: isReply ? '12px 20px 12px 36px' : '13px 20px',
-        marginLeft: -20,
-        marginRight: -20,
+        background: isReply ? 'var(--B-surface)' : 'transparent',
+        borderTop: isReply ? 'none' : '1px solid var(--B-line-soft)',
+        padding: isReply ? '14px 16px 14px 40px' : '16px',
+        marginLeft: -16,
+        marginRight: -16,
       }}
     >
       {/* 닉네임 + 작성자 * 표식 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <span style={{ fontSize: 12.5, color: nickColor, fontWeight: 500, letterSpacing: '0.02em' }}>{nick}</span>
+        <span style={{ fontSize: 13, color: nickColor, fontWeight: 500 }}>{nick}</span>
         {hasStar && (
           <span style={{ fontSize: 13, color: nickColor, fontWeight: 700, marginLeft: 3 }}>*</span>
         )}
       </div>
 
       {/* 본문 */}
-      <div style={{ fontSize: 14, color: ink, lineHeight: 1.55, marginTop: 6, whiteSpace: 'pre-line' }}>
+      <div style={{ fontSize: 14, color: ink, lineHeight: '20px', marginTop: 6, whiteSpace: 'pre-line' }}>
         {text}
       </div>
 
       {/* 메타 행: 시간 · 👍 좋아요 N · 💬 대댓글 · ⋯ */}
-      <div style={{ display: 'flex', alignItems: 'center', marginTop: 9 }}>
+      <div style={{ display: 'flex', alignItems: 'center', marginTop: 10 }}>
         <span style={{ fontSize: 12, color: sub }}>{time}</span>
         <span style={{ fontSize: 12, color: sub, margin: '0 8px' }}>·</span>
         <button
@@ -171,10 +171,10 @@ export function CommunityComment({
               position: 'absolute',
               right: 12,
               top: 8,
-              background: 'var(--L-bg)',
-              border: '1px solid var(--L-border)',
-              borderRadius: 8,
-              boxShadow: '0 4px 12px rgba(0,0,0,0.10)',
+              background: 'var(--B-bg)',
+              border: '1px solid var(--B-border)',
+              borderRadius: 4,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
               zIndex: 50,
               minWidth: 80,
               overflow: 'hidden',
@@ -192,7 +192,7 @@ export function CommunityComment({
                 <button
                   data-testid="comment-menu-delete"
                   onClick={() => { setMenuOpen(false); onDelete?.(); }}
-                  style={{ ...menuItemStyle, color: 'var(--faction-partner)', borderTop: '1px solid var(--L-border)' }}
+                  style={{ ...menuItemStyle, color: 'var(--B-accent-dk)', borderTop: '1px solid var(--B-line-soft)' }}
                 >
                   삭제
                 </button>
@@ -201,7 +201,7 @@ export function CommunityComment({
               <button
                 data-testid="comment-menu-report"
                 onClick={() => { setMenuOpen(false); onReport?.(); }}
-                style={{ ...menuItemStyle, color: 'var(--faction-partner)' }}
+                style={{ ...menuItemStyle, color: 'var(--B-accent-dk)' }}
               >
                 신고
               </button>

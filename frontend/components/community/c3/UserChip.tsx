@@ -38,8 +38,8 @@ export function UserChip({ user }: UserChipProps) {
         <span style={{
           width: 22, height: 22, borderRadius: '50%',
           background: isGuest ? 'transparent' : 'var(--P-a)',
-          border: isGuest ? '1.5px dashed var(--L-sub)' : 'none',
-          color: isGuest ? 'var(--L-sub)' : 'white',
+          border: isGuest ? '1.5px dashed var(--B-meta)' : 'none',
+          color: isGuest ? 'var(--B-meta)' : 'white',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 11, fontWeight: 500, flexShrink: 0,
         }}>
@@ -47,8 +47,8 @@ export function UserChip({ user }: UserChipProps) {
         </span>
         {nickname && (
           <span style={{
-            fontSize: 12.5,
-            color: isGuest ? 'var(--L-sub)' : 'var(--L-ink)',
+            fontSize: 12,
+            color: isGuest ? 'var(--B-meta)' : 'var(--B-ink)',
             fontWeight: 500,
             maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>

@@ -115,7 +115,7 @@ export default function ProfileInfoPage() {
           >
             ‹
           </button>
-          <span style={{ fontFamily: 'var(--font-serif)', fontSize: 17, fontWeight: 500, color: 'var(--L-ink)' }}>
+          <span style={{ fontSize: 17, fontWeight: 500, color: 'var(--L-ink)' }}>
             내 정보
           </span>
         </div>
@@ -126,7 +126,7 @@ export default function ProfileInfoPage() {
             width: 46, height: 46, borderRadius: '50%',
             background: 'var(--P-a)',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--font-serif)', fontSize: 18, color: '#fff',
+            fontSize: 18, color: '#fff',
             flexShrink: 0,
           }}>
             {avatarChar}

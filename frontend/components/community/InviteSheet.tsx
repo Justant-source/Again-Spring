@@ -111,9 +111,10 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
           maxWidth: 640,
           marginLeft: 'auto',
           marginRight: 'auto',
-          background: 'var(--L-bg)',
-          borderRadius: '20px 20px 0 0',
-          boxShadow: '0 -8px 30px rgba(60,40,20,.12)',
+          background: 'var(--B-bg)',
+          borderRadius: '16px 16px 0 0',
+          boxShadow: 'none',
+          borderTop: '1px solid var(--B-border)',
           padding: '20px 24px max(28px, env(safe-area-inset-bottom, 28px))',
         }}
       >
@@ -123,7 +124,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
             width: 36,
             height: 4,
             borderRadius: 2,
-            background: 'var(--L-border)',
+            background: 'var(--B-border)',
             margin: '0 auto 20px',
           }}
         />
@@ -142,8 +143,8 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
               style={{
                 width: 40,
                 height: 40,
-                border: '3px solid var(--L-border)',
-                borderTopColor: 'var(--L-ink)',
+                border: '3px solid var(--B-border)',
+                borderTopColor: 'var(--B-accent)',
                 borderRadius: '50%',
                 animation: 'spin 0.8s linear infinite',
               }}
@@ -159,8 +160,8 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
           <div style={{ textAlign: 'center', paddingTop: 20, paddingBottom: 20 }}>
             <div
               style={{
-                fontSize: 15,
-                color: '#CC0000',
+                fontSize: 14,
+                color: 'var(--B-accent-dk)',
                 fontWeight: 500,
                 marginBottom: 20,
               }}
@@ -170,11 +171,12 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
             <button
               onClick={handleRetry}
               style={{
-                padding: '13px 24px',
-                borderRadius: 8,
+                height: 40,
+                padding: '0 24px',
+                borderRadius: 4,
                 border: 'none',
-                background: 'var(--L-point)',
-                color: 'var(--L-bg)',
+                background: 'var(--B-accent)',
+                color: 'var(--B-accent-fg)',
                 fontSize: 14,
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -190,8 +192,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
             {/* 제목 + 공유 아이콘 버튼 — 재발송(initialToken) vs 신규 초대 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
               <div
-                className="serif"
-                style={{ fontSize: 20, lineHeight: 1.45, color: 'var(--L-ink)' }}
+                style={{ fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--B-ink)' }}
               >
                 {initialToken ? '같은 링크로 다시 보내세요' : '링크로 상대를 초대하세요'}
               </div>
@@ -203,9 +204,9 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                   width: 40,
                   height: 40,
                   borderRadius: '50%',
-                  border: '1px solid var(--L-border)',
-                  background: 'var(--L-card)',
-                  color: 'var(--L-ink)',
+                  border: '1px solid var(--B-border)',
+                  background: 'var(--B-bg)',
+                  color: 'var(--B-ink)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -227,10 +228,10 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                padding: '13px 14px',
-                border: '1px solid var(--L-border)',
-                borderRadius: 8,
-                background: 'var(--L-card)',
+                padding: '10px 12px',
+                border: '1px solid var(--B-border)',
+                borderRadius: 4,
+                background: 'var(--B-surface)',
               }}
             >
               <div
@@ -242,7 +243,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
-                  color: 'var(--L-ink)',
+                  color: 'var(--B-ink)',
                 }}
               >
                 {inviteUrl}
@@ -251,11 +252,12 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                 onClick={handleCopyUrl}
                 style={{
                   fontSize: 12,
-                  color: copied ? 'var(--L-sub)' : 'var(--L-point)',
+                  color: copied ? 'var(--B-meta)' : 'var(--B-ink)',
                   fontWeight: 500,
                   cursor: 'pointer',
                   background: 'none',
                   border: 'none',
+                  textDecoration: copied ? 'none' : 'underline',
                   padding: 0,
                   fontFamily: 'inherit',
                   whiteSpace: 'nowrap',
@@ -272,8 +274,8 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
               style={{
                 marginTop: 14,
                 textAlign: 'center',
-                fontSize: 13,
-                color: 'var(--L-sub)',
+                fontSize: 14,
+                color: 'var(--B-sub)',
                 cursor: 'pointer',
                 background: 'none',
                 border: 'none',

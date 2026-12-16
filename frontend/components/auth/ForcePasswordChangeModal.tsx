@@ -69,15 +69,15 @@ export function ForcePasswordChangeModal() {
     >
       <div
         style={{
-          background: 'white', borderRadius: 14,
+          background: 'var(--B-bg)', borderRadius: 14,
           padding: '26px 24px', maxWidth: 380, width: '100%',
           boxShadow: '0 4px 24px rgba(0,0,0,0.25)',
         }}
       >
-        <div style={{ fontSize: 17, fontWeight: 700, color: '#111', marginBottom: 6 }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--B-ink)', marginBottom: 6 }}>
           새 비밀번호 설정
         </div>
-        <p style={{ fontSize: 13, color: '#555', lineHeight: 1.6, marginBottom: 18 }}>
+        <p style={{ fontSize: 13, color: 'var(--B-ink)', lineHeight: 1.6, marginBottom: 18 }}>
           임시 비밀번호로 로그인하셨어요. 보안을 위해 새 비밀번호로 바꿔주세요.
         </p>
 
@@ -120,7 +120,7 @@ export function ForcePasswordChangeModal() {
           disabled={!canSubmit}
           style={{
             width: '100%', padding: 13, borderRadius: 10,
-            background: canSubmit ? '#1A1A2E' : '#ccc',
+            background: canSubmit ? 'var(--B-accent)' : 'var(--B-border)',
             color: 'white', fontSize: 14, fontWeight: 600,
             border: 'none', cursor: canSubmit ? 'pointer' : 'not-allowed',
           }}
@@ -134,7 +134,7 @@ export function ForcePasswordChangeModal() {
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '10px 12px',
-  border: '1px solid #ddd', borderRadius: 8,
+  border: '1px solid var(--B-border)', borderRadius: 8,
   fontSize: 14, outline: 'none',
   fontFamily: 'inherit',
   boxSizing: 'border-box',
@@ -143,7 +143,7 @@ const inputStyle: React.CSSProperties = {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 12 }}>
-      <label style={{ display: 'block', fontSize: 11, color: '#888', marginBottom: 6 }}>{label}</label>
+      <label style={{ display: 'block', fontSize: 11, color: 'var(--B-meta)', marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );

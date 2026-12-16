@@ -10,6 +10,7 @@ import { ForcePasswordChangeModal } from '@/components/auth/ForcePasswordChangeM
 import { BetaBanner } from '@/components/shared/BetaBanner';
 import { BottomNav } from '@/components/shared/BottomNav';
 import { VisitTracker } from '@/components/VisitTracker';
+import { BlindScope } from '@/components/shared/BlindScope';
 
 export const metadata: Metadata = {
   // og:image / og:url 의 상대 경로 → 절대 URL 해소 기준점
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F5EFE6',
+  themeColor: '#FFFFFF',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -64,8 +65,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body>
+      <body className="blind-ui">
         <MSWProvider>
+          <BlindScope />
           <AuthBootstrap />
           <AuthRedirectGuard />
           <DailyLimitModal />

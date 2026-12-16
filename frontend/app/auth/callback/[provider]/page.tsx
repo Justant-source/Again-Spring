@@ -57,7 +57,7 @@ export default function OAuthCallbackPage() {
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
-      <p style={{ fontSize: 15, color: '#888' }}>로그인 처리 중...</p>
+      <p style={{ fontSize: 15, color: 'var(--B-meta)' }}>로그인 처리 중...</p>
     </div>
   );
 }

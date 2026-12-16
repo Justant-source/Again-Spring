@@ -55,7 +55,8 @@ class CaptureHeightCalculatorTest {
 
     @Test
     void visualLinesWrapEstimate() {
-        assertEquals(3, CaptureHeightCalculator.visualLines("가".repeat(45)));
+        assertEquals(2, CaptureHeightCalculator.visualLines("가".repeat(45)));
+        assertEquals(3, CaptureHeightCalculator.visualLines("가".repeat(49)));
         assertEquals(1, CaptureHeightCalculator.visualLines("짧음"));
     }
 

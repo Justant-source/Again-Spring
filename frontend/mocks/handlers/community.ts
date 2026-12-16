@@ -3,10 +3,9 @@ import { http, HttpResponse } from 'msw';
 export const communityHandlers = [
   http.get('/api/community/posts', ({ request }) => {
     const url = new URL(request.url);
-    const sort = url.searchParams.get('sort') || 'latest';
+    const category = url.searchParams.get('category');
 
-    return HttpResponse.json({
-      content: [
+    const posts = [
         {
           id: 'post_test001',
           title: '주말 약속 갈등',
@@ -20,9 +19,15 @@ export const communityHandlers = [
           partnerPct: 30,
           paired: true,
         },
-      ],
-      totalElements: 1,
-      totalPages: 1,
+    ];
+    const content = category
+      ? posts.filter((p) => p.category.toUpperCase() === category.toUpperCase())
+      : posts;
+
+    return HttpResponse.json({
+      content,
+      totalElements: content.length,
+      totalPages: content.length > 0 ? 1 : 0,
     });
   }),
 

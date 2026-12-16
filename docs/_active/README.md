@@ -23,3 +23,4 @@
 ## 현재 트랙
 
 - [`marketing-breakout-loop.md`](marketing-breakout-loop.md) — 마케팅 반응 루프 + 영상 포맷 실험(arm · 성과 점수 · 주제 편향). 2026-12-01 재설계(arm 3개 · 균등 무작위 배정 · 사전 등록), 판정 대기
+- [`blind-ui-redesign.md`](blind-ui-redesign.md) — 블라인드 모바일 웹 기준 UI 전면 개편(UX 유지). dev 선반영, prod는 운영자 지시 대기 · 실측 명세 [`blind-ui-spec.md`](blind-ui-spec.md)

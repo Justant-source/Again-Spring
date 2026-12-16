@@ -68,7 +68,7 @@ export default function LoginPage() {
           <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>
             다시 봄으로
           </div>
-          <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+          <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
             돌아오셨네요
           </div>
 
@@ -194,7 +194,7 @@ export default function LoginPage() {
                 }
                 oauthRedirect('google', nextPath);
               }}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 0', border: '1px solid var(--L-border)', borderRadius: 8, background: 'white', fontSize: 13, cursor: 'pointer', color: '#333' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 0', border: '1px solid var(--L-border)', borderRadius: 8, background: 'var(--B-bg)', fontSize: 13, cursor: 'pointer', color: 'var(--B-ink)' }}
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                 <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4" />
@@ -219,14 +219,14 @@ export default function LoginPage() {
               <div
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                  background: 'white', borderRadius: '16px 16px 0 0',
+                  background: 'var(--B-bg)', borderRadius: '16px 16px 0 0',
                   padding: '28px 24px 40px', width: '100%', maxWidth: 480,
                 }}
               >
-                <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 16, color: '#222' }}>
+                <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 16, color: 'var(--B-ink)' }}>
                   외부 브라우저에서 열기
                 </div>
-                <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 2, fontSize: 13, color: '#444' }}>
+                <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 2, fontSize: 13, color: 'var(--B-ink)' }}>
                   <li>화면 오른쪽 하단 <strong>···</strong> 버튼을 탭하세요</li>
                   <li><strong>기본 브라우저로 열기</strong> 또는 <strong>Safari로 열기</strong>를 선택하세요</li>
                   <li>이후 구글 로그인을 진행해주세요</li>
@@ -235,7 +235,7 @@ export default function LoginPage() {
                   onClick={() => setIosGuideOpen(false)}
                   style={{
                     marginTop: 24, width: '100%', padding: '12px 0',
-                    background: 'var(--L-ink)', color: 'white',
+                    background: 'var(--B-accent)', color: 'var(--B-accent-fg)',
                     border: 'none', borderRadius: 8, fontSize: 14,
                     fontWeight: 500, cursor: 'pointer',
                   }}

@@ -29,18 +29,21 @@ export function InviteAnswerForm({
   return (
     <>
       <div style={{ marginBottom: 20 }}>
-        <label style={{ fontSize: 12, color: 'var(--P-sub)', display: 'block', marginBottom: 8 }}>
+        <label style={{ fontSize: 12, color: 'var(--B-meta)', display: 'block', marginBottom: 8 }}>
           제목
         </label>
         <div
           style={{
             width: '100%',
-            padding: '10px 12px',
-            border: '1px solid var(--P-border)',
-            borderRadius: 8,
-            fontSize: 13,
-            color: 'var(--P-sub)',
-            background: 'var(--P-card)',
+            height: 40,
+            padding: '0 12px',
+            display: 'flex',
+            alignItems: 'center',
+            border: '1px solid var(--B-border)',
+            borderRadius: 4,
+            fontSize: 14,
+            color: 'var(--B-ink)',
+            background: 'var(--B-bg)',
           }}
         >
           {userTitle}
@@ -48,7 +51,7 @@ export function InviteAnswerForm({
       </div>
 
       <div style={{ marginBottom: 20 }}>
-        <label style={{ fontSize: 12, color: 'var(--P-sub)', display: 'block', marginBottom: 8 }}>
+        <label style={{ fontSize: 12, color: 'var(--B-meta)', display: 'block', marginBottom: 8 }}>
           {bodyLabel}
         </label>
         <textarea
@@ -61,12 +64,11 @@ export function InviteAnswerForm({
             minHeight: 200,
             padding: '12px 14px',
             border: '1px solid var(--faction-partner)',
-            borderRadius: 8,
+            borderRadius: 4,
             background: 'var(--faction-partner-bg)',
-            fontSize: 13,
-            fontFamily: 'var(--font-serif)',
-            lineHeight: 1.6,
-            color: 'var(--P-ink)',
+            fontSize: 14,
+            lineHeight: '20px',
+            color: 'var(--B-ink)',
             outline: 'none',
             resize: 'vertical',
           }}
@@ -74,8 +76,8 @@ export function InviteAnswerForm({
         <div
           style={{
             textAlign: 'right',
-            fontSize: 11,
-            color: 'var(--P-sub)',
+            fontSize: 12,
+            color: 'var(--B-meta)',
             marginTop: 6,
           }}
         >
@@ -88,11 +90,11 @@ export function InviteAnswerForm({
           role="alert"
           style={{
             padding: '12px 14px',
-            background: '#FEE',
-            border: '1px solid #F99',
-            borderRadius: 8,
-            fontSize: 12,
-            color: '#C33',
+            background: 'var(--B-bg)',
+            border: '1px solid var(--B-accent)',
+            borderRadius: 4,
+            fontSize: 13,
+            color: 'var(--B-accent-dk)',
             marginBottom: 20,
           }}
         >
@@ -107,11 +109,12 @@ export function InviteAnswerForm({
         data-testid={submitTestId}
         style={{
           width: '100%',
-          padding: '14px 16px',
-          background: 'var(--P-ink)',
-          color: 'white',
+          height: 40,
+          padding: '0 16px',
+          background: 'var(--B-accent)',
+          color: 'var(--B-accent-fg)',
           border: 'none',
-          borderRadius: 8,
+          borderRadius: 4,
           fontSize: 14,
           fontWeight: 500,
           cursor: submitting ? 'default' : 'pointer',

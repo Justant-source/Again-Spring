@@ -5,7 +5,7 @@ export default function Loading() {
       style={{ background: 'var(--L-bg)', color: 'var(--L-sub)' }}
     >
       <span
-        className="serif"
+       
         style={{ fontSize: 15, letterSpacing: '-0.01em' }}
       >
         다시봄

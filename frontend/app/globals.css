@@ -415,3 +415,131 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 .report-generating-text {
   animation: pulse-scale 2s ease-in-out infinite;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   블라인드 기반 UI 토큰 (docs/_active/blind-ui-spec.md §3)
+   - body.blind-ui 에서만 활성. /admin 은 이 클래스가 빠져 기존 값을 쓴다.
+   - 기존 --L-* / --P-* / shadcn 변수 이름은 유지하고, 여기서 값만 재정의한다.
+   ══════════════════════════════════════════════════════════════════ */
+body.blind-ui {
+  /* 신규 토큰 (--B-*) */
+  --B-bg: #FFFFFF;
+  --B-surface: #F8F8F8;
+  --B-band: #F2F2F3;
+  --B-ink: #222222;
+  --B-sub: #5F6B7C;
+  --B-meta: #94969B;
+  --B-foot: #42424B;
+  --B-line: #E6E8EF;
+  --B-line-soft: #EEEEEE;
+  --B-border: #D4D4D4;
+  --B-accent: #FB5957;
+  --B-accent-dk: #DA3238;
+  --B-accent-fg: #FFFFFF;
+
+  /* 기존 변수 재정의 — 사용자 화면 전체가 블라인드 색을 받도록 */
+  --L-bg: var(--B-bg);
+  --L-card: var(--B-bg);
+  --L-ink: var(--B-ink);
+  --L-sub: var(--B-sub);
+  --L-border: var(--B-line);
+  --L-point: var(--B-accent);
+  --P-bg: var(--B-bg);
+  --P-card: var(--B-bg);
+  --P-ink: var(--B-ink);
+  --P-sub: var(--B-sub);
+  --P-border: var(--B-line);
+  --Q-bg: var(--B-bg);
+  --Q-card: var(--B-bg);
+  --Q-ink: var(--B-ink);
+  --Q-sub: var(--B-sub);
+  --Q-border: var(--B-line);
+  --Q-point: var(--B-accent);
+  --L-rule: var(--B-line);
+  --P-rule: var(--B-line);
+
+  /* shadcn 변수 (components/ui 의 Dialog·Sheet·Select 등) — HSL 채널 값 */
+  --background: 0 0% 100%;
+  --foreground: 0 0% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 13%;
+  --primary: 0 0% 13%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 97%;
+  --secondary-foreground: 0 0% 13%;
+  --muted: 0 0% 95%;
+  --muted-foreground: 225 9% 45%;
+  --accent: 0 0% 97%;
+  --accent-foreground: 0 0% 13%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 83%;
+  --input: 0 0% 83%;
+  --ring: 0 0% 13%;
+  --radius: 4px;
+
+  background: var(--B-bg);
+  color: var(--B-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+/* 블라인드 공통 — 버튼 (주요 = 액센트 면, 고스트 = 흰 면 + 얇은 테두리) */
+body.blind-ui .btn-L {
+  background: var(--B-accent);
+  color: var(--B-accent-fg);
+  border: none;
+  border-radius: 4px;
+  padding: 0 16px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 500;
+}
+body.blind-ui .btn-L:hover { background: var(--B-accent-dk); opacity: 1; }
+body.blind-ui .btn-L.ghost {
+  background: var(--B-bg);
+  color: var(--B-ink);
+  border: 1px solid var(--B-border);
+  border-radius: 0;
+}
+body.blind-ui .btn-P {
+  background: var(--B-accent);
+  color: var(--B-accent-fg);
+  border-radius: 4px;
+  padding: 0 16px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 500;
+}
+body.blind-ui .btn-P.ghost {
+  background: var(--B-bg);
+  color: var(--B-ink);
+  border: 1px solid var(--B-border);
+  border-radius: 0;
+}
+
+/* 블라인드 공통 — 칩·입력·구분선 */
+body.blind-ui .chip-L,
+body.blind-ui .chip-P {
+  border-color: var(--B-border);
+  background: var(--B-bg);
+  border-radius: 999px;
+}
+body.blind-ui .ta-L {
+  border-bottom-color: var(--B-border);
+  font-size: 14px;
+  line-height: 20px;
+}
+body.blind-ui .ta-L:focus { border-bottom-color: var(--B-ink); }
+body.blind-ui .hr-L,
+body.blind-ui .hr-P { background: var(--B-line); }
+body.blind-ui .letter-card,
+body.blind-ui .p-card {
+  background: var(--B-bg);
+  border-color: var(--B-line);
+  border-radius: 4px;
+}
+body.blind-ui .serif,
+body.blind-ui .quote-it { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }

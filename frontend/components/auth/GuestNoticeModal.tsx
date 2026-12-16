@@ -69,7 +69,7 @@ export function GuestNoticeModal({ isOpen, onClose, onSignup, onContinueAsGuest 
         </div>
 
         {/* 제목 */}
-        <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 12 }}>
+        <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 12 }}>
           게스트로 올리면<br />이렇게 달라져요
         </div>
 
@@ -105,7 +105,7 @@ export function GuestNoticeModal({ isOpen, onClose, onSignup, onContinueAsGuest 
             onClick={onSignup}
             style={{
               padding: '14px',
-              background: 'var(--L-ink)',
+              background: 'var(--B-accent)',
               color: 'var(--L-bg)',
               border: 'none',
               borderRadius: 8,

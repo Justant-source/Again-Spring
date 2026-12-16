@@ -81,7 +81,7 @@ export default function LandingPageClient({ initialLatestPost, initialTodayPost 
               background: 'var(--L-ink)',
               color: 'var(--L-card)',
               border: 'none',
-              borderRadius: 8,
+              borderRadius: 4,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -107,9 +107,9 @@ export default function LandingPageClient({ initialLatestPost, initialTodayPost 
             혼자 끙끙 앓지 마세요
           </div>
           <h1
-            className="serif"
             style={{
               fontSize: 30,
+              fontWeight: 700,
               lineHeight: 1.35,
               letterSpacing: '-0.01em',
               marginBottom: 16,
@@ -157,7 +157,7 @@ export default function LandingPageClient({ initialLatestPost, initialTodayPost 
                   width: '100%',
                   background: 'var(--L-card)',
                   border: '1px solid var(--L-border)',
-                  borderRadius: 14,
+                  borderRadius: 4,
                   padding: '17px 18px',
                   cursor: 'pointer',
                   textAlign: 'left',
@@ -167,7 +167,7 @@ export default function LandingPageClient({ initialLatestPost, initialTodayPost 
                 <span style={{ display: 'inline-block', fontSize: 11.5, color: 'var(--L-bg)', background: 'var(--L-ink)', borderRadius: 999, padding: '3px 11px' }}>
                   {getCatLabel(todayPost.category)}
                 </span>
-                <div className="serif" style={{ fontSize: 17, fontWeight: 500, color: 'var(--L-ink)', marginTop: 12, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 16, fontWeight: 500, color: 'var(--L-ink)', marginTop: 12, lineHeight: 1.5 }}>
                   {todayPost.title}
                 </div>
                 {todayPost.bodyPublished && (
@@ -175,7 +175,7 @@ export default function LandingPageClient({ initialLatestPost, initialTodayPost 
                     {todayPost.bodyPublished}
                   </div>
                 )}
-                <div style={{ display: 'flex', height: 9, borderRadius: 999, overflow: 'hidden', marginTop: 16 }}>
+                <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 16 }}>
                   <div style={{ width: resolveAuthorPct({ authorPct: todayPost.authorPct, voteCount: todayPost.voteCount }) + '%', background: 'var(--faction-author)' }} />
                   <div style={{ flex: 1, background: 'var(--faction-partner)' }} />
                 </div>
@@ -208,13 +208,14 @@ export default function LandingPageClient({ initialLatestPost, initialTodayPost 
             onClick={() => router.push('/community')}
             style={{
               width: '100%',
-              padding: '12px 0',
-              background: 'var(--L-ink)',
-              color: 'var(--L-card)',
+              height: 40,
+              padding: '0',
+              background: 'var(--B-accent)',
+              color: 'var(--B-accent-fg)',
               border: 'none',
-              borderRadius: 6,
+              borderRadius: 4,
               fontSize: 14,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >

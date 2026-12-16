@@ -38,7 +38,6 @@ export function SideStory({
   const ELLIPSIS = '......';
   const c = side === 'g' ? 'var(--faction-author)' : 'var(--faction-partner)';
   const cDk = side === 'g' ? 'var(--faction-author-dk)' : 'var(--faction-partner-dk)';
-  const bg = side === 'g' ? 'var(--faction-author-bg)' : 'var(--faction-partner-bg)';
   const textRef = useRef<HTMLDivElement | null>(null);
   const [displayBody, setDisplayBody] = useState(body);
 
@@ -58,10 +57,10 @@ export function SideStory({
     measureEl.style.top = '0';
     measureEl.style.visibility = 'hidden';
     measureEl.style.pointerEvents = 'none';
-    measureEl.style.fontSize = '12.5px';
-    measureEl.style.color = 'var(--P-ink)';
-    measureEl.style.lineHeight = '1.65';
-    measureEl.style.fontFamily = 'var(--font-serif)';
+    measureEl.style.fontSize = '14px';
+    measureEl.style.color = 'var(--B-ink)';
+    measureEl.style.lineHeight = '20px';
+    measureEl.style.fontFamily = 'var(--font-sans)';
     measureEl.style.whiteSpace = 'pre-wrap';
     measureEl.style.wordBreak = 'break-word';
     document.body.appendChild(measureEl);
@@ -131,21 +130,22 @@ export function SideStory({
     <div
       onClick={onSelect}
       style={{
-        background: bg,
-        borderRadius: 12,
-        padding: '13px 14px',
-        border: `2.5px solid ${selected ? cDk : 'transparent'}`,
+        background: 'var(--B-bg)',
+        borderRadius: 4,
+        padding: '14px 16px',
+        border: `1px solid ${selected ? cDk : 'var(--B-line-soft)'}`,
+        boxShadow: selected ? `inset 3px 0 0 ${cDk}` : undefined,
         cursor: onSelect ? 'pointer' : clamp ? 'pointer' : 'default',
         transition: 'border-color 0.15s',
       }}
     >
       {/* 상단: 색점 + 라벨 + 메타(라벨 바로 오른쪽) / 우측 투표 버튼 */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: c, flexShrink: 0 }} />
-          <span style={{ fontSize: 11, color: c, fontWeight: 500, flexShrink: 0 }}>{label}</span>
+          <span style={{ fontSize: 13, color: c, fontWeight: 500, flexShrink: 0 }}>{label}</span>
           {meta && (
-            <span style={{ fontSize: 11, color: 'var(--L-sub)', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 12, color: 'var(--B-meta)', whiteSpace: 'nowrap' }}>
               {meta}
             </span>
           )}
@@ -163,13 +163,13 @@ export function SideStory({
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: 500,
-              padding: '5px 11px',
-              borderRadius: 999,
+              padding: '4px 10px',
+              borderRadius: 4,
               cursor: voteDisabled ? 'default' : 'pointer',
               background: voted ? c : 'transparent',
-              color: voted ? '#fff' : c,
+              color: voted ? 'var(--B-accent-fg)' : c,
               border: `1px solid ${c}`,
               opacity: voteDisabled && !voted ? 0.45 : 1,
               fontFamily: 'inherit',
@@ -186,7 +186,7 @@ export function SideStory({
               e.stopPropagation();
               onMore();
             }}
-            style={{ fontSize: 11, color: c, cursor: 'pointer' }}
+            style={{ fontSize: 12, color: c, cursor: 'pointer' }}
           >
             더 보기 ›
           </span>
@@ -198,10 +198,10 @@ export function SideStory({
         ref={textRef}
         data-testid={`side-story-body-${side}`}
         style={{
-          fontSize: 12.5,
-          color: 'var(--P-ink)',
-          lineHeight: 1.65,
-          fontFamily: 'var(--font-serif)',
+          fontSize: 14,
+          color: 'var(--B-ink)',
+          lineHeight: '20px',
+          fontFamily: 'var(--font-sans)',
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-word',
         }}

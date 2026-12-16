@@ -79,9 +79,9 @@ export function ReportModal({
           left: 0,
           right: 0,
           zIndex: 1000,
-          background: 'white',
-          borderTopLeftRadius: 16,
-          borderTopRightRadius: 16,
+          background: 'var(--B-bg)',
+          borderTopLeftRadius: 12,
+          borderTopRightRadius: 12,
           maxHeight: '80vh',
           overflow: 'auto',
           paddingBottom: 'max(20px, env(safe-area-inset-bottom, 0px))',
@@ -127,11 +127,12 @@ export function ReportModal({
                 width: '100%',
                 padding: '12px 14px',
                 marginBottom: 8,
-                background: selectedReason === reason ? 'var(--P-a)' : 'var(--P-card)',
-                border: `1px solid ${selectedReason === reason ? 'var(--P-a)' : 'var(--P-border)'}`,
-                borderRadius: 8,
-                fontSize: 13,
-                color: 'var(--P-ink)',
+                background: selectedReason === reason ? 'var(--B-surface)' : 'var(--B-bg)',
+                border: `1px solid ${selectedReason === reason ? 'var(--B-ink)' : 'var(--B-border)'}`,
+                borderRadius: 4,
+                fontSize: 14,
+                fontWeight: selectedReason === reason ? 600 : 400,
+                color: 'var(--B-ink)',
                 textAlign: 'left',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -139,15 +140,15 @@ export function ReportModal({
               onMouseEnter={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
                 if (selectedReason !== reason) {
-                  target.style.borderColor = 'var(--P-sub)';
-                  target.style.background = '#F9F6F0';
+                  target.style.borderColor = 'var(--B-ink)';
+                  target.style.background = 'var(--B-surface)';
                 }
               }}
               onMouseLeave={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
                 if (selectedReason !== reason) {
-                  target.style.borderColor = 'var(--P-border)';
-                  target.style.background = 'var(--P-card)';
+                  target.style.borderColor = 'var(--B-border)';
+                  target.style.background = 'var(--B-bg)';
                 }
               }}
             >
@@ -163,11 +164,12 @@ export function ReportModal({
             disabled={!selectedReason || isSubmitting}
             style={{
               padding: '12px 14px',
-              background: selectedReason && !isSubmitting ? 'var(--P-ink)' : '#D0D0D0',
-              color: 'white',
+              background: selectedReason && !isSubmitting ? 'var(--B-accent)' : 'var(--B-border)',
+              color: 'var(--B-accent-fg)',
               border: 'none',
-              borderRadius: 8,
-              fontSize: 13,
+              borderRadius: 4,
+              height: 44,
+              fontSize: 14,
               fontWeight: 600,
               cursor: selectedReason && !isSubmitting ? 'pointer' : 'default',
               transition: 'all 0.2s',
@@ -191,24 +193,25 @@ export function ReportModal({
               onClick={handleBlockUser}
               style={{
                 padding: '12px 14px',
-                background: 'white',
-                color: 'var(--P-ink)',
-                border: '1px solid var(--P-border)',
-                borderRadius: 8,
-                fontSize: 13,
+                background: 'var(--B-bg)',
+                color: 'var(--B-ink)',
+                border: '1px solid var(--B-border)',
+                borderRadius: 4,
+                height: 44,
+                fontSize: 14,
                 fontWeight: 500,
                 cursor: 'pointer',
                 transition: 'all 0.2s',
               }}
               onMouseEnter={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
-                target.style.borderColor = 'var(--P-ink)';
-                target.style.background = '#F9F6F0';
+                target.style.borderColor = 'var(--B-ink)';
+                target.style.background = 'var(--B-surface)';
               }}
               onMouseLeave={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
-                target.style.borderColor = 'var(--P-border)';
-                target.style.background = 'white';
+                target.style.borderColor = 'var(--B-border)';
+                target.style.background = 'var(--B-bg)';
               }}
             >
               이 사용자 차단

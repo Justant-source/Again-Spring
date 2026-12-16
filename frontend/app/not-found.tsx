@@ -7,7 +7,7 @@ export default function NotFound() {
       style={{ background: 'var(--L-bg)', color: 'var(--L-ink)' }}
     >
       <div
-        className="serif"
+       
         style={{ fontSize: 24, lineHeight: 1.5 }}
       >
         찾는 페이지가<br />여기엔 없네요.

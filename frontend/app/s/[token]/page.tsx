@@ -213,7 +213,7 @@ export default function PartnerAnswerPage() {
   };
 
   const pageShell = (children: ReactNode) => (
-    <div style={{ minHeight: '100vh', background: 'var(--P-bg)', padding: '20px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--B-bg)', padding: '20px' }}>
       {children}
     </div>
   );
@@ -235,7 +235,7 @@ export default function PartnerAnswerPage() {
           background: 'none',
           border: 'none',
           fontSize: 16,
-          color: 'var(--P-ink)',
+          color: 'var(--B-ink)',
           cursor: 'pointer',
           padding: 0,
         }}
@@ -244,9 +244,9 @@ export default function PartnerAnswerPage() {
       </button>
       <h1
         style={{
-          fontSize: 14,
-          fontWeight: 600,
-          color: 'var(--faction-partner)',
+          fontSize: 16,
+          fontWeight: 500,
+          color: 'var(--B-ink)',
           margin: 0,
           flex: 1,
           textAlign: 'center',
@@ -264,11 +264,11 @@ export default function PartnerAnswerPage() {
             data-testid="invite-login-link"
             style={{
               fontSize: 12,
-              color: 'var(--P-sub)',
+              color: 'var(--B-meta)',
               textDecoration: 'none',
               padding: '4px 10px',
-              border: '1px solid var(--P-border)',
-              borderRadius: 999,
+              border: '1px solid var(--B-border)',
+              borderRadius: 4,
               whiteSpace: 'nowrap',
             }}
           >
@@ -284,13 +284,13 @@ export default function PartnerAnswerPage() {
       <div
         style={{
           minHeight: '100vh',
-          background: 'var(--P-bg)',
+          background: 'var(--B-bg)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <div style={{ fontSize: 14, color: 'var(--P-sub)' }}>로드 중...</div>
+        <div style={{ fontSize: 14, color: 'var(--B-meta)' }}>로드 중...</div>
       </div>
     );
   }
@@ -303,7 +303,7 @@ export default function PartnerAnswerPage() {
       >
         <p
           data-testid="deleted-post-message"
-          style={{ fontSize: 16, color: 'var(--P-ink)', marginBottom: 24 }}
+          style={{ fontSize: 16, color: 'var(--B-ink)', marginBottom: 24 }}
         >
           삭제된 게시글
         </p>
@@ -313,9 +313,9 @@ export default function PartnerAnswerPage() {
           style={{
             display: 'inline-block',
             padding: '12px 20px',
-            background: 'var(--P-ink)',
-            color: 'white',
-            borderRadius: 8,
+            background: 'var(--B-accent)',
+            color: 'var(--B-accent-fg)',
+            borderRadius: 4,
             fontSize: 14,
             textDecoration: 'none',
           }}
@@ -342,7 +342,7 @@ export default function PartnerAnswerPage() {
           data-testid="invite-author-blocked"
           style={{ maxWidth: 420, margin: '40px auto', textAlign: 'center' }}
         >
-          <p style={{ fontSize: 15, color: 'var(--P-ink)', lineHeight: 1.6, marginBottom: 20 }}>
+          <p style={{ fontSize: 15, color: 'var(--B-ink)', lineHeight: 1.6, marginBottom: 20 }}>
             내가 올린 사연입니다. 상대방 글은 이 링크로 작성할 수 없어요.
           </p>
           <Link
@@ -350,9 +350,9 @@ export default function PartnerAnswerPage() {
             style={{
               display: 'inline-block',
               padding: '12px 20px',
-              background: 'var(--P-ink)',
-              color: 'white',
-              borderRadius: 8,
+              background: 'var(--B-accent)',
+              color: 'var(--B-accent-fg)',
+              borderRadius: 4,
               fontSize: 14,
               textDecoration: 'none',
             }}
@@ -369,7 +369,7 @@ export default function PartnerAnswerPage() {
       <>
         {topBar('상대방으로 답하기')}
         <div style={{ maxWidth: 420, margin: '40px auto', textAlign: 'center' }}>
-          <p style={{ fontSize: 15, color: 'var(--P-ink)', lineHeight: 1.6, marginBottom: 20 }}>
+          <p style={{ fontSize: 15, color: 'var(--B-ink)', lineHeight: 1.6, marginBottom: 20 }}>
             다른 계정이 이미 이 상대방 글에 연결되어 있습니다.
           </p>
           {actionError && (
@@ -377,11 +377,11 @@ export default function PartnerAnswerPage() {
               role="alert"
               style={{
                 padding: '12px 14px',
-                background: '#FEE',
-                border: '1px solid #F99',
-                borderRadius: 8,
+                background: 'var(--B-bg)',
+                border: '1px solid var(--B-accent)',
+                borderRadius: 4,
                 fontSize: 12,
-                color: '#C33',
+                color: 'var(--B-accent-dk)',
                 marginBottom: 20,
                 textAlign: 'left',
               }}
@@ -394,9 +394,9 @@ export default function PartnerAnswerPage() {
             style={{
               display: 'inline-block',
               padding: '12px 20px',
-              background: 'var(--P-ink)',
-              color: 'white',
-              borderRadius: 8,
+              background: 'var(--B-accent)',
+              color: 'var(--B-accent-fg)',
+              borderRadius: 4,
               fontSize: 14,
               textDecoration: 'none',
             }}
@@ -447,10 +447,10 @@ export default function PartnerAnswerPage() {
             marginTop: 12,
             padding: '12px 14px',
             background: 'transparent',
-            border: '1px solid var(--P-border)',
-            borderRadius: 8,
+            border: '1px solid var(--B-border)',
+            borderRadius: 4,
             fontSize: 13,
-            color: 'var(--P-sub)',
+            color: 'var(--B-meta)',
             cursor: 'pointer',
           }}
         >
@@ -468,7 +468,7 @@ export default function PartnerAnswerPage() {
         <p
           style={{
             fontSize: 14,
-            color: 'var(--P-ink)',
+            color: 'var(--B-ink)',
             lineHeight: 1.6,
             marginBottom: 20,
             textAlign: 'center',
@@ -539,11 +539,11 @@ export default function PartnerAnswerPage() {
             role="alert"
             style={{
               padding: '12px 14px',
-              background: '#FEE',
-              border: '1px solid #F99',
-              borderRadius: 8,
+              background: 'var(--B-bg)',
+              border: '1px solid var(--B-accent)',
+              borderRadius: 4,
               fontSize: 12,
-              color: '#C33',
+              color: 'var(--B-accent-dk)',
               marginBottom: 16,
             }}
           >
@@ -561,7 +561,7 @@ export default function PartnerAnswerPage() {
           onDelete={handleDelete}
         />
         {invite.canClaim && !isRegistered && (
-          <p style={{ fontSize: 12, color: 'var(--P-sub)', marginTop: 16, textAlign: 'center' }}>
+          <p style={{ fontSize: 12, color: 'var(--B-meta)', marginTop: 16, textAlign: 'center' }}>
             내 계정으로 연결하려면{' '}
             <Link
               href={loginHref}
@@ -576,7 +576,7 @@ export default function PartnerAnswerPage() {
         <div style={{ marginTop: 20, textAlign: 'center' }}>
           <Link
             href={`/community/${invite.postId}`}
-            style={{ fontSize: 13, color: 'var(--P-sub)' }}
+            style={{ fontSize: 13, color: 'var(--B-meta)' }}
           >
             사연 보기
           </Link>

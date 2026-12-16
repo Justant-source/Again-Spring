@@ -58,7 +58,7 @@ export default function GuestPage() {
           <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>
             한번 둘러보기
           </div>
-          <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+          <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
             이름을<br />지어주세요
           </div>
 

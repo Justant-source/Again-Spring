@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
           {success ? (
             <>
               <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>완료</div>
-              <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
                 비밀번호가 변경되었어요
               </div>
               <div style={{ fontSize: 14, color: 'var(--L-sub)', marginBottom: 28 }}>
@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
           ) : (
             <>
               <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>새 비밀번호</div>
-              <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
                 비밀번호를 설정해주세요
               </div>
 

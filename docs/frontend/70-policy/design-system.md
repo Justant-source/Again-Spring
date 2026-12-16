@@ -1,5 +1,7 @@
 # 다시봄 디자인 시스템 (SSOT)
 
+> **2026-12-16 개편 중**: 사용자 화면(`/admin` 제외)은 블라인드 기반 UI로 바뀌었다. 색·타이포·컴포넌트 스타일은 [`docs/_active/blind-ui-spec.md`](../../_active/blind-ui-spec.md), 결정은 [`docs/_active/blind-ui-redesign.md`](../../_active/blind-ui-redesign.md)가 이 문서보다 우선한다. 트랙 종료 시 이 문서로 승격한다. 현재 dev에만 배포됨.
+
 > **이 문서는 다시봄의 유일한 디자인 정본(Single Source of Truth)입니다.**  
 > 시각 정본(28화면): [`frontend/design/다시봄 광장형 UX (standalone).html` (`frontend/design/다시봄 광장형 UX (standalone).html`)  
 > 짝 문서: [`components.md`](../30-components/components.md) (컴포넌트 인벤토리 + 28화면 인덱스)  

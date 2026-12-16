@@ -63,7 +63,7 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
   };
 
   const cardStyle: React.CSSProperties = {
-    background: '#fff',
+    background: 'var(--B-bg)',
     borderRadius: 12,
     padding: '28px 24px',
     width: '100%',
@@ -77,10 +77,10 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
     return (
       <div style={overlayStyle} onClick={handleClose}>
         <div style={cardStyle} onClick={(e) => e.stopPropagation()}>
-          <div className="serif" style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
+          <div style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
             계정을 삭제하시겠어요?
           </div>
-          <div style={{ fontSize: 13, color: '#6B6660', lineHeight: 1.65 }}>
+          <div style={{ fontSize: 13, color: 'var(--B-sub)', lineHeight: 1.65 }}>
             계정을 삭제하면 대화 내역과 리포트를 더 이상 볼 수 없습니다.
             이 작업은 되돌릴 수 없습니다.
           </div>
@@ -94,7 +94,7 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
                 borderRadius: 6,
                 background: 'transparent',
                 fontSize: 14,
-                color: '#6B6660',
+                color: 'var(--B-sub)',
                 cursor: 'pointer',
               }}
             >
@@ -134,10 +134,10 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
     return (
       <div style={overlayStyle} onClick={handleClose}>
         <div style={cardStyle} onClick={(e) => e.stopPropagation()}>
-          <div className="serif" style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
+          <div style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
             정말 삭제하시겠어요?
           </div>
-          <div style={{ fontSize: 13, color: '#6B6660', lineHeight: 1.65 }}>
+          <div style={{ fontSize: 13, color: 'var(--B-sub)', lineHeight: 1.65 }}>
             Google 계정으로 가입하셨어요.
             <br />
             계정을 삭제하면 모든 대화 내역과 리포트를 다시 볼 수 없으며,
@@ -156,7 +156,7 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
                 borderRadius: 6,
                 background: 'transparent',
                 fontSize: 14,
-                color: '#6B6660',
+                color: 'var(--B-sub)',
                 cursor: 'pointer',
               }}
             >
@@ -188,10 +188,10 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
   return (
     <div style={overlayStyle}>
       <div style={cardStyle}>
-        <div className="serif" style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
+        <div style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
           비밀번호 확인
         </div>
-        <div style={{ fontSize: 13, color: '#6B6660', lineHeight: 1.65 }}>
+        <div style={{ fontSize: 13, color: 'var(--B-sub)', lineHeight: 1.65 }}>
           계정 삭제를 위해 비밀번호를 입력해주세요.
         </div>
         <input
@@ -224,7 +224,7 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
               borderRadius: 6,
               background: 'transparent',
               fontSize: 14,
-              color: '#6B6660',
+              color: 'var(--B-sub)',
               cursor: 'pointer',
             }}
           >

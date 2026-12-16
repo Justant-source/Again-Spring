@@ -263,7 +263,7 @@ function FormView({
 
 const primaryBtn: React.CSSProperties = {
   display: 'block', width: '100%', padding: '14px',
-  borderRadius: '12px', background: 'var(--L-ink)', color: '#fff',
+  borderRadius: '4px', background: 'var(--B-accent)', color: 'var(--B-accent-fg)',
   fontSize: '15px', fontWeight: 600, border: 'none', cursor: 'pointer',
 };
 

@@ -154,13 +154,13 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
 
 
   return (
-    <div style={{ background: 'var(--L-bg)', minHeight: '100vh' }}>
-      <div style={{ padding: '18px 22px 90px' }}>
+    <div style={{ background: 'var(--B-bg)', minHeight: '100vh' }}>
+      <div style={{ padding: '0 0 90px' }}>
         {/* 상단 헤더: 다시봄 광장 + 검색 아이콘 + 유저 칩 */}
         <BrandBar title="다시봄 광장" user={user} onSearchOpen={() => setSearchPanelOpen(true)} />
 
         {/* 카테고리 필터 — 가로 스크롤 칩 */}
-        <div style={{ display: 'flex', gap: 7, marginTop: 16, overflowX: 'auto', scrollbarWidth: 'none' }}>
+        <div style={{ display: 'flex', gap: 22, padding: '0 16px', borderBottom: '1px solid var(--B-line)', overflowX: 'auto', scrollbarWidth: 'none' }}>
           {categoryOptions.map((opt) => {
             const isSelected = selectedCategory === opt.id;
             return (
@@ -169,13 +169,16 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
                 onClick={() => setSelectedCategory(opt.id)}
                 style={{
                   flexShrink: 0,
-                  padding: '6px 13px',
-                  borderRadius: 999,
-                  fontSize: 13,
+                  padding: '13px 0 11px',
+                  borderRadius: 0,
+                  fontSize: 14,
+                  lineHeight: '20px',
+                  fontWeight: 500,
                   whiteSpace: 'nowrap',
-                  border: `1px solid ${isSelected ? 'var(--L-ink)' : 'var(--L-border)'}`,
-                  background: isSelected ? 'var(--L-ink)' : 'transparent',
-                  color: isSelected ? 'var(--L-bg)' : 'var(--L-ink)',
+                  border: 'none',
+                  borderBottom: `2px solid ${isSelected ? 'var(--B-ink)' : 'transparent'}`,
+                  background: 'transparent',
+                  color: isSelected ? 'var(--B-ink)' : 'var(--B-sub)',
                   cursor: 'pointer',
                   fontFamily: 'var(--font-sans)',
                 }}
@@ -187,14 +190,14 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
         </div>
 
         {/* 정렬 토글 */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 14, marginTop: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 14, padding: '10px 16px', borderBottom: '1px solid var(--B-line)' }}>
             <button
               data-testid="feed-sort-latest"
               onClick={() => setSort('latest')}
               style={{
                 background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                fontSize: 12.5, fontWeight: 500,
-                color: sort === 'latest' ? 'var(--L-ink)' : 'var(--L-sub)',
+                fontSize: 13, lineHeight: '18px', fontWeight: sort === 'latest' ? 600 : 400,
+                color: sort === 'latest' ? 'var(--B-ink)' : 'var(--B-meta)',
               }}
             >
               최신순
@@ -204,8 +207,8 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
               onClick={() => setSort('recommended')}
               style={{
                 background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                fontSize: 12.5, fontWeight: sort === 'recommended' ? 500 : 400,
-                color: sort === 'recommended' ? 'var(--L-ink)' : 'var(--L-sub)',
+                fontSize: 13, lineHeight: '18px', fontWeight: sort === 'recommended' ? 600 : 400,
+                color: sort === 'recommended' ? 'var(--B-ink)' : 'var(--B-meta)',
               }}
             >
               추천순
@@ -214,7 +217,7 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
 
         {/* 로딩 상태 */}
         {loading && (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--L-sub)' }}>
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--B-meta)', fontSize: 14 }}>
             불러오는 중...
           </div>
         )}
@@ -222,13 +225,14 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
         {/* 에러 상태 */}
         {error && (
           <div style={{
-            marginTop: 16,
-            padding: '16px',
-            background: '#FEE',
-            border: '1px solid #F99',
-            borderRadius: 8,
-            fontSize: 13,
-            color: '#C33',
+            margin: '16px 16px 0',
+            padding: '14px 16px',
+            background: 'var(--B-surface)',
+            border: '1px solid var(--B-accent)',
+            borderRadius: 4,
+            fontSize: 14,
+            lineHeight: '20px',
+            color: 'var(--B-accent-dk)',
           }}>
             {error}
           </div>
@@ -236,7 +240,7 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
 
         {/* 사연 목록 */}
         {!loading && posts.length > 0 && (
-          <div data-testid="feed-post-list" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div data-testid="feed-post-list" style={{ display: 'flex', flexDirection: 'column' }}>
             {posts.map((post) => (
               <FeedCard
                 key={post.id}
@@ -256,7 +260,7 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
             ))}
             <div ref={loadMoreRef} data-testid="feed-load-more-sentinel" style={{ height: 1 }} />
             {loadingMore && (
-              <div style={{ textAlign: 'center', padding: '10px 0 2px', color: 'var(--L-sub)', fontSize: 12.5 }}>
+              <div style={{ textAlign: 'center', padding: '12px 0', color: 'var(--B-meta)', fontSize: 13 }}>
                 더 불러오는 중...
               </div>
             )}
@@ -265,19 +269,22 @@ export default function CommunityFeedClient({ initialPosts, initialHasMore }: Co
 
         {/* 빈 상태 */}
         {!loading && posts.length === 0 && !error && (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--L-sub)' }}>
-            <div style={{ fontSize: 14, marginBottom: 12 }}>
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--B-meta)' }}>
+            <div style={{ fontSize: 14, marginBottom: 12, color: 'var(--B-sub)' }}>
               아직 사연이 없습니다
             </div>
             <Link
               href="/community/new"
               style={{
-                display: 'inline-block',
-                padding: '10px 16px',
-                background: 'var(--L-ink)',
-                color: 'var(--L-bg)',
-                borderRadius: 6,
-                fontSize: 13,
+                display: 'inline-flex',
+                alignItems: 'center',
+                height: 40,
+                padding: '0 20px',
+                background: 'var(--B-accent)',
+                color: 'var(--B-accent-fg)',
+                borderRadius: 4,
+                fontSize: 14,
+                fontWeight: 500,
                 textDecoration: 'none',
               }}
             >

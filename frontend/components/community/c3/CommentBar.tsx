@@ -20,14 +20,25 @@ export function CommentBar({ replyTo, onClick }: CommentBarProps) {
         maxWidth: 640,
         margin: '0 auto',
         zIndex: 100,
-        background: 'var(--L-bg)',
-        borderTop: '1px solid var(--L-border)',
-        padding: 'max(14px, env(safe-area-inset-bottom, 14px)) 20px 14px',
+        background: 'var(--B-bg)',
+        borderTop: '1px solid var(--B-line-soft)',
+        padding: 'max(10px, env(safe-area-inset-bottom, 10px)) 16px 10px',
         cursor: 'text',
         userSelect: 'none',
       }}
     >
-      <span style={{ fontSize: 14.5, color: 'var(--L-sub)' }}>
+      <span
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          height: 54,
+          padding: '0 16px',
+          border: '1px solid var(--B-border)',
+          borderRadius: 4,
+          fontSize: 14,
+          color: 'var(--B-meta)',
+        }}
+      >
         {replyTo ? `↩ @${replyTo} 에게 대댓글` : '댓글을 남겨주세요.'}
       </span>
     </div>

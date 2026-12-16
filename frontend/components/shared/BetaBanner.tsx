@@ -16,8 +16,8 @@ export function BetaBanner() {
         top: 0,
         left: 0,
         right: 0,
-        background: '#1A1A2E',
-        color: 'rgba(255,255,255,0.85)',
+        background: 'var(--B-band)',
+        color: 'var(--B-sub)',
         fontSize: '12px',
         textAlign: 'center',
         padding: '6px 16px',
@@ -32,10 +32,10 @@ export function BetaBanner() {
       <button
         onClick={() => showFeedbackModal()}
         style={{
-          background: 'rgba(255,255,255,0.15)',
-          border: '1px solid rgba(255,255,255,0.3)',
+          background: 'var(--B-bg)',
+          border: '1px solid var(--B-border)',
           borderRadius: 4,
-          color: 'white',
+          color: 'var(--B-ink)',
           fontSize: '11px',
           padding: '2px 8px',
           cursor: 'pointer',

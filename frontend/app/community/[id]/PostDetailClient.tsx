@@ -63,15 +63,15 @@ function TombstoneBox({
     <div
       data-testid={side === 'g' ? 'author-tombstone' : 'partner-tombstone'}
       style={{
-        border: `1.5px dashed ${c}`,
-        borderRadius: 12,
-        padding: '13px 14px',
+        border: `1px dashed ${c}`,
+        borderRadius: 4,
+        padding: '14px 16px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: 96,
-        background: side === 'g' ? 'rgba(201,120,90,0.04)' : 'rgba(95,143,118,0.04)',
+        background: 'var(--B-surface)',
       }}
     >
       <span style={{ width: 8, height: 8, borderRadius: '50%', background: c, marginBottom: 8 }} />
@@ -123,7 +123,7 @@ function DeletedPostView() {
           margin: 0,
           fontSize: 16,
           color: 'var(--L-sub)',
-          fontFamily: 'var(--font-serif)',
+          fontFamily: 'var(--font-sans)',
           textAlign: 'center',
         }}
       >
@@ -360,25 +360,25 @@ function C3StoryDetail({
   );
 
   return (
-    <div style={{ background: 'var(--L-bg)', minHeight: '100vh', position: 'relative' }}>
-      <div style={{ padding: '14px 20px 160px' }}>
+    <div style={{ background: 'var(--B-bg)', minHeight: '100vh', position: 'relative' }}>
+      <div style={{ padding: '12px 16px 160px' }}>
         {/* 상단: ‹ 광장 + 투표 완료 도장 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 40 }}>
           <Link href="/community" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <span style={{ fontSize: 17, color: 'var(--L-sub)' }}>‹</span>
-            <span style={{ fontSize: 13, color: 'var(--L-sub)' }}>광장</span>
+            <span style={{ fontSize: 20, color: 'var(--B-ink)', lineHeight: 1 }}>‹</span>
+            <span style={{ fontSize: 14, color: 'var(--B-sub)' }}>광장</span>
           </Link>
           {voted && (
             <div data-testid="vote-complete-badge" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 22, height: 22, borderRadius: '50%', border: `1.5px solid ${AUTHOR}`, color: AUTHOR, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>卜</span>
-              <span style={{ fontSize: 11.5, color: AUTHOR, fontWeight: 500 }}>완료</span>
+              <span style={{ width: 22, height: 22, borderRadius: '50%', border: '1.5px solid var(--B-ink)', color: 'var(--B-ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>卜</span>
+              <span style={{ fontSize: 12, color: 'var(--B-ink)', fontWeight: 500 }}>완료</span>
             </div>
           )}
         </div>
 
         {/* 카테고리 + paired 점 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 14 }}>
-          <span style={{ fontSize: 11, color: 'var(--L-bg)', background: 'var(--L-ink)', borderRadius: 999, padding: '2px 9px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 8 }}>
+          <span style={{ fontSize: 14, color: 'var(--B-sub)', fontWeight: 500 }}>
             {catLabel(post.category)}
           </span>
           {post.paired && (
@@ -390,12 +390,12 @@ function C3StoryDetail({
         </div>
 
         {/* 제목 */}
-        <h1 style={{ fontSize: 20, color: 'var(--L-ink)', fontWeight: 500, fontFamily: 'var(--font-serif)', margin: 0, marginTop: 10, lineHeight: 1.4 }}>
+        <h1 style={{ fontSize: 20, color: 'var(--B-ink)', fontWeight: 700, fontFamily: 'var(--font-sans)', margin: 0, marginTop: 8, lineHeight: '28px' }}>
           {post.title}
         </h1>
 
         {/* 양쪽 사연 — 작성자 위, 상대방 아래 / 닉네임·시간은 각 카드 라벨 오른쪽 */}
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 9 }}>
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {post.authorBodyDeleted ? (
             <TombstoneBox
               side="g"
@@ -453,9 +453,9 @@ function C3StoryDetail({
               if (activeInviteToken) {
                 return (
                   <div
-                    style={{ border: `1.5px dashed ${PARTNER}`, borderRadius: 12, padding: '13px 14px',
+                    style={{ border: `1px dashed ${PARTNER}`, borderRadius: 4, padding: '14px 16px',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                      minHeight: 96, background: 'rgba(95,143,118,0.04)' }}
+                      minHeight: 96, background: 'var(--B-surface)' }}
                   >
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: PARTNER, marginBottom: 8 }} />
                     <span style={{ fontSize: 12, color: PARTNER, fontWeight: 500 }}>초대함 · 답변 대기 중</span>
@@ -475,9 +475,9 @@ function C3StoryDetail({
                 <button
                   data-testid="invite-partner-btn"
                   onClick={onInviteClick}
-                  style={{ border: `1.5px dashed ${PARTNER}`, borderRadius: 12, padding: '13px 14px',
+                  style={{ border: `1px dashed ${PARTNER}`, borderRadius: 4, padding: '14px 16px',
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                    minHeight: 96, cursor: 'pointer', background: 'rgba(95,143,118,0.04)', width: '100%',
+                    minHeight: 96, cursor: 'pointer', background: 'var(--B-surface)', width: '100%',
                     fontFamily: 'inherit' }}
                 >
                   <div style={{ width: 32, height: 32, borderRadius: '50%', border: `1.5px solid ${PARTNER}`,
@@ -513,7 +513,7 @@ function C3StoryDetail({
             <div style={{ width: `${authorPct}%`, background: AUTHOR, transition: 'width .25s' }} />
             <div style={{ flex: 1, background: PARTNER }} />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--L-sub)', marginTop: 7 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--B-sub)', marginTop: 6 }}>
             <span>작성자 {authorCount}표</span>
             <span>상대방 {partnerCount}표</span>
           </div>
@@ -538,7 +538,7 @@ function C3StoryDetail({
         {/* 댓글 전체 목록 — 블라인드 방식 (무한스크롤) */}
         <div style={{ marginTop: 4, marginBottom: 80 }}>
           {comments.length === 0 && (
-            <div style={{ fontSize: 12, color: 'var(--L-sub)', padding: '16px 0', textAlign: 'center' }}>
+            <div style={{ fontSize: 13, color: 'var(--B-meta)', padding: '16px 0', textAlign: 'center' }}>
               아직 댓글이 없습니다
             </div>
           )}
@@ -1089,11 +1089,11 @@ export default function PostDetailClient({ params }: PageProps) {
       <div
         style={{
           padding: '16px',
-          background: '#FEE',
-          border: '1px solid #F99',
-          borderRadius: 8,
+          background: 'var(--B-surface)',
+          border: '1px solid var(--B-border)',
+          borderRadius: 4,
           fontSize: 13,
-          color: '#C33',
+          color: 'var(--B-accent-dk)',
           textAlign: 'center',
         }}
       >

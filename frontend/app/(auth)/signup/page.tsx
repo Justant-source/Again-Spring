@@ -180,7 +180,7 @@ export default function SignupPage() {
           <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>
             다시 봄을
           </div>
-          <div className="serif" style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
+          <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
             시작할 이름을<br />알려주세요
           </div>
 
@@ -225,7 +225,7 @@ export default function SignupPage() {
                   disabled={sendingCode || !email}
                   style={{
                     padding: '6px 12px',
-                    background: 'var(--L-ink)',
+                    background: 'var(--B-accent)',
                     color: 'var(--L-bg)',
                     border: 'none',
                     borderRadius: 6,
@@ -315,7 +315,7 @@ export default function SignupPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button
               onClick={() => oauthRedirect('google', nextPath)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 0', border: '1px solid var(--L-border)', borderRadius: 8, background: 'white', fontSize: 13, cursor: 'pointer', color: '#333' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 0', border: '1px solid var(--L-border)', borderRadius: 8, background: 'var(--B-bg)', fontSize: 13, cursor: 'pointer', color: 'var(--B-ink)' }}
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                 <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4"/>
@@ -347,12 +347,12 @@ export default function SignupPage() {
         >
           <div
             style={{
-              background: 'white', borderRadius: 14, width: '85%', maxWidth: 360,
+              background: 'var(--B-bg)', borderRadius: 14, width: '85%', maxWidth: 360,
               padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center',
             }}
           >
             <div style={{ fontSize: 22 }}>이미 가입된 이메일이에요</div>
-            <div style={{ fontSize: 14, color: '#555', lineHeight: 1.7 }}>
+            <div style={{ fontSize: 14, color: 'var(--B-ink)', lineHeight: 1.7 }}>
               <strong>{email}</strong>은 이미 가입된 계정이에요.<br />
               다른 이메일로 인증하거나, 로그인 화면에서 기존 계정으로 입장해 주세요.
             </div>
@@ -360,7 +360,7 @@ export default function SignupPage() {
               <button
                 onClick={() => { setDuplicateEmailModal(false); setEmail(''); }}
                 style={{
-                  padding: '12px 0', background: 'var(--L-ink)', color: 'var(--L-bg)',
+                  padding: '12px 0', background: 'var(--B-accent)', color: 'var(--L-bg)',
                   border: 'none', borderRadius: 8, fontSize: 14, cursor: 'pointer', fontWeight: 600,
                 }}
               >
@@ -394,14 +394,14 @@ export default function SignupPage() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: 'white', borderRadius: 12, width: '90%', maxWidth: 480,
+              background: 'var(--B-bg)', borderRadius: 12, width: '90%', maxWidth: 480,
               height: '75vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 12px' }}>
               <button
                 onClick={() => setTermsModalUrl(null)}
-                style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#333' }}
+                style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--B-ink)' }}
               >×</button>
             </div>
             <iframe src={termsModalUrl} style={{ flex: 1, border: 'none' }} title="약관 전문" />

@@ -63,10 +63,10 @@ export function CommentComposeSheet({
           maxWidth: 640,
           margin: '0 auto',
           zIndex: 201,
-          background: 'var(--L-bg)',
-          borderTopLeftRadius: 18,
-          borderTopRightRadius: 18,
-          boxShadow: '0 -8px 24px rgba(60,40,20,0.10)',
+          background: 'var(--B-bg)',
+          borderTopLeftRadius: 12,
+          borderTopRightRadius: 12,
+          boxShadow: '0 -4px 16px rgba(0,0,0,0.08)',
           paddingBottom: 'max(14px, env(safe-area-inset-bottom, 14px))',
         }}
         onClick={(e) => e.stopPropagation()}
@@ -77,14 +77,14 @@ export function CommentComposeSheet({
             width: 44,
             height: 4,
             borderRadius: 2,
-            background: 'var(--L-border)',
+            background: 'var(--B-border)',
             margin: '10px auto 0',
           }}
         />
 
         {/* 대댓글 대상 표시 */}
         {replyTo && (
-          <div style={{ padding: '10px 20px 0', fontSize: 12, color: 'var(--L-sub)' }}>
+          <div style={{ padding: '10px 16px 0', fontSize: 12, color: 'var(--B-meta)' }}>
             ↩ @{replyTo} 에게 대댓글
           </div>
         )}
@@ -99,10 +99,10 @@ export function CommentComposeSheet({
           style={{
             display: 'block',
             width: '100%',
-            padding: '18px 20px 10px',
-            fontSize: 15,
-            color: 'var(--L-ink)',
-            lineHeight: 1.55,
+            padding: '16px 16px 10px',
+            fontSize: 14,
+            color: 'var(--B-ink)',
+            lineHeight: '20px',
             minHeight: 88,
             background: 'transparent',
             border: 'none',
@@ -115,20 +115,21 @@ export function CommentComposeSheet({
 
         {/* 에러 메시지 */}
         {error && (
-          <div style={{ padding: '0 20px 8px', fontSize: 12, color: 'var(--faction-partner)' }}>{error}</div>
+          <div style={{ padding: '0 16px 8px', fontSize: 12, color: 'var(--B-accent-dk)' }}>{error}</div>
         )}
 
         {/* 등록 버튼 */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 18px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 16px' }}>
           <button
             onClick={onSubmit}
             style={{
-              background: 'var(--L-ink)',
-              color: 'var(--L-bg)',
-              fontSize: 14.5,
+              background: 'var(--B-accent)',
+              color: 'var(--B-accent-fg)',
+              fontSize: 14,
               fontWeight: 500,
-              padding: '9px 22px',
-              borderRadius: 8,
+              height: 40,
+              padding: '0 22px',
+              borderRadius: 4,
               border: 'none',
               cursor: 'pointer',
               fontFamily: 'inherit',

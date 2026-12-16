@@ -87,6 +87,22 @@ const config: Config = {
           point: '#6B7A8F',
         },
         canvas: '#EFE9DE',
+        // 블라인드 기반 UI 토큰 — 값은 globals.css `body.blind-ui` 에서 정의(scope 한정)
+        blind: {
+          bg: 'var(--B-bg)',
+          surface: 'var(--B-surface)',
+          band: 'var(--B-band)',
+          ink: 'var(--B-ink)',
+          sub: 'var(--B-sub)',
+          meta: 'var(--B-meta)',
+          foot: 'var(--B-foot)',
+          line: 'var(--B-line)',
+          'line-soft': 'var(--B-line-soft)',
+          border: 'var(--B-border)',
+          accent: 'var(--B-accent)',
+          'accent-dk': 'var(--B-accent-dk)',
+          'accent-fg': 'var(--B-accent-fg)',
+        },
       },
       borderRadius: {
         // shadcn/ui가 사용하는 반지름 (sm:rounded-lg, rounded-md 등)

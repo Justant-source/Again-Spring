@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { postApi, PostDetail } from '@/lib/api/community/postApi';
 import { ReportModal } from '@/components/community/ReportModal';
-import { AUTHOR, PARTNER, AUTHOR_BG, PARTNER_BG } from '@/lib/constants/factionColors';
+import { AUTHOR, PARTNER } from '@/lib/constants/factionColors';
 
 interface PageProps {
   params: { id: string };
@@ -50,7 +50,7 @@ export default function C3StoryRead({ params }: PageProps) {
 
   if (error || !post) {
     return (
-      <div style={{ padding: '16px', background: '#FEE', border: '1px solid #F99', borderRadius: 8, fontSize: 13, color: '#C33', textAlign: 'center' }}>
+      <div style={{ padding: '16px', background: 'var(--B-surface)', border: '1px solid var(--B-border)', borderRadius: 4, fontSize: 13, color: 'var(--B-accent-dk)', textAlign: 'center' }}>
         {error || '사연을 찾을 수 없습니다'}
       </div>
     );
@@ -58,7 +58,6 @@ export default function C3StoryRead({ params }: PageProps) {
 
   const hasPair = !!post.partnerBodyPublished;
   const c = side === 'g' ? AUTHOR : PARTNER;
-  const bg = side === 'g' ? AUTHOR_BG : PARTNER_BG;
   const label = side === 'g' ? '작성자' : '상대방';
   const body = side === 'g' ? post.bodyPublished : post.partnerBodyPublished;
 
@@ -96,12 +95,12 @@ export default function C3StoryRead({ params }: PageProps) {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--L-bg)', padding: '16px 24px 32px' }}>
-      {/* 헤더: ‹ */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+    <div style={{ minHeight: '100vh', background: 'var(--B-bg)', padding: '16px 16px 32px' }}>
+      {/* 헤더: ‹ (높이 24px + 아래 여백 16px — CaptureHeightCalculator HEADER_H와 맞춘다) */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 24, marginBottom: 16 }}>
         <button
           onClick={() => router.back()}
-          style={{ background: 'none', border: 'none', fontSize: 17, color: 'var(--L-sub)', cursor: 'pointer', padding: 0, lineHeight: 1 }}
+          style={{ background: 'none', border: 'none', fontSize: 22, color: 'var(--B-ink)', cursor: 'pointer', padding: 0, height: 24, lineHeight: '24px' }}
         >
           ‹
         </button>
@@ -109,7 +108,7 @@ export default function C3StoryRead({ params }: PageProps) {
 
       {/* 진영 탭 — 양쪽 글이 있을 때만 표시 */}
       {hasPair && (
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--B-line-soft)', marginBottom: 16 }}>
           {(['g', 'r'] as const).map((s) => {
             const sc = s === 'g' ? AUTHOR : PARTNER;
             const sl = s === 'g' ? '작성자의 이야기' : '상대방의 이야기';
@@ -120,13 +119,15 @@ export default function C3StoryRead({ params }: PageProps) {
                 onClick={() => setSide(s)}
                 style={{
                   flex: 1,
-                  padding: '9px 12px',
+                  height: 40,
+                  padding: 0,
+                  marginBottom: -1,
                   background: 'transparent',
-                  border: active ? `2px solid ${sc}` : '1px solid var(--L-border)',
-                  borderRadius: 8,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: active ? sc : 'var(--L-sub)',
+                  border: 'none',
+                  borderBottom: `2px solid ${active ? 'var(--B-ink)' : 'transparent'}`,
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: active ? 'var(--B-ink)' : 'var(--B-sub)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -145,8 +146,8 @@ export default function C3StoryRead({ params }: PageProps) {
 
       {/* 진영 라벨 — 단독 표시 시 */}
       {!hasPair && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
-          <span style={{ width: 9, height: 9, borderRadius: '50%', background: c }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14, lineHeight: '20px' }}>
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: c }} />
           <span style={{ fontSize: 13, color: c, fontWeight: 500 }}>{label}의 이야기</span>
         </div>
       )}
@@ -155,11 +156,11 @@ export default function C3StoryRead({ params }: PageProps) {
       {/* 헤드라인은 카드 안, 본문 바로 위에 둔다 — X 캡처(capture-x-thread.js)가
           본문 <p>의 parentElement(이 div)만 잘라서 스크린샷하므로, 카드 밖에 두면
           캡처에서 통째로 잘려나간다(2026-09-04 실렌더 검증 중 발견). */}
-      <div style={{ position: 'relative', background: bg, borderRadius: 12, padding: '22px 22px 44px' }}>
-        <h1 style={{ fontSize: 20, color: 'var(--L-ink)', fontWeight: 500, fontFamily: 'var(--font-serif)', margin: 0, marginBottom: 14, lineHeight: 1.4, letterSpacing: '-0.01em' }}>
+      <div style={{ position: 'relative', background: 'var(--B-surface)', borderRadius: 4, padding: '18px 16px 44px' }}>
+        <h1 style={{ fontSize: 20, color: 'var(--B-ink)', fontWeight: 700, fontFamily: 'var(--font-sans)', margin: 0, marginBottom: 12, lineHeight: '28px' }}>
           {post.title}
         </h1>
-        <p style={{ margin: 0, fontSize: 15, fontFamily: 'var(--font-serif)', lineHeight: 1.85, color: 'var(--P-ink)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+        <p style={{ margin: 0, fontSize: 15, fontFamily: 'var(--font-sans)', lineHeight: '26px', color: 'var(--B-ink)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
           {body}
         </p>
 
@@ -175,7 +176,7 @@ export default function C3StoryRead({ params }: PageProps) {
             padding: '4px 6px',
             cursor: 'pointer',
             fontSize: 15,
-            color: 'var(--L-sub)',
+            color: 'var(--B-meta)',
             letterSpacing: 1,
             fontFamily: 'inherit',
           }}
@@ -192,10 +193,10 @@ export default function C3StoryRead({ params }: PageProps) {
                 position: 'absolute',
                 right: 12,
                 bottom: 36,
-                background: 'var(--L-bg)',
-                border: '1px solid var(--L-border)',
-                borderRadius: 8,
-                boxShadow: '0 4px 12px rgba(0,0,0,0.10)',
+                background: 'var(--B-bg)',
+                border: '1px solid var(--B-border)',
+                borderRadius: 4,
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                 zIndex: 50,
                 minWidth: 80,
                 overflow: 'hidden',
@@ -207,7 +208,7 @@ export default function C3StoryRead({ params }: PageProps) {
                   style={{
                     display: 'block', width: '100%', padding: '11px 16px',
                     background: 'none', border: 'none', textAlign: 'left',
-                    fontSize: 13, color: 'var(--L-ink)', cursor: 'pointer', fontFamily: 'inherit',
+                    fontSize: 14, color: 'var(--B-ink)', cursor: 'pointer', fontFamily: 'inherit',
                   }}
                 >
                   수정
@@ -218,7 +219,7 @@ export default function C3StoryRead({ params }: PageProps) {
                   style={{
                     display: 'block', width: '100%', padding: '11px 16px',
                     background: 'none', border: 'none', textAlign: 'left',
-                    fontSize: 13, color: 'var(--faction-partner)', cursor: 'pointer', fontFamily: 'inherit',
+                    fontSize: 14, color: 'var(--B-accent-dk)', cursor: 'pointer', fontFamily: 'inherit',
                   }}
                 >
                   신고
@@ -237,9 +238,9 @@ export default function C3StoryRead({ params }: PageProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ background: 'var(--L-bg)', borderRadius: '16px 16px 0 0', padding: '20px 20px 36px', width: '100%', maxWidth: 640 }}
+            style={{ background: 'var(--B-bg)', borderRadius: '12px 12px 0 0', padding: '20px 16px 36px', width: '100%', maxWidth: 640 }}
           >
-            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--L-ink)', marginBottom: 14 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--B-ink)', marginBottom: 14 }}>
               {label}의 이야기 수정
             </div>
             <textarea
@@ -248,26 +249,26 @@ export default function C3StoryRead({ params }: PageProps) {
               maxLength={600}
               style={{
                 width: '100%', minHeight: 200, padding: '12px 14px',
-                border: `1px solid ${c}`, borderRadius: 8,
-                background: bg, fontSize: 14,
-                fontFamily: 'var(--font-serif)', lineHeight: 1.7,
-                color: 'var(--P-ink)', outline: 'none', resize: 'vertical',
+                border: '1px solid var(--B-border)', borderRadius: 4,
+                background: 'var(--B-bg)', fontSize: 15,
+                fontFamily: 'var(--font-sans)', lineHeight: '26px',
+                color: 'var(--B-ink)', outline: 'none', resize: 'vertical',
               }}
             />
-            <div style={{ textAlign: 'right', fontSize: 11, color: 'var(--L-sub)', marginTop: 4 }}>
+            <div style={{ textAlign: 'right', fontSize: 12, color: 'var(--B-meta)', marginTop: 4 }}>
               {editText.length} / 600
             </div>
             {editError && (
-              <div style={{ fontSize: 12, color: '#c33', marginTop: 8 }}>{editError}</div>
+              <div style={{ fontSize: 12, color: 'var(--B-accent-dk)', marginTop: 8 }}>{editError}</div>
             )}
             <button
               onClick={handleEditSubmit}
               disabled={editSubmitting || !editText.trim()}
               style={{
-                marginTop: 14, width: '100%', padding: '13px 0',
-                background: editSubmitting ? 'var(--L-border)' : c,
-                color: 'white', border: 'none', borderRadius: 8,
-                fontSize: 14, fontWeight: 500, cursor: editSubmitting ? 'wait' : 'pointer',
+                marginTop: 14, width: '100%', height: 44, padding: 0,
+                background: editSubmitting ? 'var(--B-border)' : 'var(--B-accent)',
+                color: 'var(--B-accent-fg)', border: 'none', borderRadius: 4,
+                fontSize: 14, fontWeight: 600, cursor: editSubmitting ? 'wait' : 'pointer',
                 fontFamily: 'inherit',
               }}
             >

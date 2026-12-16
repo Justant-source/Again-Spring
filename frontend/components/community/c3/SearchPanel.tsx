@@ -27,7 +27,7 @@ function saveRecent(items: string[]) {
 }
 
 const MagCircle = () => (
-  <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#E4DCCF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+  <span style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--B-band)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--L-sub)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
     </svg>
@@ -113,14 +113,17 @@ export function SearchPanel({ currentCategory, onCategorySelect, onClose }: Prop
       {/* 상단바: ‹ + 입력칸 + ✕ */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '15px 18px 14px', borderBottom: '1px solid var(--L-border)', flexShrink: 0 }}>
         <span onClick={handleBack} style={{ fontSize: 22, color: 'var(--L-ink)', lineHeight: 1, cursor: 'pointer' }}>‹</span>
-        <input
-          ref={inputRef}
-          value={query}
-          onChange={e => { setQuery(e.target.value); setTooShort(false); }}
-          onKeyDown={e => { if (e.key === 'Enter') submitSearch(query); }}
-          placeholder={currentPlaza ? `${currentPlaza.label} 광장에서 검색` : '전체에서 사연 검색'}
-          style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontSize: 15.5, color: 'var(--L-ink)', fontFamily: 'var(--font-sans)' }}
-        />
+        {/* 블라인드 스타일 둥근 검색창 (검색 동작·placeholder 동일) */}
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', height: 36, padding: '0 12px', borderRadius: 20, border: '1px solid var(--B-border)', background: 'var(--B-bg)', minWidth: 0 }}>
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={e => { setQuery(e.target.value); setTooShort(false); }}
+            onKeyDown={e => { if (e.key === 'Enter') submitSearch(query); }}
+            placeholder={currentPlaza ? `${currentPlaza.label} 광장에서 검색` : '전체에서 사연 검색'}
+            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontSize: 14, color: 'var(--B-ink)', fontFamily: 'var(--font-sans)' }}
+          />
+        </div>
         {query && <span onClick={clearQuery} style={{ fontSize: 16, color: 'var(--L-sub)', cursor: 'pointer', lineHeight: 1 }}>✕</span>}
       </div>
       {tooShort && (
@@ -165,7 +168,7 @@ export function SearchPanel({ currentCategory, onCategorySelect, onClose }: Prop
             <div>
               {otherPlazas.map(p => (
                 <div key={p.id} onClick={() => { onCategorySelect(p.id); onClose(); }} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 0', cursor: 'pointer' }}>
-                  <span style={{ width: 48, height: 48, borderRadius: '50%', background: p.color, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, fontWeight: 600, flexShrink: 0, fontFamily: 'var(--font-serif)' }}>{p.initial}</span>
+                  <span style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--B-band)', color: 'var(--B-ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 500, flexShrink: 0 }}>{p.initial}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--L-ink)' }}>{p.label} 광장</div>
                     <div style={{ fontSize: 12.5, color: 'var(--L-sub)', marginTop: 3 }}>지금까지 {(counts[p.id] ?? 0).toLocaleString()}개의 사연</div>

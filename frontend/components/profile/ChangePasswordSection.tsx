@@ -164,7 +164,7 @@ const inputStyle: React.CSSProperties = {
   fontSize: 13, outline: 'none',
   fontFamily: 'inherit',
   boxSizing: 'border-box',
-  background: 'white',
+  background: 'var(--B-bg)',
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
