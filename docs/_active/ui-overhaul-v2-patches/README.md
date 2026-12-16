@@ -1,6 +1,6 @@
 # UI 개편 v2 — 마케팅 색 맞춤 패치 (T6, 미적용)
 
-- 상태: 패치 준비 완료. **적용 안 함.** 적용은 설계 문서 §8의 9단계(운영자 명시 지시 후 prod와 동시)에서만 한다.
+- 상태: **2026-12-16 운영 적용 완료** (운영자 지시). 적용 시 색·그라디언트 기대값 테스트도 함께 고침. 롤백 이미지 태그 `pre-ui-v2` (asm·renderer·social-poster).
 - 기준: [ui-overhaul-v2.md](../ui-overhaul-v2.md) §4·§8-7 · 태스크 [ui-overhaul-v2-plan.md](../ui-overhaul-v2-plan.md) T6
 
 ## 기준 커밋 (2026-12-16 준비 시점 WSL HEAD)

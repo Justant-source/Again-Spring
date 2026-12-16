@@ -1,6 +1,6 @@
 # UI/UX 전면 개편 v2 — AI 티 제거
 
-- `상태`: dev 배포 완료, e2e-realbe 125/125 (2026-12-16). 운영자 확인과 prod 지시 대기. 태스크: [ui-overhaul-v2-plan.md](ui-overhaul-v2-plan.md)
+- `상태`: prod·마케팅 배포 완료 (2026-12-16). 댓글 투표 표시는 방침 개정 후 2026-12-24 0시 KST 시작 (`COMMENT_VOTE_SIDE_FROM=2026-12-23T15:00:00Z`).
 - `마지막 갱신`: 2026-12-16
 - 앞선 트랙: [blind-ui-redesign.md](blind-ui-redesign.md). 이 문서와 충돌하면 이 문서가 우선한다.
 - 트랙 종료 시 `docs/frontend/70-policy/design-system.md`로 승격 후 삭제
@@ -94,9 +94,9 @@
 - [x] 4. 상세, 투표, 댓글 + 백엔드 `voteSide`
 - [x] 5. 글쓰기, 로그인 계열, 알림, 내 활동, 초대 응답, 모달·오류 화면
 - [x] 6. 문서와 e2e 갱신: AGENTS.md 진영색, `principles.md`, `design-system.md`, `hax-checklist.md`, REST 명세, 여정 spec 01·03·04·05·06·07·09·10·18·19·20
-- [ ] 7. 마케팅 색 맞춤 (패치 준비 완료, 미적용: `ui-overhaul-v2-patches/`): OG 카드, ASM(`ig_feed_pipeline.py`, `pipeline.py`, renderer 토큰), WaggleBot(`layout.json`, `_frames.py`, `settings.yaml`). `/read`의 `<p>`와 부모 요소 구조 및 배경 대비는 캡처가 의존하므로 유지
-- [ ] 8. dev 배포, e2e-realbe 전체 통과, 운영자 확인
-- [ ] 9. 명시 지시 후 prod와 마케팅 동시 배포
+- [x] 7. 마케팅 색 맞춤 (적용 완료: `ui-overhaul-v2-patches/`): OG 카드, ASM(`ig_feed_pipeline.py`, `pipeline.py`, renderer 토큰), WaggleBot(`layout.json`, `_frames.py`, `settings.yaml`). `/read`의 `<p>`와 부모 요소 구조 및 배경 대비는 캡처가 의존하므로 유지
+- [x] 8. dev 배포, e2e-realbe 전체 통과, 운영자 확인
+- [x] 9. 명시 지시 후 prod와 마케팅 동시 배포
 
 2단계가 끝나야 3·4·5를 병렬로 진행할 수 있다. 7은 8의 운영자 확인 전에 준비만 하고 적용은 9에서 한다.
 

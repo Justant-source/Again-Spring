@@ -459,7 +459,7 @@ function C3StoryDetail({
                 <VoteBar authorPct={resultAuthorPct} />
               </div>
               <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: '20px', color: 'var(--color-sub)' }}>
-                {totalVotes}명 투표 · 댓글을 쓰면 닉네임 옆에 투표한 쪽이 표시됩니다
+                {totalVotes}명 투표 · {Date.now() < Date.parse('2026-12-24T00:00:00+09:00') ? '12월 24일부터 ' : ''}댓글을 쓰면 닉네임 옆에 투표한 쪽이 표시됩니다
               </p>
               <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: 'var(--color-sub)' }}>
                 {pick && <span>내 선택: {pick === 'g' ? '작성자' : '상대방'}</span>}
