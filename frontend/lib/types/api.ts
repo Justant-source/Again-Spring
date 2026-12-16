@@ -162,6 +162,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/time-room/{eventId}/wishes/{wishId}/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["overrideWishBonus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings/registration-open": {
         parameters: {
             query?: never;
@@ -173,22 +189,6 @@ export interface paths {
         put: operations["setRegistrationOpen"];
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/quests/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateQuest"];
-        post?: never;
-        delete: operations["deleteQuest"];
         options?: never;
         head?: never;
         patch?: never;
@@ -338,6 +338,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/time-room/{eventId}/wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendWish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/wishes/{wishId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markAsRead_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/wishes/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markAllAsRead_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/territory/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["claimCell"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/ranking/top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["viewTopRank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/quests/{key}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/quests/{key}/attempts/{attemptId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/quests/{key}/attempts/{attemptId}/flip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["flipCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/quests/{key}/attempts/{attemptId}/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["beginAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/enter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/surveys": {
         parameters: {
             query?: never;
@@ -428,22 +588,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["createSnackRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/quests/{id}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["vote_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -546,54 +690,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getConversations"];
-        put?: never;
-        post: operations["startConversation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/conversations/{id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMessages"];
-        put?: never;
-        post: operations["sendMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/conversations/{id}/leave": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["leaveConversation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/categories/request": {
         parameters: {
             query?: never;
@@ -674,6 +770,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/time-room/{eventId}/wishes/{wishId}/regrade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regradeWish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/wishes/regrade-outstanding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regradeOutstandingWishes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/quests/{questKey}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmQuest"];
+        delete: operations["unconfirmQuest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/exclusions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addExclusion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEntries"];
+        put?: never;
+        post: operations["addEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/awards/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finalizeAwards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/requests/supplies/{id}/reject": {
         parameters: {
             query?: never;
@@ -683,6 +875,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 비품 신청 거절 */
         post: operations["rejectSupplyRequest"];
         delete?: never;
         options?: never;
@@ -699,7 +892,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 비품 신청 구매 처리 */
         post: operations["purchaseSupplyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 거절된 간식 신청을 대기 또는 구매 완료로 복구 */
+        post: operations["restoreSnackRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -715,7 +926,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 간식 신청 1건 거절 */
         post: operations["rejectSnackRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/{id}/reject-purchased": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 구매 완료된 간식 신청을 거절로 변경 */
+        post: operations["rejectPurchasedSnackRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -731,7 +960,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 간식 신청 1건 구매 처리 */
         post: operations["purchaseSnackRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/{id}/memo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 간식 신청 메모 저장 (notify 로 알림 여부 선택) */
+        post: operations["saveSnackMemo"];
         delete?: never;
         options?: never;
         head?: never;
@@ -747,6 +994,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 품목의 대기 신청 전체 거절 */
         post: operations["rejectSnackItem"];
         delete?: never;
         options?: never;
@@ -763,7 +1011,45 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 품목의 대기 신청 전체 구매 처리 */
         post: operations["purchaseSnackItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 간식 신청 일괄 처리 (구매·거절·대기 복구)
+         * @description dryRun=true 면 같은 검증과 대상 산정만 수행해 affected 를 돌려주고, 저장·알림·주문 회차 생성은 하지 않는다. 이때 batchId 는 null.
+         */
+        post: operations["bulkSnackAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/batches/{id}/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 대기 중인 간식 신청을 주문 회차에 추가 */
+        post: operations["attachSnackBatch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -779,6 +1065,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** 간식 카탈로그 SSG 동기화 실행 */
         post: operations["syncCatalog"];
         delete?: never;
         options?: never;
@@ -786,7 +1073,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/quests": {
+    "/api/admin/requests/catalog/stock-check": {
         parameters: {
             query?: never;
             header?: never;
@@ -795,7 +1082,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["createQuest"];
+        /**
+         * SSG 판매 상태 수동 확인
+         * @description catalogItemIds 를 주면 해당 품목만 SSG 에서 확인한다.
+         */
+        post: operations["checkStock"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1122,6 +1413,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/agent-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/surveys/{surveyId}/options/{optionId}": {
         parameters: {
             query?: never;
@@ -1266,6 +1573,22 @@ export interface paths {
         patch: operations["updateCaption"];
         trace?: never;
     };
+    "/api/admin/time-room/{eventId}/awards/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["markDelivered"];
+        trace?: never;
+    };
     "/api/admin/survey-deliveries/{id}": {
         parameters: {
             query?: never;
@@ -1282,6 +1605,23 @@ export interface paths {
         patch: operations["updateSurveyDelivery"];
         trace?: never;
     };
+    "/api/admin/requests/snacks/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 간식 주문 회차 정보 수정 */
+        patch: operations["updateSnackBatch"];
+        trace?: never;
+    };
     "/api/admin/requests/catalog/{id}/visibility": {
         parameters: {
             query?: never;
@@ -1295,7 +1635,25 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** 품목 사용자 노출 숨김 설정 */
         patch: operations["setCatalogVisibility"];
+        trace?: never;
+    };
+    "/api/admin/requests/catalog/{catalogItemId}/default-order-qty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 품목 기본 주문 수량 변경 (1~50) */
+        patch: operations["updateDefaultOrderQty"];
         trace?: never;
     };
     "/api/admin/requests/catalog/categories/{category}/visibility": {
@@ -1311,6 +1669,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** 분류 단위 사용자 노출 숨김 설정 */
         patch: operations["setCategoryVisibility"];
         trace?: never;
     };
@@ -1327,7 +1686,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["markDelivered"];
+        patch: operations["markDelivered_1"];
         trace?: never;
     };
     "/api/admin/events/{id}/status": {
@@ -1506,6 +1865,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/time-room/{eventId}/wishes/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getUnreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/wishes/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTargets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/wishes/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getScore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/wishes/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReceivedWishes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/wishes/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyWishes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/territory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["state"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-room/{eventId}/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRanking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/surveys/{surveyId}/votes": {
         parameters: {
             query?: never;
@@ -1610,54 +2097,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listSnackCatalog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/quests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getActiveQuests"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/quests/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getQuest"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/quests/{id}/votes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getVoteResults"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1785,7 +2224,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getUnreadCount"];
+        get: operations["getUnreadCount_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2258,6 +2697,154 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/time-room/{eventId}/wishes/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWishGrades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/suspicion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suspicion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["results"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/participation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 시간의 방 이벤트 참여 현황
+         * @description 퀘스트별 참여자 수와, 관리자를 제외한 사용자 중 입장·시도·덕담·칸 점유 활동이 전혀 없는 사용자 목록.
+         */
+        get: operations["participation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/non-entrants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNonEntrants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/awards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAwards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAttempts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/attempts/{attemptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/survey-deliveries": {
         parameters: {
             query?: never;
@@ -2297,6 +2884,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 비품 신청 목록 조회 (status 생략 시 대기) */
         get: operations["listSupplies"];
         put?: never;
         post?: never;
@@ -2313,6 +2901,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 비품 신청 처리 이력 조회 */
         get: operations["listSupplyHistory"];
         put?: never;
         post?: never;
@@ -2329,6 +2918,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 간식 신청 처리 이력 조회 (status 필터) */
         get: operations["listSnackHistory"];
         put?: never;
         post?: never;
@@ -2345,7 +2935,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 간식 신청 품목별 대기 묶음 조회 */
         get: operations["listGroupedSnacks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 간식 신청 내보내기 (CSV 또는 JSON) */
+        get: operations["exportSnackRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/snacks/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 간식 주문 회차 목록 조회 */
+        get: operations["listSnackBatches"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2361,6 +2986,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 간식 카탈로그 관리자 목록 조회 (검색·페이징) */
         get: operations["listAdminCatalog"];
         put?: never;
         post?: never;
@@ -2377,6 +3003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 간식 카탈로그 동기화 상태 조회 */
         get: operations["catalogSyncStatus"];
         put?: never;
         post?: never;
@@ -2393,6 +3020,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** 간식 카탈로그 분류 목록 조회 */
         get: operations["listCatalogCategories"];
         put?: never;
         post?: never;
@@ -2610,6 +3238,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/attendance/winners": {
         parameters: {
             query?: never;
@@ -2674,6 +3318,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/agent/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 에이전트용 운영 개요
+         * @description 대기 간식·비품 신청 수, 최근 카탈로그 동기화, 카탈로그 집계(visible·soldOut·hidden), 진행 중 이벤트.
+         */
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/{eventId}/photo-exhibition/images/{imageId}": {
         parameters: {
             query?: never;
@@ -2685,6 +3349,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["deleteImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-room/{eventId}/exclusions/{exclusionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeExclusion"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2717,6 +3397,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["deactivateAllAnnouncements"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/agent-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revoke_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2765,8 +3461,6 @@ export interface components {
             status?: string;
             categoryHasStatus?: boolean;
             imageUrls?: string[];
-            /** Format: int64 */
-            questId?: number;
             anonymous?: boolean;
             isAuthor?: boolean;
             /** Format: int32 */
@@ -2822,6 +3516,40 @@ export interface components {
             /** Format: int32 */
             finalRewardDrops?: number;
         };
+        WishOverrideRequest: {
+            /** Format: int32 */
+            bonus?: number;
+        };
+        JsonNode: Record<string, never>;
+        WishGradeItem: {
+            /** Format: int64 */
+            wishId?: number;
+            /** Format: int64 */
+            fromUserId?: number;
+            fromName?: string;
+            fromNickname?: string;
+            /** Format: int64 */
+            toUserId?: number;
+            toName?: string;
+            toNickname?: string;
+            message?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            aiStatus?: string;
+            /** Format: int32 */
+            aiAttempts?: number;
+            /** Format: int32 */
+            aiBonus?: number;
+            /** Format: int32 */
+            overrideBonus?: number;
+            /** Format: int32 */
+            effectiveBonus?: number;
+            /** Format: int32 */
+            points?: number;
+            /** Format: date-time */
+            gradedAt?: string;
+            detail?: components["schemas"]["JsonNode"];
+        };
         GachaPrize: {
             /** Format: int64 */
             id?: number;
@@ -2840,6 +3568,7 @@ export interface components {
             active?: boolean;
             /** Format: int32 */
             displayOrder?: number;
+            guaranteed?: boolean;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -2879,6 +3608,47 @@ export interface components {
             expiresAt?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        WishRequest: {
+            /** Format: int64 */
+            toUserId?: number;
+            message?: string;
+        };
+        AiCriteria: {
+            /** Format: int32 */
+            episode?: number;
+            /** Format: int32 */
+            specific?: number;
+            /** Format: int32 */
+            impact?: number;
+            /** Format: int32 */
+            tailoredWish?: number;
+        };
+        WishResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            fromUserId?: number;
+            fromUserNickname?: string;
+            /** Format: int64 */
+            toUserId?: number;
+            toUserNickname?: string;
+            message?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            readAt?: string;
+            aiStatus?: string;
+            /** Format: int32 */
+            points?: number;
+            aiCriteria?: components["schemas"]["AiCriteria"];
+            aiComment?: string;
+        };
+        TimeRoomFlipRequest: {
+            /** Format: int32 */
+            index?: number;
+            /** Format: int32 */
+            seq?: number;
         };
         SupplyCreateRequest: {
             title?: string;
@@ -2928,20 +3698,8 @@ export interface components {
             createdAt?: string;
             purchasedAt?: string;
             rejectedAt?: string;
-        };
-        MessageRequest: {
-            content?: string;
-        };
-        MessageResponse: {
-            /** Format: int64 */
-            id?: number;
-            /** Format: int64 */
-            conversationId?: number;
-            senderNickname?: string;
-            content?: string;
-            systemMessage?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
+            adminMemo?: string;
+            adminMemoAt?: string;
         };
         CategoryRequestDto: {
             name?: string;
@@ -2975,14 +3733,115 @@ export interface components {
             /** Format: int64 */
             phraseId?: number;
         };
+        ConfirmedView: {
+            /** Format: int64 */
+            firstUserId?: number;
+            firstNickname?: string;
+            firstName?: string;
+            /** Format: int32 */
+            firstScore?: number;
+            confirmedAt?: string;
+            /** Format: int64 */
+            confirmedBy?: number;
+            stale?: boolean;
+        };
+        ExclusionRequest: {
+            questKey?: string;
+            /** Format: int64 */
+            userId?: number;
+            /** Format: int64 */
+            attemptId?: number;
+            reason?: string;
+        };
+        ExclusionView: {
+            /** Format: int64 */
+            id?: number;
+            questKey?: string;
+            /** Format: int64 */
+            userId?: number;
+            nickname?: string;
+            name?: string;
+            /** Format: int64 */
+            attemptId?: number;
+            /** Format: int32 */
+            attemptScore?: number;
+            reason?: string;
+            createdAt?: string;
+        };
+        EntryAddRequest: {
+            /** Format: int64 */
+            userId?: number;
+        };
+        EntryAddResponse: {
+            isDuplicate?: boolean;
+            message?: string;
+        };
+        FinalizeAwardsResponse: {
+            /** Format: int32 */
+            totalAwards?: number;
+            /** Format: int32 */
+            firstPlaceCount?: number;
+            /** Format: int32 */
+            secondPlaceCount?: number;
+            /** Format: int32 */
+            participantCount?: number;
+        };
         RejectRequestBody: {
             /** @enum {string} */
             reason?: "OUT_OF_STOCK" | "POLICY" | "DUPLICATE" | "OTHER";
             note?: string;
         };
+        SnackRestoreRequest: {
+            target?: string;
+            memo?: string;
+        };
+        SnackMemoRequest: {
+            memo?: string;
+            notify?: boolean;
+        };
         PurchaseCountResponse: {
             /** Format: int32 */
             updated?: number;
+        };
+        Item: {
+            /** Format: int64 */
+            catalogItemId?: number;
+            /** Format: int32 */
+            orderQty?: number;
+        };
+        SnackBulkActionRequest: {
+            action?: string;
+            requestIds?: number[];
+            catalogItemIds?: number[];
+            /** @enum {string} */
+            rejectReason?: "OUT_OF_STOCK" | "POLICY" | "DUPLICATE" | "OTHER";
+            rejectNote?: string;
+            batch?: components["schemas"]["SnackOrderBatchInput"];
+        };
+        SnackOrderBatchInput: {
+            ssgOrderNo?: string;
+            /** Format: int32 */
+            totalAmount?: number;
+            /** @enum {string} */
+            deliveryType?: "DAY" | "PARCEL" | "MIXED";
+            expectedArrivalDate?: string;
+            memo?: string;
+            items?: components["schemas"]["Item"][];
+        };
+        Skipped: {
+            /** Format: int64 */
+            requestId?: number;
+            reason?: string;
+        };
+        SnackBulkActionResponse: {
+            /** Format: int32 */
+            affected?: number;
+            skipped?: components["schemas"]["Skipped"][];
+            /** Format: int64 */
+            batchId?: number;
+        };
+        SnackBatchAttachRequest: {
+            requestIds?: number[];
         };
         CatalogSyncStatusResponse: {
             running?: boolean;
@@ -2992,6 +3851,24 @@ export interface components {
             cooldownUntil?: string;
             /** Format: int32 */
             itemCount?: number;
+        };
+        SnackStockCheckRequest: {
+            catalogItemIds?: number[];
+        };
+        Result: {
+            /** Format: int64 */
+            catalogItemId?: number;
+            ssgItemId?: string;
+            name?: string;
+            stockStatus?: string;
+            previousStatus?: string;
+            changed?: boolean;
+            error?: string;
+        };
+        SnackStockCheckResponse: {
+            /** Format: int32 */
+            checked?: number;
+            results?: components["schemas"]["Result"][];
         };
         CreateEventRequest: {
             type?: string;
@@ -3008,7 +3885,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
             /** @enum {string} */
-            type?: "PHOTO_BINGO" | "PHOTO_EXHIBITION";
+            type?: "PHOTO_BINGO" | "PHOTO_EXHIBITION" | "TIME_ROOM";
             title?: string;
             description?: string;
             /** Format: date-time */
@@ -3141,6 +4018,21 @@ export interface components {
             hasStatus?: boolean;
             adminOnly?: boolean;
         };
+        AgentKeyCreateRequest: {
+            name?: string;
+            userEmail?: string;
+            /** Format: int32 */
+            expiresInDays?: number;
+        };
+        AgentKeyCreatedResponse: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            keyPrefix?: string;
+            key?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
         SupplyUpdateRequest: {
             title?: string;
             /** Format: int32 */
@@ -3153,6 +4045,22 @@ export interface components {
         };
         CaptionUpdateRequest: {
             caption?: string;
+        };
+        TimeRoomAwardDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            userId?: number;
+            userNickname?: string;
+            userName?: string;
+            tier?: string;
+            tierLabel?: string;
+            prizeName?: string;
+            questKey?: string;
+            delivered?: boolean;
+            /** Format: date-time */
+            deliveredAt?: string;
+            deliveryMemo?: string;
         };
         AdminSurveyDeliveryDto: {
             /** Format: int64 */
@@ -3187,10 +4095,15 @@ export interface components {
         VisibilityRequest: {
             hiddenFromUsers?: boolean;
         };
+        DefaultOrderQtyRequest: {
+            /** Format: int32 */
+            defaultOrderQty?: number;
+        };
         AdminDeliveryDto: {
             /** Format: int64 */
             id?: number;
             userNickname?: string;
+            userName?: string;
             prizeName?: string;
             /** Format: int32 */
             prizeCashValue?: number;
@@ -3240,8 +4153,6 @@ export interface components {
             reasonDetail?: string;
             /** Format: int64 */
             relatedPostId?: number;
-            /** Format: int64 */
-            relatedQuestId?: number;
             /** Format: date-time */
             createdAt?: string;
         };
@@ -3302,6 +4213,23 @@ export interface components {
             ascending?: boolean;
             property?: string;
             ignoreCase?: boolean;
+        };
+        WishTargetResponse: {
+            /** Format: int64 */
+            id?: number;
+            nickname?: string;
+            name?: string;
+            alreadySent?: boolean;
+        };
+        GoodWordsScore: {
+            /** Format: int32 */
+            sentPoints?: number;
+            /** Format: int32 */
+            receivedBonus?: number;
+            /** Format: int32 */
+            receivedCount?: number;
+            /** Format: int32 */
+            total?: number;
         };
         SnackSsgCategoryResponse: {
             code?: string;
@@ -3426,14 +4354,173 @@ export interface components {
             /** Format: date-time */
             serverNow?: string;
         };
-        ConversationResponse: {
+        Summary: {
+            /** Format: int32 */
+            pending?: number;
+            /** Format: int32 */
+            grading?: number;
+            /** Format: int32 */
+            done?: number;
+            /** Format: int32 */
+            failed?: number;
+            /** Format: int32 */
+            total?: number;
+        };
+        WishGradesResponse: {
+            enabled?: boolean;
+            summary?: components["schemas"]["Summary"];
+            items?: components["schemas"]["WishGradeItem"][];
+        };
+        FlaggedAttempt: {
+            /** Format: int64 */
+            attemptId?: number;
+            /** Format: int32 */
+            score?: number;
+            submittedAt?: string;
+            flags?: string[];
+            evidence?: {
+                [key: string]: Record<string, never>;
+            };
+        };
+        SuspicionReport: {
+            questKey?: string;
+            generatedAt?: string;
+            rows?: components["schemas"]["SuspicionRow"][];
+        };
+        SuspicionRow: {
+            /** Format: int64 */
+            userId?: number;
+            nickname?: string;
+            name?: string;
+            /** Format: int32 */
+            attemptCount?: number;
+            /** Format: int32 */
+            bestScore?: number;
+            level?: string;
+            reasons?: string[];
+            flaggedAttempts?: components["schemas"]["FlaggedAttempt"][];
+            metrics?: {
+                [key: string]: Record<string, never>;
+            };
+        };
+        OverallLine: {
+            /** Format: int32 */
+            rank?: number;
+            /** Format: int64 */
+            userId?: number;
+            nickname?: string;
+            name?: string;
+            /** Format: int32 */
+            originalTotal?: number;
+            /** Format: int32 */
+            adjustedTotal?: number;
+        };
+        QuestView: {
+            questKey?: string;
+            title?: string;
+            exclusionMode?: string;
+            confirmed?: components["schemas"]["ConfirmedView"];
+            ranking?: components["schemas"]["RankLine"][];
+        };
+        RankLine: {
+            /** Format: int32 */
+            rank?: number;
+            /** Format: int64 */
+            userId?: number;
+            nickname?: string;
+            name?: string;
+            /** Format: int32 */
+            originalScore?: number;
+            /** Format: int32 */
+            adjustedScore?: number;
+            userExcluded?: boolean;
+            /** Format: int32 */
+            excludedAttempts?: number;
+        };
+        ReviewView: {
+            eventEnded?: boolean;
+            allConfirmed?: boolean;
+            awardsFinalized?: boolean;
+            quests?: components["schemas"]["QuestView"][];
+            overall?: components["schemas"]["OverallLine"][];
+            exclusions?: components["schemas"]["ExclusionView"][];
+        };
+        TimeRoomResultsResponse: {
+            data?: {
+                [key: string]: Record<string, never>;
+            };
+        };
+        QuestParticipation: {
+            questKey?: string;
+            title?: string;
+            /** Format: int64 */
+            participants?: number;
+        };
+        TimeRoomParticipation: {
+            /** Format: int64 */
+            eventId?: number;
+            /** Format: int32 */
+            participantCount?: number;
+            quests?: components["schemas"]["QuestParticipation"][];
+            zeroActivityUsers?: components["schemas"]["UserRef"][];
+        };
+        UserRef: {
             /** Format: int64 */
             id?: number;
-            otherNickname?: string;
-            lastMessage?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            otherLeft?: boolean;
+            nickname?: string;
+            name?: string;
+        };
+        UserDto: {
+            /** Format: int64 */
+            id?: number;
+            nickname?: string;
+            name?: string;
+        };
+        EntryDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            userId?: number;
+            userNickname?: string;
+            userName?: string;
+            enteredAt?: string;
+        };
+        AttemptAuditRow: {
+            /** Format: int64 */
+            attemptId?: number;
+            /** Format: int64 */
+            userId?: number;
+            nickname?: string;
+            /** Format: int32 */
+            attemptNo?: number;
+            /** Format: int32 */
+            score?: number;
+            startedAt?: string;
+            submittedAt?: string;
+            /** Format: int64 */
+            serverElapsedMs?: number;
+            /** Format: double */
+            clientElapsedMs?: number;
+            begun?: boolean;
+            /** Format: int64 */
+            issuedToSubmitMs?: number;
+            flags?: string[];
+        };
+        AttemptAuditDetail: {
+            /** Format: int64 */
+            attemptId?: number;
+            /** Format: int64 */
+            userId?: number;
+            nickname?: string;
+            questKey?: string;
+            /** Format: int32 */
+            attemptNo?: number;
+            /** Format: int32 */
+            score?: number;
+            startedAt?: string;
+            submittedAt?: string;
+            audit?: components["schemas"]["JsonNode"];
+            flags?: string[];
         };
         SupplyAdminResponse: {
             /** Format: int64 */
@@ -3454,6 +4541,7 @@ export interface components {
             /** Format: int64 */
             userId?: number;
             nickname?: string;
+            userName?: string;
         };
         AdminSnackRequestResponse: {
             /** Format: int64 */
@@ -3477,6 +4565,15 @@ export interface components {
             /** Format: int64 */
             userId?: number;
             nickname?: string;
+            userName?: string;
+            adminMemo?: string;
+            adminMemoAt?: string;
+            /** Format: int64 */
+            orderBatchId?: number;
+            ssgItemId?: string;
+            stockStatus?: string;
+            stockCheckedAt?: string;
+            restockSuspected?: boolean;
         };
         Line: {
             /** Format: int64 */
@@ -3484,6 +4581,7 @@ export interface components {
             /** Format: int64 */
             userId?: number;
             nickname?: string;
+            userName?: string;
             /** Format: int32 */
             quantity?: number;
             createdAt?: string;
@@ -3500,7 +4598,29 @@ export interface components {
             requesterCount?: number;
             /** Format: int32 */
             totalQty?: number;
+            /** Format: int32 */
+            defaultOrderQty?: number;
+            /** Format: int32 */
+            suggestedOrderQty?: number;
+            stockStatus?: string;
+            stockCheckedAt?: string;
+            ssgItemId?: string;
             lines?: components["schemas"]["Line"][];
+        };
+        SnackOrderBatchResponse: {
+            /** Format: int64 */
+            id?: number;
+            ssgOrderNo?: string;
+            /** Format: int32 */
+            totalAmount?: number;
+            deliveryType?: string;
+            expectedArrivalDate?: string;
+            memo?: string;
+            createdAt?: string;
+            createdByNickname?: string;
+            /** Format: int64 */
+            requestCount?: number;
+            items?: components["schemas"]["Item"][];
         };
         AdminSnackCatalogItemResponse: {
             /** Format: int64 */
@@ -3595,6 +4715,89 @@ export interface components {
             /** Format: int32 */
             numberOfElements?: number;
             empty?: boolean;
+        };
+        AuditLogPageResponse: {
+            content?: components["schemas"]["AuditLogResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AuditLogResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            actorEmail?: string;
+            actorType?: string;
+            /** Format: int64 */
+            agentKeyId?: number;
+            agentKeyName?: string;
+            method?: string;
+            path?: string;
+            query?: string;
+            /** Format: int32 */
+            status?: number;
+            /** Format: int32 */
+            durationMs?: number;
+            ip?: string;
+        };
+        ActiveEvent: {
+            /** Format: int64 */
+            id?: number;
+            title?: string;
+            status?: string;
+            endAt?: string;
+        };
+        CatalogCounts: {
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            visible?: number;
+            /** Format: int32 */
+            soldOut?: number;
+            /** Format: int32 */
+            hidden?: number;
+        };
+        CatalogSyncSummary: {
+            status?: string;
+            startedAt?: string;
+            finishedAt?: string;
+            /** Format: int32 */
+            itemCount?: number;
+        };
+        Overview: {
+            snackPending?: components["schemas"]["SnackPending"];
+            /** Format: int32 */
+            supplyPending?: number;
+            lastCatalogSync?: components["schemas"]["CatalogSyncSummary"];
+            catalog?: components["schemas"]["CatalogCounts"];
+            activeEvents?: components["schemas"]["ActiveEvent"][];
+        };
+        SnackPending: {
+            /** Format: int64 */
+            requests?: number;
+            /** Format: int64 */
+            items?: number;
+        };
+        AgentKeyResponse: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            keyPrefix?: string;
+            userEmail?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            lastUsedAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            revokedAt?: string;
         };
     };
     responses: never;
@@ -3995,6 +5198,33 @@ export interface operations {
             };
         };
     };
+    overrideWishBonus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                wishId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WishOverrideRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishGradeItem"];
+                };
+            };
+        };
+    };
     getRegistrationOpen: {
         parameters: {
             query?: never;
@@ -4040,60 +5270,6 @@ export interface operations {
                 content: {
                     "*/*": {
                         [key: string]: boolean;
-                    };
-                };
-            };
-        };
-    };
-    updateQuest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: Record<string, never>;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    deleteQuest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
                     };
                 };
             };
@@ -4275,6 +5451,7 @@ export interface operations {
                 evMultiplier?: string;
                 active?: boolean;
                 displayOrder?: number;
+                guaranteed?: boolean;
             };
             header?: never;
             path: {
@@ -4495,6 +5672,266 @@ export interface operations {
             };
         };
     };
+    sendWish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishResponse"];
+                };
+            };
+        };
+    };
+    markAsRead_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                wishId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishResponse"];
+                };
+            };
+        };
+    };
+    markAllAsRead_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    claimCell: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: Record<string, never>;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    viewTopRank: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    startAttempt: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                eventId: number;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    submitAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                key: string;
+                attemptId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: Record<string, never>;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    flipCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                key: string;
+                attemptId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeRoomFlipRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    beginAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                key: string;
+                attemptId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    enter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
     createSurvey: {
         parameters: {
             query: {
@@ -4663,36 +6100,6 @@ export interface operations {
             };
         };
     };
-    vote_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: Record<string, never>;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
     getPosts: {
         parameters: {
             query?: {
@@ -4725,7 +6132,6 @@ export interface operations {
                 title: string;
                 content: string;
                 category: string;
-                questId?: number;
                 anonymous?: boolean;
                 taggedNicknames?: string;
                 images: string[];
@@ -4946,126 +6352,6 @@ export interface operations {
             };
         };
     };
-    getConversations: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ConversationResponse"][];
-                };
-            };
-        };
-    };
-    startConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: number;
-                    };
-                };
-            };
-        };
-    };
-    getMessages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageResponse"][];
-                };
-            };
-        };
-    };
-    sendMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MessageRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageResponse"];
-                };
-            };
-        };
-    };
-    leaveConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
     requestCategory: {
         parameters: {
             query?: never;
@@ -5188,6 +6474,197 @@ export interface operations {
             };
         };
     };
+    regradeWish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                wishId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    regradeOutstandingWishes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    confirmQuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                questKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConfirmedView"];
+                };
+            };
+        };
+    };
+    unconfirmQuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                questKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    addExclusion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExclusionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExclusionView"];
+                };
+            };
+        };
+    };
+    getEntries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EntryDto"][];
+                };
+            };
+        };
+    };
+    addEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryAddRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EntryAddResponse"];
+                };
+            };
+        };
+    };
+    finalizeAwards: {
+        parameters: {
+            query?: {
+                force?: boolean;
+            };
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinalizeAwardsResponse"];
+                };
+            };
+        };
+    };
     rejectSupplyRequest: {
         parameters: {
             query?: never;
@@ -5232,7 +6709,55 @@ export interface operations {
             };
         };
     };
+    restoreSnackRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnackRestoreRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     rejectSnackRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rejectPurchasedSnackRequest: {
         parameters: {
             query?: never;
             header?: never;
@@ -5269,6 +6794,30 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveSnackMemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnackMemoRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5324,6 +6873,58 @@ export interface operations {
             };
         };
     };
+    bulkSnackAction: {
+        parameters: {
+            query?: {
+                dryRun?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnackBulkActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SnackBulkActionResponse"];
+                };
+            };
+        };
+    };
+    attachSnackBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnackBatchAttachRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SnackBulkActionResponse"];
+                };
+            };
+        };
+    };
     syncCatalog: {
         parameters: {
             query?: never;
@@ -5344,18 +6945,16 @@ export interface operations {
             };
         };
     };
-    createQuest: {
+    checkStock: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": {
-                    [key: string]: Record<string, never>;
-                };
+                "application/json": components["schemas"]["SnackStockCheckRequest"];
             };
         };
         responses: {
@@ -5365,9 +6964,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: Record<string, never>;
-                    };
+                    "*/*": components["schemas"]["SnackStockCheckResponse"];
                 };
             };
         };
@@ -5584,6 +7181,7 @@ export interface operations {
                 tier: string;
                 evMultiplier?: string;
                 displayOrder?: number;
+                guaranteed?: boolean;
             };
             header?: never;
             path?: never;
@@ -6031,6 +7629,50 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AgentKeyResponse"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentKeyCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AgentKeyCreatedResponse"];
+                };
+            };
+        };
+    };
     deleteOption: {
         parameters: {
             query?: never;
@@ -6389,6 +8031,29 @@ export interface operations {
             };
         };
     };
+    markDelivered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimeRoomAwardDto"];
+                };
+            };
+        };
+    };
     updateSurveyDelivery: {
         parameters: {
             query?: never;
@@ -6411,6 +8076,30 @@ export interface operations {
             };
         };
     };
+    updateSnackBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnackOrderBatchInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     setCatalogVisibility: {
         parameters: {
             query?: never;
@@ -6428,6 +8117,30 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateDefaultOrderQty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalogItemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefaultOrderQtyRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6459,7 +8172,7 @@ export interface operations {
             };
         };
     };
-    markDelivered: {
+    markDelivered_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -6739,6 +8452,186 @@ export interface operations {
             };
         };
     };
+    getUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    getTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishTargetResponse"][];
+                };
+            };
+        };
+    };
+    getScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GoodWordsScore"];
+                };
+            };
+        };
+    };
+    getReceivedWishes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishResponse"][];
+                };
+            };
+        };
+    };
+    getMyWishes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishResponse"][];
+                };
+            };
+        };
+    };
+    getBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    getRanking: {
+        parameters: {
+            query?: {
+                questKey?: string;
+            };
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
     getVotes: {
         parameters: {
             query?: never;
@@ -6891,76 +8784,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageSnackCatalogCardResponse"];
-                };
-            };
-        };
-    };
-    getActiveQuests: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: Record<string, never>;
-                    }[];
-                };
-            };
-        };
-    };
-    getQuest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: Record<string, never>;
-                    };
-                };
-            };
-        };
-    };
-    getVoteResults: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: Record<string, never>;
-                    };
                 };
             };
         };
@@ -7126,7 +8949,7 @@ export interface operations {
             };
         };
     };
-    getUnreadCount: {
+    getUnreadCount_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -7805,6 +9628,212 @@ export interface operations {
             };
         };
     };
+    getWishGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WishGradesResponse"];
+                };
+            };
+        };
+    };
+    suspicion: {
+        parameters: {
+            query: {
+                questKey: string;
+            };
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SuspicionReport"];
+                };
+            };
+        };
+    };
+    review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewView"];
+                };
+            };
+        };
+    };
+    results: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimeRoomResultsResponse"];
+                };
+            };
+        };
+    };
+    participation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimeRoomParticipation"];
+                };
+            };
+        };
+    };
+    getNonEntrants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserDto"][];
+                };
+            };
+        };
+    };
+    getAwards: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TimeRoomAwardDto"][];
+                };
+            };
+        };
+    };
+    listAttempts: {
+        parameters: {
+            query: {
+                questKey: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                eventId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttemptAuditRow"][];
+                };
+            };
+        };
+    };
+    getAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                attemptId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttemptAuditDetail"];
+                };
+            };
+        };
+    };
     listSurveyDeliveries: {
         parameters: {
             query?: {
@@ -7894,7 +9923,9 @@ export interface operations {
     };
     listSnackHistory: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7928,6 +9959,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SnackGroupedPendingResponse"][];
+                };
+            };
+        };
+    };
+    exportSnackRequests: {
+        parameters: {
+            query?: {
+                status?: string;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    listSnackBatches: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SnackOrderBatchResponse"][];
                 };
             };
         };
@@ -8298,6 +10374,33 @@ export interface operations {
             };
         };
     };
+    search: {
+        parameters: {
+            query?: {
+                actorType?: string;
+                actor?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditLogPageResponse"];
+                };
+            };
+        };
+    };
     getWinners: {
         parameters: {
             query: {
@@ -8395,6 +10498,26 @@ export interface operations {
             };
         };
     };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Overview"];
+                };
+            };
+        };
+    };
     deleteImage: {
         parameters: {
             query?: never;
@@ -8414,6 +10537,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PhotoExhibitionSubmissionResponse"];
+                };
+            };
+        };
+    };
+    revokeExclusion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                exclusionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExclusionView"];
                 };
             };
         };
@@ -8443,6 +10589,26 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;

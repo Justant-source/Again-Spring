@@ -28,76 +28,28 @@ export function InviteAnswerForm({
 }: InviteAnswerFormProps) {
   return (
     <>
-      <div style={{ marginBottom: 20 }}>
-        <label style={{ fontSize: 12, color: 'var(--B-meta)', display: 'block', marginBottom: 8 }}>
-          제목
-        </label>
-        <div
-          style={{
-            width: '100%',
-            height: 40,
-            padding: '0 12px',
-            display: 'flex',
-            alignItems: 'center',
-            border: '1px solid var(--B-border)',
-            borderRadius: 4,
-            fontSize: 14,
-            color: 'var(--B-ink)',
-            background: 'var(--B-bg)',
-          }}
-        >
+      <div className="mb-5">
+        <div className="text-[13px] text-sub mb-2">제목</div>
+        <div className="min-h-[40px] px-0 py-2 flex items-center border-b border-line text-[15px] text-ink break-words">
           {userTitle}
         </div>
       </div>
 
-      <div style={{ marginBottom: 20 }}>
-        <label style={{ fontSize: 12, color: 'var(--B-meta)', display: 'block', marginBottom: 8 }}>
-          {bodyLabel}
-        </label>
+      <div className="mb-5">
+        <label htmlFor="invite-answer-body" className="block text-[13px] text-sub mb-2">{bodyLabel}</label>
         <textarea
+          id="invite-answer-body"
           value={bodyRaw}
           onChange={(e) => onBodyChange(e.target.value)}
           placeholder="상대방의 입장에서 이야기해주세요"
           maxLength={600}
-          style={{
-            width: '100%',
-            minHeight: 200,
-            padding: '12px 14px',
-            border: '1px solid var(--faction-partner)',
-            borderRadius: 4,
-            background: 'var(--faction-partner-bg)',
-            fontSize: 14,
-            lineHeight: '20px',
-            color: 'var(--B-ink)',
-            outline: 'none',
-            resize: 'vertical',
-          }}
+          className="w-full min-h-[200px] p-3 border border-edge rounded-md bg-bg text-[15px] leading-[1.7] text-ink outline-none focus:border-ink resize-y"
         />
-        <div
-          style={{
-            textAlign: 'right',
-            fontSize: 12,
-            color: 'var(--B-meta)',
-            marginTop: 6,
-          }}
-        >
-          {bodyRaw.length} / 600
-        </div>
+        <div className="text-right text-[13px] text-sub mt-1">{bodyRaw.length} / 600</div>
       </div>
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '12px 14px',
-            background: 'var(--B-bg)',
-            border: '1px solid var(--B-accent)',
-            borderRadius: 4,
-            fontSize: 13,
-            color: 'var(--B-accent-dk)',
-            marginBottom: 20,
-          }}
-        >
+        <div role="alert" className="text-[14px] text-danger mb-5">
           {error}
         </div>
       )}
@@ -107,20 +59,7 @@ export function InviteAnswerForm({
         onClick={onSubmit}
         disabled={submitting}
         data-testid={submitTestId}
-        style={{
-          width: '100%',
-          height: 40,
-          padding: '0 16px',
-          background: 'var(--B-accent)',
-          color: 'var(--B-accent-fg)',
-          border: 'none',
-          borderRadius: 4,
-          fontSize: 14,
-          fontWeight: 500,
-          cursor: submitting ? 'default' : 'pointer',
-          opacity: submitting ? 0.6 : 1,
-          transition: 'all 0.2s',
-        }}
+        className="w-full h-12 rounded-md bg-ink text-bg text-[15px] font-semibold disabled:opacity-40"
       >
         {submitting ? '제출 중...' : submitLabel}
       </button>

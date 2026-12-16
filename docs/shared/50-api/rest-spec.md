@@ -112,7 +112,7 @@ flowchart LR
 | PATCH | `/api/community/posts/{id}` | **JWT** | 200 / 403 / 404 | 게시글 수정 (작성자만; 작성자 본문 tombstone 후 재작성 경로 포함) |
 | DELETE | `/api/community/posts/{id}` | **JWT(author)** | 200 / 403 / 404 | 작성자 삭제 — **상대 ACTIVE면 작성자 본문만 tombstone**(`author_body_deleted_at`, 200+상세 플래그); 상대 NONE/미작성 또는 양쪽 tombstone이면 **완전 soft-delete**(`deleted_at`) + 댓글 hard delete → 200 `{deleted:true,id}`. 상세: [09-partner-invite-ownership.md](../../frontend/60-runtime/flows/09-partner-invite-ownership.md) |
 | POST | `/api/community/posts/{id}/comments` | **JWT** | 200 / 400 / 409 / 422 | 댓글 작성 (synthetic bot은 내부 멱등성 헤더 지원). `parentCommentId`가 이미 대댓글이면 `400 COMMENT_DEPTH_EXCEEDED` (UI 2단만) |
-| GET | `/api/community/posts/{id}/comments` | 공개 | 200 | 댓글 목록. 최상위·대댓글 모두 `createdAt DESC`(최신순). `?page=&size=`는 최상위만 페이지네이션 |
+| GET | `/api/community/posts/{id}/comments` | 공개 | 200 | 댓글 목록. 최상위·대댓글 모두 `createdAt DESC`(최신순). `?page=&size=`는 최상위만 페이지네이션. 각 댓글(대댓글 포함)에 `voteSide`(`"AUTHOR"` \| `"PARTNER"` \| `null`)를 항상 싣는다. 댓글 작성자가 이 글에 한 투표 쪽이며, `null`은 미투표 · 기준 시각 이전 작성 댓글 · env `COMMENT_VOTE_SIDE_FROM` 미설정 중 하나. 목록당 투표 조회 1회 |
 | PATCH | `/api/community/posts/{postId}/comments/{id}` | **JWT** | 200 / 403 / 404 | 댓글 수정 (작성자만) |
 | DELETE | `/api/community/posts/{postId}/comments/{id}` | **JWT** | 204 / 403 / 404 | 댓글 삭제 (작성자만) |
 | POST | `/api/community/posts/{id}/vote` | **JWT** | 200 / 403 | 투표 생성 (작성자 vs 상대방, 가중치는 §2.0.2). PUBLIC·미삭제면 **상시** — `voteCloseAt`/`CLOSED` 잠금 **legacy 미사용** |

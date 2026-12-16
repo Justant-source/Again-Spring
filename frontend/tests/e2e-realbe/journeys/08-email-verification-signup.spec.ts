@@ -42,12 +42,12 @@ test.describe('Journey 08-B: 이메일 인증 → 가입 완주', () => {
     await page.waitForURL(/\/signup/, { timeout: 10_000 })
 
     // 2. 닉네임 입력
-    const nicknameInput = page.getByPlaceholder('닉네임')
+    const nicknameInput = page.getByLabel('닉네임', { exact: true })
     await expect(nicknameInput).toBeVisible({ timeout: 8_000 })
     await nicknameInput.fill(SIGNUP_NICKNAME)
 
     // 3. 이메일 입력
-    await page.getByPlaceholder('이메일').fill(SIGNUP_EMAIL)
+    await page.getByLabel('이메일', { exact: true }).fill(SIGNUP_EMAIL)
 
     // 4. "인증코드 전송" 버튼 클릭 → API 호출 + codeSent=true → 코드 입력란 표시
     const sendBtn = page.getByRole('button', { name: /인증코드 전송|재전송/ })
@@ -55,7 +55,7 @@ test.describe('Journey 08-B: 이메일 인증 → 가입 완주', () => {
     await sendBtn.click()
 
     // 5. 코드 입력란이 나타날 때까지 대기 (codeSent=true 시 표시)
-    const codeInput = page.getByPlaceholder('인증코드 4자리')
+    const codeInput = page.getByLabel('인증코드', { exact: true })
     await expect(codeInput).toBeVisible({ timeout: 10_000 })
 
     // 6. DB에서 코드 읽기 (email_verifications 테이블에 평문 저장)
@@ -72,8 +72,8 @@ test.describe('Journey 08-B: 이메일 인증 → 가입 완주', () => {
     await codeInput.fill(code!)
 
     // 8. 비밀번호 입력 (strict mode: '비밀번호'는 2개 매칭 → .first() 사용)
-    await page.getByPlaceholder('비밀번호').first().fill(SIGNUP_PASSWORD)
-    await page.getByPlaceholder('비밀번호 확인').fill(SIGNUP_PASSWORD)
+    await page.getByLabel('비밀번호', { exact: true }).fill(SIGNUP_PASSWORD)
+    await page.getByLabel('비밀번호 확인', { exact: true }).fill(SIGNUP_PASSWORD)
 
     // 9. 가입하기 클릭 → 성공 후 /signup을 벗어나면 성공 (/, /community, /session 등)
     await page.locator('button[type="submit"]').click()

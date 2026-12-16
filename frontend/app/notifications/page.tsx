@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserStore, useHasHydrated } from '@/lib/store/userStore';
 import { notificationApi, NotificationItem } from '@/lib/api/community/notificationApi';
+import Link from 'next/link';
 import { PhoneFrame, PhoneHeader } from '@/components/shared/PhoneFrame';
 
 export default function NotificationsPage() {
@@ -14,13 +15,7 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (hasHydrated && !user) {
-      router.push('/login');
-    }
-  }, [hasHydrated, user, router]);
-
-  useEffect(() => {
-    if (!hasHydrated || !user) return;
+    if (!hasHydrated || !user || user.isGuest) return;
 
     const fetchNotifications = async () => {
       try {
@@ -57,17 +52,6 @@ export default function NotificationsPage() {
     router.push(target);
   };
 
-  const getNotificationDot = (type: string) => {
-    switch (type) {
-      case 'PARTNER_ANSWERED':
-        return 'var(--L-point)'; // 알림 강조색
-      case 'NEW_VOTE':
-        return 'var(--faction-author)'; // 투표 알림 — 작성자(피치)
-      default:
-        return 'var(--L-sub)';
-    }
-  };
-
   const formatTime = (createdAt: string) => {
     const date = new Date(createdAt);
     const now = new Date();
@@ -83,96 +67,71 @@ export default function NotificationsPage() {
     return date.toLocaleDateString('ko-KR');
   };
 
-  if (!hasHydrated || !user) {
+  // 토큰이 없는 방문자도 /login으로 보내지 않고 화면 안 로그인 안내를 보여준다(설계 §5).
+  if (!hasHydrated) {
     return null;
   }
+  const guestView = !user || user.isGuest;
 
   return (
-    <>
-      <PhoneFrame tone="L">
-        <PhoneHeader
-          title="알림"
-          tone="L"
-          back={false}
-          right={
-            notifications.length > 0 ? (
+    <PhoneFrame>
+      <PhoneHeader title="알림" back={false} />
+      {guestView ? (
+        <div className="px-4 py-12 flex flex-col items-center gap-4 text-center">
+          <div className="text-[15px] text-ink">로그인하면 댓글과 투표 알림을 받을 수 있어요.</div>
+          <Link href="/login" className="h-12 px-6 inline-flex items-center rounded-md bg-ink text-bg text-[15px] font-semibold">
+            로그인
+          </Link>
+        </div>
+      ) : (
+        <>
+          {notifications.length > 0 && (
+            <div className="flex justify-end px-4 pt-2">
               <button
+                type="button"
                 onClick={handleMarkAllRead}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--L-sub)',
-                  fontSize: 12,
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                  padding: 0,
-                  font: 'inherit',
-                }}
+                className="h-11 px-1 text-[13px] text-sub underline"
               >
                 모두 읽음
               </button>
-            ) : undefined
-          }
-        />
-        <div style={{ padding: '8px 28px 40px', flex: 1 }}>
-          {loading ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--L-sub)', fontSize: 13 }}>
-              로딩 중...
-            </div>
-          ) : notifications.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--L-sub)', fontSize: 13 }}>
-              아직 알림이 없어요
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-              {notifications.map((notification, idx) => (
-                <div
-                  key={notification.id}
-                  onClick={() => handleNotificationClick(notification)}
-                  style={{
-                    padding: '14px 0',
-                    borderBottom: idx < notifications.length - 1 ? '1px solid var(--L-border)' : 'none',
-                    cursor: notification.refPostId ? 'pointer' : 'default',
-                    background: !notification.isRead ? 'var(--L-card)' : 'transparent',
-                    marginLeft: -28,
-                    marginRight: -28,
-                    paddingLeft: 28,
-                    paddingRight: 28,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                    {/* Dot indicator */}
-                    <div
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: '50%',
-                        background: getNotificationDot(notification.type),
-                        marginTop: 5,
-                        flexShrink: 0,
-                      }}
-                    />
-                    {/* Content */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, color: 'var(--L-ink)', fontWeight: 500, marginBottom: 4 }}>
-                        {notification.title}
-                      </div>
-                      {notification.subtitle && (
-                        <div style={{ fontSize: 12, color: 'var(--L-sub)', marginBottom: 6 }}>
-                          {notification.subtitle}
-                        </div>
-                      )}
-                      <div style={{ fontSize: 11, color: 'var(--L-sub)' }}>
-                        {formatTime(notification.createdAt)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
           )}
-        </div>
-      </PhoneFrame>
-    </>
+          {loading ? (
+            <div className="py-10 text-center text-[14px] text-sub">불러오는 중...</div>
+          ) : notifications.length === 0 ? (
+            <div className="py-10 text-center text-[14px] text-sub">아직 알림이 없어요</div>
+          ) : (
+            <ul>
+              {notifications.map((notification) => {
+                const clickable = !!notification.refPostId;
+                return (
+                  <li key={notification.id} className="border-b border-line">
+                    <button
+                      type="button"
+                      onClick={() => handleNotificationClick(notification)}
+                      disabled={!clickable}
+                      className="w-full text-left px-4 py-3 min-h-[44px] flex flex-col gap-1 disabled:cursor-default"
+                    >
+                      <div className="flex items-center gap-2">
+                        {!notification.isRead && (
+                          <span className="text-[12px] font-bold text-ink">new</span>
+                        )}
+                        <span className={`text-[15px] text-ink break-words ${notification.isRead ? 'font-normal' : 'font-semibold'}`}>
+                          {notification.title}
+                        </span>
+                      </div>
+                      {notification.subtitle && (
+                        <div className="text-[13px] text-sub break-words">{notification.subtitle}</div>
+                      )}
+                      <div className="text-[12px] text-sub">{formatTime(notification.createdAt)}</div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
+    </PhoneFrame>
   );
 }

@@ -6,7 +6,7 @@ interface ConfirmDialogProps {
   message?: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** true이면 확인 버튼을 테라코타(--L-point)로 표시 (기본값: true) */
+  /** 삭제 등 되돌릴 수 없는 동작 여부 (기본값: true) */
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -24,7 +24,8 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   if (!open) return null;
 
-  const confirmColor = destructive ? 'var(--L-point)' : 'var(--faction-partner)';
+  // 버튼은 검정으로 통일 (설계 §4). destructive 여부는 문구로만 구분한다.
+  const confirmColor = 'var(--color-ink)';
 
   return (
     <>
@@ -43,21 +44,11 @@ export function ConfirmDialog({
           maxWidth: 640,
           margin: '0 auto',
           zIndex: 301,
-          background: 'var(--L-card)',
-          borderRadius: '14px 14px 0 0',
+          background: 'var(--color-bg)',
+          borderTop: '1px solid var(--color-line)',
           padding: '16px 24px 40px',
         }}
       >
-        {/* 드래그 핸들 */}
-        <div
-          style={{
-            width: 32,
-            height: 3,
-            background: 'var(--L-border)',
-            borderRadius: 2,
-            margin: '0 auto 22px',
-          }}
-        />
 
         {/* 제목 */}
         <p
@@ -65,7 +56,7 @@ export function ConfirmDialog({
             margin: '0 0 6px',
             fontSize: 15,
             fontWeight: 500,
-            color: 'var(--L-ink)',
+            color: 'var(--color-ink)',
             fontFamily: 'var(--font-sans)',
             textAlign: 'center',
             lineHeight: 1.4,
@@ -80,7 +71,7 @@ export function ConfirmDialog({
             style={{
               margin: '0 0 0',
               fontSize: 13,
-              color: 'var(--L-sub)',
+              color: 'var(--color-sub)',
               fontFamily: 'var(--font-sans)',
               textAlign: 'center',
               lineHeight: 1.55,
@@ -98,12 +89,12 @@ export function ConfirmDialog({
             style={{
               flex: 1,
               padding: '12px 0',
-              background: 'var(--L-bg)',
-              border: '1px solid var(--L-border)',
-              borderRadius: 4,
+              background: 'var(--color-bg)',
+              border: '1px solid var(--color-line)',
+              borderRadius: 6,
               fontSize: 14,
               fontWeight: 400,
-              color: 'var(--L-sub)',
+              color: 'var(--color-sub)',
               fontFamily: 'var(--font-sans)',
               cursor: 'pointer',
             }}
@@ -118,7 +109,7 @@ export function ConfirmDialog({
               padding: '12px 0',
               background: 'transparent',
               border: `1px solid ${confirmColor}`,
-              borderRadius: 4,
+              borderRadius: 6,
               fontSize: 14,
               fontWeight: 500,
               color: confirmColor,

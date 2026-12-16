@@ -369,6 +369,11 @@ dev 갱신을 되돌린다. 상세: `docs/ai-user/60-runtime/operations.md` §7)
   실계정에 자동 발행됨, 2026-07-31 사고). `docker-compose.prod.yml`의 `backend-prod` `environment:` 블록에
   반드시 wiring돼 있어야 한다 — 2026-08-01, `.env.prod`엔 `true`로 설정했지만 compose에 안 걸려 있어
   10시간+ 동안 조용히 `false`로 동작한 인시던트 발생(상세: `docs/shared/marketing/70-policy/x-thread-strategy.md` §6).
+- `COMMENT_VOTE_SIDE_FROM` — 댓글 작성자의 투표 쪽 공개(`voteSide`) 기준 시각, ISO-8601 UTC(예: `2026-01-01T00:00:00Z`).
+  이 시각 **이전**에 작성된 댓글은 `voteSide=null`. 비어 있으면 전부 `null`(기능 꺼짐). 형식이 틀리면 기동 실패(fail-fast).
+  `application.yml`의 `community.comment-vote-side-from`에 바인딩되며 `backend-dev`·`backend-prod` compose에 wiring돼 있다.
+  dev는 검증용 과거 시각을 `.env.dev`에 둔다. prod는 빈 값으로 두고 배포 때 운영자 지시로 설정한다.
+  투표 사실이 남에게 공개되는 변화라 기준 시각을 넘기기 전에 개인정보처리방침 반영 여부를 확인한다.
 - `ASM_AUTO_PUBLISH_SINCE` — ISO-8601 Instant. 트리거 ON일 때 **이 시각 이후 생성된 글만** 24h 후
   자동 발행. 비어 있으면 fail-closed(스킵). 2026-08-02 백로그 폭주 이후 필수.
   예: `2026-08-02T08:43:52Z`. compose `backend-prod`에 wiring 필요.

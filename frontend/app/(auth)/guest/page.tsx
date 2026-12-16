@@ -48,72 +48,46 @@ export default function GuestPage() {
   };
 
   return (
-    <PhoneFrame tone="L">
+    <PhoneFrame>
       <PhoneHeader
         title="게스트 입장"
         onBack={() => window.history.length > 1 ? router.back() : router.replace('/')}
       />
-      <div style={{ padding: '8px 28px 28px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div className="letter-card" style={{ padding: '28px' }}>
-          <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>
-            한번 둘러보기
-          </div>
-          <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
-            이름을<br />지어주세요
-          </div>
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div>
-              <input
-                type="text"
-                placeholder={placeholder}
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                style={{
-                  width: '100%',
-                  borderBottom: '1px solid var(--L-border)',
-                  background: 'transparent',
-                  color: 'var(--L-ink)',
-                  fontSize: 15,
-                  padding: '8px 0',
-                  outline: 'none',
-                  fontFamily: 'var(--font-sans)',
-                }}
-                onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-              />
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-                <button
-                  type="button"
-                  onClick={handleShuffle}
-                  style={{ background: 'none', border: 'none', color: 'var(--L-ink)', fontSize: 11, textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
-                >
-                  다른 이름
-                </button>
-              </div>
+      <div className="px-4 pt-6 pb-8 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div>
+            <label htmlFor="guest-nickname" className="block text-[14px] font-semibold text-ink mb-1.5">닉네임</label>
+            <input
+              id="guest-nickname"
+              type="text"
+              placeholder={placeholder}
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              className="w-full h-12 border border-edge rounded-md px-3 text-[16px] text-ink bg-bg outline-none focus:border-ink"
+            />
+            <div className="flex justify-end mt-1">
+              <button type="button" onClick={handleShuffle} className="h-11 px-1 text-[14px] text-ink underline">
+                다른 이름
+              </button>
             </div>
+          </div>
 
-            <div style={{ fontSize: 12, color: 'var(--L-sub)', lineHeight: 1.7, marginTop: 12 }}>
-              게스트 모드에서는 세션 이력이 저장되지 않아요.<br />
-              언제든 회원가입으로 전환할 수 있어요.
-            </div>
+          <div className="text-[13px] text-sub leading-relaxed">
+            게스트는 글과 댓글을 쓸 수 있고, 언제든 회원가입으로 전환할 수 있어요.
+          </div>
 
-            {error && (
-              <div style={{ fontSize: 13, color: 'var(--L-point)', marginTop: 8 }}>
-                {error}
-              </div>
-            )}
+          {error && (
+            <div role="alert" className="text-[14px] text-danger">{error}</div>
+          )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-L"
-              style={{ marginTop: 12 }}
-            >
-              {loading ? '입장 중...' : '시작하기'}
-            </button>
-          </form>
-        </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="h-12 rounded-md bg-ink text-bg text-[16px] font-semibold disabled:opacity-40"
+          >
+            {loading ? '입장 중...' : '시작하기'}
+          </button>
+        </form>
       </div>
     </PhoneFrame>
   );

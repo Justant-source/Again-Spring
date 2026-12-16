@@ -9,8 +9,8 @@ import { test, expect } from '../support/no-llm-fixture'
 import { authStatePath } from '../fixtures/auth-state'
 import { PERSONA_TEST1 } from '../fixtures/personas'
 import {
-  EMAIL_INPUT_PLACEHOLDER,
-  PASSWORD_INPUT_PLACEHOLDER,
+  EMAIL_INPUT_LABEL,
+  PASSWORD_INPUT_LABEL,
   LOGIN_BUTTON,
 } from '../support/selectors'
 
@@ -23,8 +23,8 @@ test.describe('Journey 02-A: 이메일 로그인 (UI)', () => {
   test('이메일 로그인 → again-spring-token 저장', async ({ page }) => {
     await page.goto(`${BASE}/login`)
 
-    await page.getByPlaceholder(EMAIL_INPUT_PLACEHOLDER).fill(PERSONA_TEST1.email)
-    await page.getByPlaceholder(PASSWORD_INPUT_PLACEHOLDER).fill(PERSONA_TEST1.password)
+    await page.getByLabel(EMAIL_INPUT_LABEL, { exact: true }).fill(PERSONA_TEST1.email)
+    await page.getByLabel(PASSWORD_INPUT_LABEL, { exact: true }).fill(PERSONA_TEST1.password)
     await page.getByRole('button', LOGIN_BUTTON).click()
 
     // 로그인 성공 → 랜딩 또는 리다이렉트 목적지
@@ -73,7 +73,7 @@ test.describe('Journey 02-C: storageState 재사용', () => {
   test('storageState로 진입 → /profile 접근 시 로그인 상태 유지', async ({ page }) => {
     await page.goto(`${BASE}/profile`)
     // 게스트·비인증이면 /login으로 리다이렉트됨 — 프로필이 로드되면 인증 성공
-    await expect(page.getByText('마이페이지')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('내 활동', { exact: true }).first()).toBeVisible({ timeout: 10_000 })
     expect(page.url()).toContain('/profile')
   })
 })

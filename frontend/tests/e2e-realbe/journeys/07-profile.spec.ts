@@ -1,8 +1,8 @@
 /**
  * Journey 07: 프로필 페이지 + 정보 수정
  *
- * - 마이페이지 헤더·닉네임 표시
- * - 3탭 (내 사연/투표한 글/저장) — 단일 goto로 통합
+ * - 내 활동 헤더·닉네임 표시
+ * - 2탭 (내 사연/투표한 글) — 단일 goto로 통합. 저장 탭 삭제됨
  * - 탭 전환 시 닉네임 유지 (7e72d05 회귀)
  * - 게스트 /profile 가드는 Journey 09에 위임
  * - /profile/info — 닉네임 변경, 비밀번호 변경 (LLM 미호출)
@@ -16,32 +16,32 @@ const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:8090'
 // test4는 닉네임 변경 테스트 전용 페르소나 (test1 admin 보호)
 const PERSONA_TEST4 = PERSONAS[3]
 
-// ── A. 회원 프로필 (단일 goto) ───────────────────────────────────
-test.describe('Journey 07-A: 회원 프로필 페이지', () => {
+// ── A. 회원 내 활동 (단일 goto) ─────────────────────────────────
+test.describe('Journey 07-A: 회원 내 활동 페이지 (/profile)', () => {
   test.use({ storageState: authStatePath(PERSONA_TEST1.email) })
 
-  test('헤더·3탭·탭 전환·투표/저장 콘텐츠', async ({ page }) => {
+  test('헤더·2탭·탭 전환·의견 보내기', async ({ page }) => {
     await page.goto(`${BASE}/profile`)
-    await expect(page.getByText('마이페이지')).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByText('내 사연')).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByText('투표한 글')).toBeVisible()
-    await expect(page.getByText('저장')).toBeVisible()
+    await expect(page.getByText('내 활동', { exact: true }).first()).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByRole('button', { name: '내 사연', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '투표한 글', exact: true })).toBeVisible()
+    // 동작하지 않던 "저장" 탭은 삭제됨 (UI 개편 v2)
+    await expect(page.getByRole('button', { name: '저장', exact: true })).toHaveCount(0)
 
-    // 탭 전환 시 닉네임/탭 행 유지 (7e72d05)
-    await page.getByText('투표한 글').click()
-    await expect(page.getByText('내 사연')).toBeVisible({ timeout: 5_000 })
-    await expect(page.getByText('저장')).toBeVisible()
+    // 탭 전환
+    await page.getByRole('button', { name: '투표한 글', exact: true }).click()
     await expect(
-      page.getByText('아직 투표한 글이 없습니다')
-        .or(page.locator('[data-testid="feed-post-list"]'))
-        .or(page.locator('a[href*="/community/"]').first()),
+      page.getByText('아직 투표한 글이 없어요')
+        .or(page.locator('[data-testid="post-row"]').first()),
+    ).toBeVisible({ timeout: 8_000 })
+    await page.getByRole('button', { name: '내 사연', exact: true }).click()
+    await expect(
+      page.getByText('아직 작성한 사연이 없어요')
+        .or(page.locator('[data-testid="post-row"]').first()),
     ).toBeVisible({ timeout: 8_000 })
 
-    await page.getByText('내 사연').click()
-    await expect(page.getByText('투표한 글')).toBeVisible({ timeout: 5_000 })
-
-    await page.getByText('저장').click()
-    await expect(page.getByText('준비 중입니다')).toBeVisible({ timeout: 5_000 })
+    // 의견 보내기는 목록 메뉴에 있다 (저장 탭 자리 대체)
+    await expect(page.locator('[data-testid="profile-feedback"]')).toBeVisible()
   })
 })
 

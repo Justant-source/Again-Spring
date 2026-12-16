@@ -26,77 +26,26 @@ export function DailyLimitModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="daily-limit-title"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-      }}
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 px-4"
     >
-      <div
-        style={{
-          background: 'white',
-          borderRadius: '16px',
-          padding: '32px 28px',
-          maxWidth: '340px',
-          width: '90%',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
-        }}
-      >
-        <div
-          id="daily-limit-title"
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '20px',
-            fontWeight: 700,
-            marginBottom: '12px',
-            color: '#111',
-          }}
-        >
-          오늘의 대화를 모두 마쳤어요
+      <div className="w-full max-w-[340px] bg-bg p-5 flex flex-col gap-4">
+        <div id="daily-limit-title" className="text-[18px] font-bold text-ink">
+          오늘 쓸 수 있는 횟수를 모두 썼어요
         </div>
-        <p style={{ fontSize: '14px', color: '#555', lineHeight: 1.6, marginBottom: '8px' }}>
-          다시봄은 깊은 이야기를 위해 하루 5세션으로 운영해요.
+        <p className="text-[14px] text-sub leading-relaxed">
+          하루 5세션까지 이용할 수 있어요. 내일 다시 이용해 주세요.
         </p>
-        <p style={{ fontSize: '14px', color: '#888', lineHeight: 1.6, marginBottom: '24px' }}>
-          내일 자정 후 다시 만나요.
-        </p>
-
         <button
+          type="button"
           onClick={handleViewSessions}
-          style={{
-            display: 'block',
-            width: '100%',
-            padding: '14px',
-            borderRadius: '10px',
-            background: '#1A1A2E',
-            color: 'white',
-            fontSize: '15px',
-            fontWeight: 600,
-            border: 'none',
-            cursor: 'pointer',
-            marginBottom: '10px',
-          }}
+          className="h-12 rounded-md bg-ink text-bg text-[15px] font-semibold"
         >
           세션 목록 보기
         </button>
-
         <button
+          type="button"
           onClick={hideDailyLimitModal}
-          style={{
-            display: 'block',
-            width: '100%',
-            padding: '12px',
-            borderRadius: '10px',
-            background: 'transparent',
-            color: '#666',
-            fontSize: '14px',
-            border: '1px solid #ddd',
-            cursor: 'pointer',
-          }}
+          className="h-12 rounded-md border border-edge text-ink text-[15px]"
         >
           닫기
         </button>

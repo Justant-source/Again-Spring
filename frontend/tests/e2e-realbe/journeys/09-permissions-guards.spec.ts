@@ -3,7 +3,7 @@
  *
  * - 미인증 /admin → /login?next=/admin
  * - 미인증 admin 하위 경로 (/admin/ai-user) → /login
- * - 게스트 /profile → /login
+ * - 미인증(토큰 없음) /profile → /login. 게스트는 리다이렉트 없이 화면 안 로그인 안내 (§C)
  * - 등록 회원(USER only) /admin → / 리다이렉트
  * - admin API 403 스모크 (test5) — 11/13/14에서 통합
  * - 게스트 하단 탭 → 게스트 안내 시트 (라우팅 없음)
@@ -35,11 +35,10 @@ test.describe('Journey 09-A: 미인증 라우트 가드', () => {
     expect(page.url()).toMatch(/next=%2Fadmin|next=\/admin/)
   })
 
-  test('게스트 — /profile 접근 → /login 리다이렉트', async ({ page }) => {
-    // /guest를 거치지 않고 바로 /profile (게스트 자동발급이지만 profile은 회원 전용)
+  test('미인증(토큰 없음) — /profile 접근 → 리다이렉트 없이 화면 안 로그인 안내', async ({ page }) => {
     await page.goto(`${BASE}/profile`)
-    await page.waitForURL(/\/login/, { timeout: 10_000 })
-    expect(page.url()).toContain('/login')
+    await expect(page.getByText('로그인하면 내가 쓴 사연과 투표한 글을 볼 수 있어요.')).toBeVisible({ timeout: 10_000 })
+    expect(new URL(page.url()).pathname).toBe('/profile')
   })
 
   test('미인증 — /admin/ai-user → /login 리다이렉트', async ({ page }) => {
@@ -112,12 +111,28 @@ test.describe('Journey 09-C: 게스트 하단 네비게이션 안내 시트', ()
   })
 })
 
+test.describe('Journey 09-C2: 게스트 내 활동·알림 화면 안 안내 (리다이렉트 없음)', () => {
+
+  test('게스트 — /profile · /notifications 직접 접속 시 로그인 안내가 화면에 뜬다', async ({ page }) => {
+    await page.goto(`${BASE}/community`)
+    await page.waitForFunction(() => !!localStorage.getItem('again-spring-token'), null, { timeout: 10_000 })
+
+    await page.goto(`${BASE}/profile`)
+    await expect(page.getByText('로그인하면 내가 쓴 사연과 투표한 글을 볼 수 있어요.')).toBeVisible({ timeout: 10_000 })
+    expect(page.url()).toContain('/profile')
+
+    await page.goto(`${BASE}/notifications`)
+    await expect(page.getByText('로그인하면 댓글과 투표 알림을 받을 수 있어요.')).toBeVisible({ timeout: 10_000 })
+    expect(page.url()).toContain('/notifications')
+  })
+})
+
 // ── D. 로그인 페이지 정리 ─────────────────────────────────────────
 test.describe('Journey 09-D: 로그인 페이지 정리 (회귀)', () => {
 
   test('"게스트로 둘러보기" 버튼·"계정이 없으신가요?" 문구 없음', async ({ page }) => {
     await page.goto(`${BASE}/login`)
-    await expect(page.getByPlaceholder('이메일')).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByLabel('이메일', { exact: true })).toBeVisible({ timeout: 8_000 })
 
     await expect(page.getByText('게스트로 둘러보기')).toHaveCount(0)
     await expect(page.getByText('계정이 없으신가요')).toHaveCount(0)

@@ -1,54 +1,40 @@
-# SVG 아이콘 카탈로그
-
-> **정책 (V13.10 + V14, 2026-05-16 영구 적용)**:
-> 다시봄 앱 전체에서 **emoji 사용 금지** (장식·기능성 글리프 전부 포함).
-> 모든 시각 아이콘은 본 카탈로그의 SVG 컴포넌트 또는 텍스트로 처리.
-
-자동 검증: `npm run lint:emoji` — app/components/lib 전체 스캔, 위반 시 exit 1.
-
+---
+title: 아이콘 카탈로그 (frontend)
+last_updated: 2026-12-16
 ---
 
-## 디자인 가이드
+# 아이콘 카탈로그
 
-신규 아이콘 추가 시 준수:
+> 권위 구현: `frontend/components/shared/Icon.tsx` (Material Symbols 경로 데이터 한 벌).
+> 라이선스: Material Symbols, Apache 2.0 — `frontend/public/licenses/MaterialSymbols-Apache-2.0.txt`.
 
-- **단색 또는 2색**: 잉크 차콜 + 보조 색
-- **stroke**: 1.5~2px, `strokeLinecap="round"`, `strokeLinejoin="round"`
-- **색**: `currentColor` (부모 색 상속)
-- **기본 viewBox**: `0 0 24 24` (확장 가능)
-- **차분한 톤**: 강한 SOS·블링블링 효과 금지
+## 정책
 
----
+- 사용자 화면 아이콘은 `Icon` 한 벌만 쓴다. 파일마다 따로 그린 SVG 금지 (투표함, 점선 물음표, 겹친 점 같은 장식 SVG 삭제).
+- 쓰는 곳: 하단 네비, 상단 검색·뒤로, 더보기, 닫기.
+- 조회·댓글·투표 수는 아이콘이 아니라 글자로 쓴다.
+- 채워진 변형(`homeFill`, `notificationsFill`, `editSquareFill`, `personFill`)은 네비 활성 상태에만 쓴다.
+- 이모지 금지 (장식·기능 글리프 포함). 자동 검사: `npm run lint:emoji`.
 
-## 아이콘 목록
-
-`frontend/components/icons/` 의 React SVG(`DasibomLogo`, `Phone`, `SafeHaven`, `CrisisResources`, `IconCheck`, `StatusDot`, `Conversation`)와 `components/shared/Motif.tsx` 는 삭제됐다. 화면 아이콘은 `lucide-react` 를 쓴다. 새싹 캐릭터 자산은 `docs/frontend/assets/sprout-character-system/` 이다.
+## 사용
 
 ```tsx
-import { CheckCircle2 } from 'lucide-react';
+import { Icon } from '@/components/shared/Icon';
+<Icon name="search" size={20} />
 ```
 
----
+## 아이콘 이름
 
-## 신규 아이콘 추가 절차
+| 이름 | 용도 |
+|---|---|
+| `search` | 상단 검색 |
+| `arrowBack` | 뒤로 |
+| `close` | 닫기 |
+| `more` | 더보기 |
+| `chevronRight` | 행 오른쪽 이동 표시 |
+| `home` / `homeFill` | 광장 네비 |
+| `notifications` / `notificationsFill` | 알림 네비 |
+| `editSquare` / `editSquareFill` | 글쓰기 네비 |
+| `person` / `personFill` | 내 활동 네비 |
 
-1. `frontend/components/icons/`에 신규 컴포넌트 작성 (디자인 가이드 준수)
-2. 본 카탈로그(`icons.md`) 테이블에 등재
-3. `npm run lint:emoji` 통과 확인 (교체 대상 emoji 0)
-4. PR 리뷰 시 시각 검증
-
----
-
-## emoji 교체 이력
-
-| emoji | 교체 방법 | V14 완료 |
-|---|---|---|
-| ✅ (MOCKUP 주석) | 주석 라인 제거 | ✓ |
-| ⚠️ (MOCKUP 주석) | 주석 라인 제거 | ✓ |
-| ✓ (UI 텍스트) | 텍스트 단순화 | ✓ |
-| 💚🌱🟡🟠🔴 (거리 표시) | 컴포넌트 삭제. 거리 점은 현재 UI에 없음 | ✓ |
-| 🌊🏔🔥🌿🌙⭐ (스타일 data) | `Motif` 삭제. emoji 필드 없음 | ✓ |
-
----
-
-*변경 이력: V14 (2026-05-16) — Phase 4 emoji 전체 제거 + SVG 정책 통합.*
+*최종 갱신: 2026-12-16*

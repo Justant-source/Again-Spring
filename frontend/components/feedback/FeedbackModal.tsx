@@ -86,22 +86,15 @@ export function FeedbackModal() {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: 'var(--L-card)',
-          borderRadius: '20px 20px 0 0',
-          padding: '28px 24px 36px',
+          background: 'var(--color-bg)',
+          borderTop: '1px solid var(--color-line)',
+          padding: '20px 20px 28px',
           width: '100%',
-          maxWidth: '420px',
-          boxShadow: '0 -4px 24px rgba(43,43,43,0.12)',
+          maxWidth: '640px',
           maxHeight: '90vh',
           overflowY: 'auto',
         }}
       >
-        {/* 드래그 핸들 */}
-        <div style={{
-          width: 36, height: 4, borderRadius: 2,
-          background: 'var(--L-border)', margin: '0 auto 24px',
-        }} />
-
         {step === 'done' ? (
           <DoneView onClose={hideFeedbackModal} />
         ) : (
@@ -130,11 +123,11 @@ export function FeedbackModal() {
 function DoneView({ onClose }: { onClose: () => void }) {
   return (
     <div style={{ textAlign: 'center', padding: '16px 0 8px' }}>
-      <p style={{ fontSize: '15px', fontWeight: 700, color: 'var(--L-ink)', marginBottom: '8px' }}>
+      <p style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-ink)', marginBottom: '8px' }}>
         의견이 전달되었어요
       </p>
-      <p style={{ fontSize: '13px', color: 'var(--L-sub)', lineHeight: 1.7, marginBottom: '28px' }}>
-        소중한 의견으로 다시봄이 더 나아질게요.
+      <p style={{ fontSize: '13px', color: 'var(--color-sub)', lineHeight: 1.7, marginBottom: '28px' }}>
+        보내주신 내용은 운영자가 확인합니다.
       </p>
       <button onClick={onClose} style={primaryBtn}>확인</button>
     </div>
@@ -157,7 +150,7 @@ function FormView({
 }: FormViewProps) {
   return (
     <>
-      <p id="feedback-modal-title" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--L-ink)', marginBottom: '20px' }}>
+      <p id="feedback-modal-title" style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-ink)', marginBottom: '20px' }}>
         의견 보내기
       </p>
 
@@ -170,15 +163,15 @@ function FormView({
               key={c.value}
               onClick={() => onCategoryChange(c.value)}
               style={{
-                padding: '6px 14px',
-                borderRadius: '20px',
-                fontSize: '13px',
-                border: `1.5px solid ${category === c.value ? 'var(--L-point)' : 'var(--L-border)'}`,
-                background: category === c.value ? 'var(--L-point)' : 'transparent',
-                color: category === c.value ? '#fff' : 'var(--L-sub)',
+                padding: '0 12px',
+                height: 40,
+                borderRadius: 6,
+                fontSize: '14px',
+                border: `1px solid ${category === c.value ? 'var(--color-ink)' : 'var(--color-edge)'}`,
+                background: category === c.value ? 'var(--color-ink)' : 'var(--color-bg)',
+                color: category === c.value ? 'var(--color-bg)' : 'var(--color-ink)',
                 cursor: 'pointer',
                 fontWeight: category === c.value ? 600 : 400,
-                transition: 'all 0.15s',
               }}
             >
               {c.label}
@@ -190,7 +183,7 @@ function FormView({
       {/* 내용 */}
       <div style={{ marginBottom: '16px' }}>
         <p style={labelStyle}>
-          내용 <span style={{ color: 'var(--L-sub)', fontWeight: 400, fontSize: '12px' }}>10자 이상</span>
+          내용 <span style={{ color: 'var(--color-sub)', fontWeight: 400, fontSize: '12px' }}>10자 이상</span>
         </p>
         <textarea
           value={content}
@@ -200,11 +193,11 @@ function FormView({
           style={{
             width: '100%',
             padding: '12px',
-            borderRadius: '10px',
-            border: `1.5px solid ${contentTooShort ? 'var(--L-point)' : 'var(--L-border)'}`,
-            background: 'var(--L-bg)',
+            borderRadius: 6,
+            border: `1px solid ${contentTooShort ? 'var(--color-ink)' : 'var(--color-edge)'}`,
+            background: 'var(--color-bg)',
             fontSize: '14px',
-            color: 'var(--L-ink)',
+            color: 'var(--color-ink)',
             resize: 'none',
             boxSizing: 'border-box',
             outline: 'none',
@@ -212,7 +205,7 @@ function FormView({
           }}
         />
         {contentTooShort && (
-          <p style={{ fontSize: '12px', color: 'var(--L-point)', marginTop: '4px' }}>10자 이상 입력해주세요.</p>
+          <p style={{ fontSize: '12px', color: 'var(--color-ink)', marginTop: '4px' }}>10자 이상 입력해주세요.</p>
         )}
       </div>
 
@@ -222,9 +215,9 @@ function FormView({
           type="checkbox"
           checked={contactConsent}
           onChange={(e) => onContactConsentChange(e.target.checked)}
-          style={{ accentColor: 'var(--L-point)', width: 16, height: 16 }}
+          style={{ accentColor: 'var(--color-ink)', width: 16, height: 16 }}
         />
-        <span style={{ fontSize: '13px', color: 'var(--L-sub)' }}>답변을 받고 싶어요 (선택)</span>
+        <span style={{ fontSize: '13px', color: 'var(--color-sub)' }}>답변을 받고 싶어요 (선택)</span>
       </label>
 
       {contactConsent && (
@@ -237,11 +230,11 @@ function FormView({
             style={{
               width: '100%',
               padding: '12px',
-              borderRadius: '10px',
-              border: '1.5px solid var(--L-border)',
-              background: 'var(--L-bg)',
+              borderRadius: 6,
+              border: '1px solid var(--color-edge)',
+              background: 'var(--color-bg)',
               fontSize: '14px',
-              color: 'var(--L-ink)',
+              color: 'var(--color-ink)',
               boxSizing: 'border-box',
               outline: 'none',
             }}
@@ -250,7 +243,7 @@ function FormView({
       )}
 
       {error && (
-        <p style={{ fontSize: '13px', color: 'var(--L-point)', marginBottom: '12px' }}>{error}</p>
+        <p style={{ fontSize: '13px', color: 'var(--color-ink)', marginBottom: '12px' }}>{error}</p>
       )}
 
       <button onClick={onSubmit} disabled={!canSubmit} style={{ ...primaryBtn, opacity: canSubmit ? 1 : 0.4, cursor: canSubmit ? 'pointer' : 'not-allowed', marginBottom: '10px' }}>
@@ -263,17 +256,17 @@ function FormView({
 
 const primaryBtn: React.CSSProperties = {
   display: 'block', width: '100%', padding: '14px',
-  borderRadius: '4px', background: 'var(--B-accent)', color: 'var(--B-accent-fg)',
+  borderRadius: 6, background: 'var(--color-ink)', color: 'var(--color-bg)',
   fontSize: '15px', fontWeight: 600, border: 'none', cursor: 'pointer',
 };
 
 const ghostBtn: React.CSSProperties = {
   display: 'block', width: '100%', padding: '13px',
-  borderRadius: '12px', background: 'transparent', color: 'var(--L-sub)',
-  fontSize: '14px', border: '1.5px solid var(--L-border)', cursor: 'pointer',
+  borderRadius: 6, background: 'transparent', color: 'var(--color-sub)',
+  fontSize: '14px', border: '1px solid var(--color-edge)', cursor: 'pointer',
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '13px', color: 'var(--L-sub)', fontWeight: 600,
+  fontSize: '13px', color: 'var(--color-sub)', fontWeight: 600,
   marginBottom: '8px',
 };

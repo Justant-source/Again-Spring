@@ -19,12 +19,13 @@ test.describe('Journey 21-A: 비밀번호 찾기 UI', () => {
     await page.goto(`${BASE}/forgot-password`)
     await page.waitForLoadState('domcontentloaded')
 
-    const emailInput = page.locator('input[type="email"], input[placeholder="이메일"]').first()
+    // 입력칸은 placeholder 없이 라벨로만 설명한다 (UI 개편 v2)
+    const emailInput = page.getByLabel('이메일', { exact: true })
     await expect(emailInput).toBeVisible({ timeout: 15_000 })
     await emailInput.fill('e2e-nonexistent@again.com')
 
     await page.getByRole('button', { name: /임시 비밀번호 받기|발송/ }).click()
-    await expect(page.getByText(/메일|확인/)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('메일을 확인해주세요')).toBeVisible({ timeout: 10_000 })
   })
 })
 

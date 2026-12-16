@@ -36,8 +36,8 @@ export function SideStory({
   voteDisabled = false,
 }: SideStoryProps) {
   const ELLIPSIS = '......';
-  const c = side === 'g' ? 'var(--faction-author)' : 'var(--faction-partner)';
-  const cDk = side === 'g' ? 'var(--faction-author-dk)' : 'var(--faction-partner-dk)';
+  const c = side === 'g' ? 'var(--color-author)' : 'var(--color-partner)';
+  const cDk = side === 'g' ? 'var(--color-author)' : 'var(--color-partner)';
   const textRef = useRef<HTMLDivElement | null>(null);
   const [displayBody, setDisplayBody] = useState(body);
 
@@ -58,7 +58,7 @@ export function SideStory({
     measureEl.style.visibility = 'hidden';
     measureEl.style.pointerEvents = 'none';
     measureEl.style.fontSize = '14px';
-    measureEl.style.color = 'var(--B-ink)';
+    measureEl.style.color = 'var(--color-ink)';
     measureEl.style.lineHeight = '20px';
     measureEl.style.fontFamily = 'var(--font-sans)';
     measureEl.style.whiteSpace = 'pre-wrap';
@@ -130,10 +130,10 @@ export function SideStory({
     <div
       onClick={onSelect}
       style={{
-        background: 'var(--B-bg)',
+        background: 'var(--color-bg)',
         borderRadius: 4,
         padding: '14px 16px',
-        border: `1px solid ${selected ? cDk : 'var(--B-line-soft)'}`,
+        border: `1px solid ${selected ? cDk : 'var(--color-line)'}`,
         boxShadow: selected ? `inset 3px 0 0 ${cDk}` : undefined,
         cursor: onSelect ? 'pointer' : clamp ? 'pointer' : 'default',
         transition: 'border-color 0.15s',
@@ -145,7 +145,7 @@ export function SideStory({
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: c, flexShrink: 0 }} />
           <span style={{ fontSize: 13, color: c, fontWeight: 500, flexShrink: 0 }}>{label}</span>
           {meta && (
-            <span style={{ fontSize: 12, color: 'var(--B-meta)', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 12, color: 'var(--color-sub)', whiteSpace: 'nowrap' }}>
               {meta}
             </span>
           )}
@@ -169,7 +169,7 @@ export function SideStory({
               borderRadius: 4,
               cursor: voteDisabled ? 'default' : 'pointer',
               background: voted ? c : 'transparent',
-              color: voted ? 'var(--B-accent-fg)' : c,
+              color: voted ? 'var(--color-bg)' : c,
               border: `1px solid ${c}`,
               opacity: voteDisabled && !voted ? 0.45 : 1,
               fontFamily: 'inherit',
@@ -199,7 +199,7 @@ export function SideStory({
         data-testid={`side-story-body-${side}`}
         style={{
           fontSize: 14,
-          color: 'var(--B-ink)',
+          color: 'var(--color-ink)',
           lineHeight: '20px',
           fontFamily: 'var(--font-sans)',
           whiteSpace: 'pre-wrap',

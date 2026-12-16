@@ -46,9 +46,9 @@ export default function OAuthCallbackPage() {
 
   if (error) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100dvh', gap: 16 }}>
-        <p style={{ fontSize: 15, color: '#c0392b' }}>{error}</p>
-        <button onClick={() => router.push(authHref('/login', returnPath))} style={{ fontSize: 14, textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}>
+      <div className="flex flex-col items-center justify-center h-[100dvh] gap-4 px-6 bg-bg">
+        <p role="alert" className="text-[15px] text-danger text-center">{error}</p>
+        <button type="button" onClick={() => router.push(authHref('/login', returnPath))} className="h-11 px-3 text-[14px] text-ink underline">
           로그인 페이지로 돌아가기
         </button>
       </div>
@@ -56,8 +56,8 @@ export default function OAuthCallbackPage() {
   }
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
-      <p style={{ fontSize: 15, color: 'var(--B-meta)' }}>로그인 처리 중...</p>
+    <div className="flex items-center justify-center h-[100dvh] bg-bg">
+      <p className="text-[15px] text-sub">로그인 처리 중...</p>
     </div>
   );
 }

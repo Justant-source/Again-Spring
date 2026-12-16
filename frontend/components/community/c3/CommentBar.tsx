@@ -20,8 +20,8 @@ export function CommentBar({ replyTo, onClick }: CommentBarProps) {
         maxWidth: 640,
         margin: '0 auto',
         zIndex: 100,
-        background: 'var(--B-bg)',
-        borderTop: '1px solid var(--B-line-soft)',
+        background: 'var(--color-bg)',
+        borderTop: '1px solid var(--color-line)',
         padding: 'max(10px, env(safe-area-inset-bottom, 10px)) 16px 10px',
         cursor: 'text',
         userSelect: 'none',
@@ -33,10 +33,10 @@ export function CommentBar({ replyTo, onClick }: CommentBarProps) {
           alignItems: 'center',
           height: 54,
           padding: '0 16px',
-          border: '1px solid var(--B-border)',
+          border: '1px solid var(--color-edge)',
           borderRadius: 4,
           fontSize: 14,
-          color: 'var(--B-meta)',
+          color: 'var(--color-sub)',
         }}
       >
         {replyTo ? `↩ @${replyTo} 에게 대댓글` : '댓글을 남겨주세요.'}

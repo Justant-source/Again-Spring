@@ -9,13 +9,16 @@ interface UserChipProps {
   user?: User | null;
 }
 
+/**
+ * 상단 우측 사용자 표시. 글자만 쓴다 (아바타·원형 배지 없음).
+ * 게스트·비로그인: "로그인" (누르면 게스트 안내 시트). 회원: 닉네임 (누르면 내 정보).
+ */
 export function UserChip({ user }: UserChipProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const router = useRouter();
 
   const isGuest = user?.isGuest ?? true;
-  const initial = isGuest ? '?' : (user?.nickname?.charAt(0) || '?');
-  const nickname = user?.nickname || '';
+  const label = isGuest ? '로그인' : (user?.nickname || '');
 
   const handleClick = () => {
     if (isGuest && user) {
@@ -33,28 +36,21 @@ export function UserChip({ user }: UserChipProps) {
         role="button"
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === 'Enter') handleClick(); }}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer' }}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          minHeight: 44,
+          maxWidth: 120,
+          fontSize: 14,
+          fontWeight: 600,
+          color: 'var(--color-ink)',
+          cursor: 'pointer',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
       >
-        <span style={{
-          width: 22, height: 22, borderRadius: '50%',
-          background: isGuest ? 'transparent' : 'var(--P-a)',
-          border: isGuest ? '1.5px dashed var(--B-meta)' : 'none',
-          color: isGuest ? 'var(--B-meta)' : 'white',
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 11, fontWeight: 500, flexShrink: 0,
-        }}>
-          {initial}
-        </span>
-        {nickname && (
-          <span style={{
-            fontSize: 12,
-            color: isGuest ? 'var(--B-meta)' : 'var(--B-ink)',
-            fontWeight: 500,
-            maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-          }}>
-            {nickname}
-          </span>
-        )}
+        {label}
       </div>
 
       {sheetOpen && user && (

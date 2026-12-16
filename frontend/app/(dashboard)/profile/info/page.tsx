@@ -8,9 +8,11 @@ import { ChangePasswordSection } from '@/components/profile/ChangePasswordSectio
 import { permissionsFor } from '@/lib/constants/userPermissions';
 import { api } from '@/lib/api/client';
 import { generateGuestNickname } from '@/lib/utils/guestNickname';
+import { PhoneFrame, PhoneHeader } from '@/components/shared/PhoneFrame';
 
-const PEACH = '#C9785A';
-const SAGE = '#5F8F76';
+const inputCls = 'h-11 w-full border border-edge rounded-md px-3 text-[15px] text-ink bg-bg outline-none focus:border-ink';
+const btnCls = 'h-11 px-3 rounded-md border border-edge text-[14px] text-ink whitespace-nowrap disabled:opacity-40';
+const menuBtnCls = 'w-full h-12 px-4 flex items-center justify-between text-[15px] text-ink border-b border-line text-left';
 
 export default function ProfileInfoPage() {
   const router = useRouter();
@@ -101,141 +103,69 @@ export default function ProfileInfoPage() {
     }
   };
 
-  const avatarChar = (user.nickname || '?').charAt(0);
-
   return (
-    <div style={{ background: 'var(--L-bg)', minHeight: '100vh', paddingBottom: 80 }}>
-      <div style={{ maxWidth: 640, margin: '0 auto', padding: '18px 22px 0' }}>
-
-        {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 22 }}>
-          <button
-            onClick={() => router.back()}
-            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 20, color: 'var(--L-sub)', lineHeight: 1 }}
-          >
-            ‹
-          </button>
-          <span style={{ fontSize: 17, fontWeight: 500, color: 'var(--L-ink)' }}>
-            내 정보
-          </span>
-        </div>
-
-        {/* 프로필 행 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28 }}>
-          <span style={{
-            width: 46, height: 46, borderRadius: '50%',
-            background: 'var(--P-a)',
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 18, color: '#fff',
-            flexShrink: 0,
-          }}>
-            {avatarChar}
-          </span>
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--L-ink)' }}>{user.nickname}</div>
-            {user.email && (
-              <div style={{ fontSize: 12, color: 'var(--L-sub)', marginTop: 3 }}>{user.email}</div>
-            )}
-          </div>
+    <PhoneFrame>
+      <PhoneHeader title="내 정보" />
+      <div className="px-4 pt-5 pb-16 flex flex-col gap-6">
+        <div>
+          <div className="text-[13px] text-sub">닉네임</div>
+          <div className="text-[16px] font-semibold text-ink break-all">{user.nickname}</div>
+          {user.email && <div className="text-[13px] text-sub mt-0.5 break-all">{user.email}</div>}
         </div>
 
         {/* 닉네임 변경 */}
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 12, color: 'var(--L-sub)', marginBottom: 8 }}>닉네임 변경</div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div>
+          <label htmlFor="profile-nickname" className="block text-[14px] font-semibold text-ink mb-1.5">닉네임 변경</label>
+          <div className="flex gap-2 items-center">
             <input
+              id="profile-nickname"
               value={newNickname}
               onChange={(e) => { setNewNickname(e.target.value); setNickError(''); setNickSuccess(false); }}
               placeholder={user.nickname}
               maxLength={12}
-              style={{
-                flex: 1, border: 'none', borderBottom: '1px solid var(--L-border)',
-                background: 'transparent', fontSize: 14, color: 'var(--L-ink)',
-                padding: '4px 0 6px', outline: 'none',
-              }}
+              className={`${inputCls} flex-1 min-w-0`}
             />
-            <button
-              onClick={handleShuffleNickname}
-              disabled={nickShuffling}
-              style={{
-                border: '1px solid var(--L-border)', borderRadius: 4, padding: '4px 10px',
-                background: 'none', fontSize: 12, color: 'var(--L-sub)', cursor: 'pointer',
-                whiteSpace: 'nowrap', flexShrink: 0,
-              }}
-            >
+            <button type="button" onClick={handleShuffleNickname} disabled={nickShuffling} className={btnCls}>
               {nickShuffling ? '...' : '다른 이름'}
             </button>
-            <button
-              onClick={handleSaveNickname}
-              disabled={nickSaving}
-              style={{
-                border: '1px solid var(--L-ink)', borderRadius: 4, padding: '4px 12px',
-                background: 'none', fontSize: 12, color: 'var(--L-ink)', cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
+            <button type="button" onClick={handleSaveNickname} disabled={nickSaving} className="h-11 px-3 rounded-md bg-ink text-bg text-[14px] font-semibold whitespace-nowrap disabled:opacity-40">
               {nickSaving ? '...' : '저장'}
             </button>
           </div>
-          {nickError && <div style={{ fontSize: 11, color: PEACH, marginTop: 4 }}>{nickError}</div>}
-          {nickSuccess && <div style={{ fontSize: 11, color: SAGE, marginTop: 4 }}>닉네임이 변경됐어요</div>}
+          {nickError && <div role="alert" className="text-[13px] text-danger mt-1">{nickError}</div>}
+          {nickSuccess && <div className="text-[13px] text-sub mt-1">닉네임이 변경됐어요</div>}
         </div>
 
         {/* 비밀번호 변경 */}
-        <div style={{ marginBottom: 20 }}>
+        <div>
           <ChangePasswordSection />
         </div>
 
         {/* 관리자 */}
-        {permissionsFor(user).ui.showAdminEntryButton && (
-          <button
-            onClick={() => router.push('/admin')}
-            style={{
-              background: 'none', border: '1px solid var(--L-border)', borderRadius: 4,
-              padding: '10px 14px', fontSize: 13, color: 'var(--L-ink)', cursor: 'pointer',
-              textAlign: 'left', width: '100%', marginBottom: 12,
-            }}
-          >
-            관리자 대시보드 ›
-          </button>
-        )}
-        {permissionsFor(user).admin.canAccessMarketing && (
-          <button
-            onClick={() => router.push('/admin/marketing')}
-            style={{
-              background: 'none', border: '1px solid var(--L-border)', borderRadius: 4,
-              padding: '10px 14px', fontSize: 13, color: 'var(--L-ink)', cursor: 'pointer',
-              textAlign: 'left', width: '100%', marginBottom: 20,
-            }}
-          >
-            마케팅 관리 ›
-          </button>
+        {(permissionsFor(user).ui.showAdminEntryButton || permissionsFor(user).admin.canAccessMarketing) && (
+          <div className="border-t border-line">
+            {permissionsFor(user).ui.showAdminEntryButton && (
+              <button type="button" onClick={() => router.push('/admin')} className={menuBtnCls}>
+                관리자 대시보드
+              </button>
+            )}
+            {permissionsFor(user).admin.canAccessMarketing && (
+              <button type="button" onClick={() => router.push('/admin/marketing')} className={menuBtnCls}>
+                마케팅 관리
+              </button>
+            )}
+          </div>
         )}
 
         {/* 로그아웃 / 계정 삭제 */}
-        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-          <button
-            onClick={handleLogout}
-            style={{
-              flex: 1, border: '1px solid var(--L-border)', borderRadius: 4,
-              padding: '11px 0', background: 'none',
-              fontSize: 13, color: 'var(--L-sub)', cursor: 'pointer',
-            }}
-          >
+        <div className="flex gap-2">
+          <button type="button" onClick={handleLogout} className="flex-1 h-11 rounded-md border border-edge text-[14px] text-ink">
             로그아웃
           </button>
-          <button
-            onClick={() => setShowDeleteModal(true)}
-            style={{
-              flex: 1, border: `1px solid ${PEACH}`, borderRadius: 4,
-              padding: '11px 0', background: 'none',
-              fontSize: 13, color: PEACH, cursor: 'pointer',
-            }}
-          >
+          <button type="button" onClick={() => setShowDeleteModal(true)} className="flex-1 h-11 rounded-md border border-danger text-[14px] text-danger">
             계정 삭제
           </button>
         </div>
-
       </div>
 
       <DeleteAccountModal
@@ -247,6 +177,6 @@ export default function ProfileInfoPage() {
           router.push('/');
         }}
       />
-    </div>
+    </PhoneFrame>
   );
 }

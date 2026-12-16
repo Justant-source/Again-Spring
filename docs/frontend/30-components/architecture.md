@@ -208,7 +208,7 @@ export const communityHandlers = [
 ```
 app/community/page.tsx (Server RSC)
   ↓
-  ├─ components/community/c3/FeedCard.tsx (Client)
+  ├─ components/community/c3/PostRow.tsx (Client)
   │   ├─ hooks: useFeed(), useLike()
   │   └─ lib/api/community.ts
   │
@@ -227,7 +227,7 @@ Page → api.getPosts()
   ↓
 [무한스크롤] Intersection Observer
   ↓
-FeedCard 렌더링
+PostRow 렌더링
 ```
 
 ### 2. 게시글 작성 (`/community/new`)
@@ -245,7 +245,7 @@ POST /api/community/posts { userTitle, bodyRaw, category }
 ### 3. 투표 (`/community/[id]`)
 
 ```
-VoteBar [작성자 / 상대방]
+VoteBar [작성자 / 상대방] (투표 전 비노출)
   ↓
 POST /api/community/posts/{id}/vote { optionId }
   ↓

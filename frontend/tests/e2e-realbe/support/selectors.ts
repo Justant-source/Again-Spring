@@ -12,8 +12,9 @@
  */
 
 // ── 인증 ──────────────────────────────────────────────────────────
-export const EMAIL_INPUT_PLACEHOLDER = '이메일'
-export const PASSWORD_INPUT_PLACEHOLDER = '비밀번호'
+// 입력칸은 placeholder 없이 라벨로만 설명한다 (UI 개편 v2). getByLabel(..., { exact: true }) 로 찾는다.
+export const EMAIL_INPUT_LABEL = '이메일'
+export const PASSWORD_INPUT_LABEL = '비밀번호'
 export const LOGIN_BUTTON = { name: '로그인' } as const
 export const GUEST_START_BUTTON = { name: '시작하기' } as const
 
@@ -38,7 +39,14 @@ export const NAV_ACTIVITY = '[data-testid="nav-activity"]'
 // 투표 (SideStory 우측 끝 버튼 · C3StoryDetail 완료 배지)
 export const STORY_VOTE_BTN = (side: 'g' | 'r') => `[data-testid="story-vote-btn-${side}"]`
 export const STORY_BODY = (side: 'g' | 'r') => `[data-testid="side-story-body-${side}"]`
-export const VOTE_COMPLETE_BADGE = '[data-testid="vote-complete-badge"]'
+/** 투표 영역 전체 (상세 본문 아래). 투표 전에는 여기에도 %가 없어야 한다. */
+export const VOTE_SECTION = '[data-testid="vote-section"]'
+/** 투표 결과 막대 — 투표 후에만 렌더된다 (비율 비노출 원칙). */
+export const VOTE_RESULT = '[data-testid="vote-result"]'
+/** 투표 취소 — 명시 버튼으로만 취소한다. */
+export const VOTE_CANCEL_BTN = '[data-testid="vote-cancel-btn"]'
+/** 댓글 닉네임 옆 투표한 쪽 라벨 (배포 기준 시각 이후 댓글만). */
+export const COMMENT_VOTE_SIDE = '[data-testid="comment-vote-side"]'
 // 댓글
 export const COMMENT_BAR_PLACEHOLDER = '댓글을 남겨주세요.'
 export const COMMENT_COMPOSE_TEXTAREA = 'textarea'
@@ -83,12 +91,20 @@ export const DELETED_POST = {
   plazaBtn: '[data-testid="deleted-post-plaza-btn"]',
 } as const
 
-// ── 랜딩 페이지 ──────────────────────────────────────────────────
-// app/page.tsx에 추가된 data-testid (2026-06-07 e2e 재편 시 부착)
-export const LANDING = {
-  latestPill: '[data-testid="landing-latest-pill"]', // 방금 올라온 사연 알약 버튼
-  todayCard:  '[data-testid="landing-today-card"]',  // 오늘의 사연 카드
-  cta:        '[data-testid="landing-cta"]',          // "다시봄 광장" CTA 버튼
+// ── 공통 셸 (UI 개편 v2) ──────────────────────────────────────────
+export const SHELL = {
+  brandBar:  '[data-testid="brand-bar"]',
+  postRow:   '[data-testid="post-row"]',
+  appFooter: '[data-testid="app-footer"]',
+  footerFeedback: '[data-testid="footer-feedback"]',
+} as const
+/** 상단 검색 버튼 (BrandBar, aria-label) */
+export const SEARCH_BTN_NAME = { name: '사연 검색' } as const
+/** 뒤로가기 (aria-label) */
+export const BACK_BTN_NAME = { name: '뒤로' } as const
+// 홈 전면 교체 (UI 개편 v2): 슬로건·알약·CTA 없음. 순위 행만 남는다.
+export const HOME = {
+  rankRow: '[data-testid="home-rank-row"]',
 } as const
 
 // ── AI 유저 생성 현황 패널 ──────────────────────────────────────

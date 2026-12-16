@@ -6,6 +6,9 @@ import { useRouter, useParams } from 'next/navigation';
 import { PhoneFrame, PhoneHeader } from '@/components/shared/PhoneFrame';
 import { api } from '@/lib/api/client';
 
+const inputCls = 'w-full h-12 border border-edge rounded-md px-3 text-[16px] text-ink bg-bg outline-none focus:border-ink';
+const labelCls = 'block text-[14px] font-semibold text-ink mb-1.5';
+
 export default function ResetPasswordPage() {
   const router = useRouter();
   const params = useParams();
@@ -54,79 +57,54 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <PhoneFrame tone="L">
+    <PhoneFrame>
       <PhoneHeader title="비밀번호 재설정" onBack={() => window.history.length > 1 ? router.back() : router.replace('/login')} />
-      <div style={{ padding: '8px 28px 28px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div className="letter-card" style={{ padding: '28px' }}>
-          {success ? (
-            <>
-              <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>완료</div>
-              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
-                비밀번호가 변경되었어요
-              </div>
-              <div style={{ fontSize: 14, color: 'var(--L-sub)', marginBottom: 28 }}>
-                새 비밀번호로 로그인해주세요.
-              </div>
-            </>
-          ) : (
-            <>
-              <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>새 비밀번호</div>
-              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
-                비밀번호를 설정해주세요
-              </div>
+      <div className="px-4 pt-6 pb-8 flex flex-col gap-6">
+        {success ? (
+          <>
+            <div className="text-[15px] text-ink leading-relaxed">
+              <div className="font-semibold mb-2">비밀번호가 변경되었어요</div>
+              새 비밀번호로 로그인해 주세요.
+            </div>
+          </>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div>
+              <label htmlFor="reset-password" className={labelCls}>새 비밀번호</label>
+              <input
+                id="reset-password"
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={inputCls}
+              />
+              <div className="text-[13px] text-sub mt-1">8자 이상</div>
+            </div>
 
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <div>
-                  <input
-                    type="password"
-                    placeholder="새 비밀번호 (8자 이상)"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    style={{
-                      width: '100%',
-                      borderBottom: '1px solid var(--L-border)',
-                      background: 'transparent',
-                      color: 'var(--L-ink)',
-                      fontSize: 15,
-                      padding: '8px 0',
-                      outline: 'none',
-                      fontFamily: 'var(--font-sans)',
-                    }}
-                    onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                    onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-                  />
-                </div>
+            <div>
+              <label htmlFor="reset-password-confirm" className={labelCls}>비밀번호 확인</label>
+              <input
+                id="reset-password-confirm"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className={inputCls}
+              />
+            </div>
 
-                <div>
-                  <input
-                    type="password"
-                    placeholder="비밀번호 확인"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    style={{
-                      width: '100%',
-                      borderBottom: '1px solid var(--L-border)',
-                      background: 'transparent',
-                      color: 'var(--L-ink)',
-                      fontSize: 15,
-                      padding: '8px 0',
-                      outline: 'none',
-                      fontFamily: 'var(--font-sans)',
-                    }}
-                    onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                    onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-                  />
-                </div>
+            {error && <div role="alert" className="text-[14px] text-danger">{error}</div>}
 
-                {error && <div style={{ fontSize: 13, color: 'var(--L-point)', marginTop: 8 }}>{error}</div>}
-
-                <button type="submit" disabled={loading} className="btn-L" style={{ marginTop: 12 }}>
-                  {loading ? '변경 중...' : '비밀번호 변경'}
-                </button>
-              </form>
-            </>
-          )}
-        </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-12 rounded-md bg-ink text-bg text-[16px] font-semibold disabled:opacity-40"
+            >
+              {loading ? '변경 중...' : '비밀번호 변경'}
+            </button>
+          </form>
+        )}
       </div>
     </PhoneFrame>
   );

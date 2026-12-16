@@ -9,7 +9,7 @@
 import { test, expect } from '../support/no-llm-fixture'
 import { createPost, guestLogin, tokenFromStorageState } from '../support/api'
 import { authStatePath } from '../fixtures/auth-state'
-import { PERSONAS } from '../fixtures/personas'
+import { PERSONAS, PERSONA_TEST1 } from '../fixtures/personas'
 import {
   COMMENT_BAR_PLACEHOLDER,
   COMMENT_SUBMIT_BTN,
@@ -17,6 +17,9 @@ import {
   COMMENT_MENU_EDIT,
   COMMENT_MENU_DELETE,
   COMMENT_MENU_REPORT,
+  COMMENT_VOTE_SIDE,
+  STORY_VOTE_BTN,
+  VOTE_RESULT,
 } from '../support/selectors'
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:8090'
@@ -144,6 +147,8 @@ test.describe('Journey 05-C: 댓글 무한스크롤 중복 방지 (bd7589c 회�
     // 새로고침 → 첫 로드 경로 재현
     await page.reload()
     await expect(page.getByText(COMMENT_BAR_PLACEHOLDER)).toBeVisible({ timeout: 12_000 })
+    // 댓글 목록은 상세 응답 뒤에 따로 로드된다. 목록이 그려질 때까지 기다린 뒤 센다.
+    await expect(page.locator('[id^="comment-"]').first()).toBeVisible({ timeout: 10_000 })
 
     // 버그 발생 시: 첫 페이지 댓글 2배 중복 → id가 2개씩 존재
     const ids = await page
@@ -151,5 +156,57 @@ test.describe('Journey 05-C: 댓글 무한스크롤 중복 방지 (bd7589c 회�
       .evaluateAll((els) => els.map((e) => e.id))
     expect(ids.length).toBeGreaterThanOrEqual(1)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+// ── D. 댓글 투표 측 라벨 (UI 개편 v2, voteSide) ──────────────────
+// 투표한 회원이 쓴 댓글에만 닉네임 옆에 "작성자 공감"/"상대방 공감"이 붙는다.
+// 투표하지 않은 게스트 댓글에는 붙지 않는다. dev의 COMMENT_VOTE_SIDE_FROM(과거 기준 시각) 이후 댓글만 대상.
+test.describe('Journey 05-D: 댓글 투표 측 라벨 (voteSide)', () => {
+  test.use({ storageState: authStatePath(PERSONA_TEST1.email) })
+
+  test('투표한 회원 댓글 → "작성자 공감" 라벨, 투표 안 한 게스트 댓글 → 라벨 없음', async ({ page, request }) => {
+    const authorToken = await guestLogin(request, 'E2E글쓴이')
+    const postId = await createPost(request, {
+      token: authorToken,
+      title: 'E2E 댓글 투표 측 라벨',
+      body: 'e2e 댓글 투표 측 라벨 테스트용 사연 본문입니다.',
+    })
+
+    // 회원(test1)이 작성자 쪽(optionId 첫 번째)에 투표
+    const voterToken = tokenFromStorageState(PERSONA_TEST1.email)
+    const detail = await request.get(`${BASE}/api/community/posts/${postId}`, {
+      headers: { Authorization: `Bearer ${voterToken}` },
+    })
+    const detailJson = await detail.json()
+    const authorOptionId = detailJson.voteOptions[0].id as number
+    const voteRes = await request.post(`${BASE}/api/community/posts/${postId}/vote`, {
+      headers: { Authorization: `Bearer ${voterToken}` },
+      data: { optionId: authorOptionId },
+    })
+    expect(voteRes.ok()).toBeTruthy()
+
+    // 투표한 회원 댓글 + 투표하지 않은 게스트 댓글
+    const voterComment = await request.post(`${BASE}/api/community/posts/${postId}/comments`, {
+      headers: { Authorization: `Bearer ${voterToken}` },
+      data: { body: '투표한 회원이 쓴 댓글' },
+    })
+    expect(voterComment.ok()).toBeTruthy()
+    const otherToken = await guestLogin(request, 'E2E미투표')
+    const guestComment = await request.post(`${BASE}/api/community/posts/${postId}/comments`, {
+      headers: { Authorization: `Bearer ${otherToken}` },
+      data: { body: '투표하지 않은 게스트 댓글' },
+    })
+    expect(guestComment.ok()).toBeTruthy()
+
+    // 상세 페이지 (회원 로그인 상태). 투표 후이므로 결과 막대가 보인다.
+    await page.goto(`${BASE}/community/${postId}`)
+    await expect(page.locator(VOTE_RESULT)).toBeVisible({ timeout: 10_000 })
+    await expect(page.locator(STORY_VOTE_BTN('g'))).toHaveCount(0)
+
+    const sideLabels = page.locator(COMMENT_VOTE_SIDE)
+    await expect(sideLabels).toHaveCount(1, { timeout: 8_000 })
+    await expect(sideLabels.first()).toHaveText('작성자 공감')
+    await expect(page.getByText('투표하지 않은 게스트 댓글')).toBeVisible()
   })
 })

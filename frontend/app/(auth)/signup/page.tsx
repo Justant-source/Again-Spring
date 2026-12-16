@@ -4,10 +4,14 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { PhoneFrame, PhoneHeader } from '@/components/shared/PhoneFrame';
+import { Icon } from '@/components/shared/Icon';
 import { useUserStore } from '@/lib/store/userStore';
 import { api } from '@/lib/api/client';
 import { oauthRedirect, safeRedirect, authHref } from '@/lib/auth/oauth';
 import { generateGuestNickname } from '@/lib/utils/guestNickname';
+
+const inputCls = 'w-full h-12 border border-edge rounded-md px-3 text-[16px] text-ink bg-bg outline-none focus:border-ink';
+const labelCls = 'block text-[14px] font-semibold text-ink mb-1.5';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -74,17 +78,6 @@ export default function SignupPage() {
     } finally {
       setNicknameShuffling(false);
     }
-  };
-
-  const inputStyle = {
-    width: '100%',
-    borderBottom: '1px solid var(--L-border)',
-    background: 'transparent',
-    color: 'var(--L-ink)',
-    fontSize: 15,
-    padding: '8px 0',
-    outline: 'none',
-    fontFamily: 'var(--font-sans)',
   };
 
   const handleSendCode = async () => {
@@ -170,241 +163,194 @@ export default function SignupPage() {
   };
 
   return (
-    <PhoneFrame tone="L">
+    <PhoneFrame>
       <PhoneHeader
         title="회원가입"
         onBack={() => window.history.length > 1 ? router.back() : router.replace('/login')}
       />
-      <div style={{ padding: '8px 28px 28px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div className="letter-card" style={{ padding: '28px' }}>
-          <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>
-            다시 봄을
-          </div>
-          <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
-            시작할 이름을<br />알려주세요
-          </div>
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-                <input
-                  type="text"
-                  placeholder="닉네임"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  style={{ ...inputStyle, flex: 1 }}
-                  onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                  onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-                />
-                <button
-                  type="button"
-                  onClick={handleShuffleNickname}
-                  disabled={nicknameShuffling}
-                  style={{ background: 'none', border: 'none', color: 'var(--L-ink)', fontSize: 11, textDecoration: 'underline', cursor: 'pointer', padding: '0 0 8px 0', whiteSpace: 'nowrap', opacity: nicknameShuffling ? 0.5 : 1 }}
-                >
-                  {nicknameShuffling ? '...' : '다른 이름'}
-                </button>
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--L-sub)', marginTop: 4 }}>3~12자</div>
+      <div className="px-4 pt-6 pb-8 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div>
+            <label htmlFor="signup-nickname" className={labelCls}>닉네임</label>
+            <div className="flex items-center gap-2">
+              <input
+                id="signup-nickname"
+                type="text"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                className={`${inputCls} flex-1`}
+              />
+              <button
+                type="button"
+                onClick={handleShuffleNickname}
+                disabled={nicknameShuffling}
+                className="h-12 px-3 text-[14px] text-ink underline whitespace-nowrap disabled:opacity-50"
+              >
+                {nicknameShuffling ? '...' : '다른 이름'}
+              </button>
             </div>
+            <div className="text-[13px] text-sub mt-1">3~12자</div>
+          </div>
 
-            <div>
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-                <input
-                  type="email"
-                  placeholder="이메일"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  style={{ ...inputStyle, flex: 1 }}
-                  onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                  onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-                />
-                <button
-                  type="button"
-                  onClick={handleSendCode}
-                  disabled={sendingCode || !email}
-                  style={{
-                    padding: '6px 12px',
-                    background: 'var(--B-accent)',
-                    color: 'var(--L-bg)',
-                    border: 'none',
-                    borderRadius: 6,
-                    fontSize: 12,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    opacity: sendingCode || !email ? 0.5 : 1,
-                  }}
-                >
-                  {sendingCode ? '전송 중...' : codeSent ? '재전송' : '인증코드 전송'}
-                </button>
-              </div>
-              {codeSent && (
-                <div style={{ fontSize: 11, color: '#4caf50', marginTop: 4 }}>
-                  {sentToEmail}로 인증코드를 발송했어요
-                </div>
-              )}
+          <div>
+            <label htmlFor="signup-email" className={labelCls}>이메일</label>
+            <div className="flex items-center gap-2">
+              <input
+                id="signup-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={`${inputCls} flex-1`}
+              />
+              <button
+                type="button"
+                onClick={handleSendCode}
+                disabled={sendingCode || !email}
+                className="h-12 px-3 rounded-md bg-ink text-bg text-[14px] font-semibold whitespace-nowrap disabled:opacity-40"
+              >
+                {sendingCode ? '전송 중...' : codeSent ? '재전송' : '인증코드 전송'}
+              </button>
             </div>
-
             {codeSent && (
-              <div>
-                <input
-                  type="text"
-                  placeholder="인증코드 4자리"
-                  value={verificationCode}
-                  onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  maxLength={4}
-                  inputMode="numeric"
-                  style={{ ...inputStyle, letterSpacing: '0.3em', fontSize: 18, textAlign: 'center' }}
-                  onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                  onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-                />
-              </div>
+              <div className="text-[13px] text-sub mt-1">{sentToEmail}로 인증코드를 발송했어요</div>
             )}
+          </div>
 
+          {codeSent && (
             <div>
+              <label htmlFor="signup-code" className={labelCls}>인증코드</label>
               <input
-                type="password"
-                placeholder="비밀번호"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={inputStyle}
-                onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-              />
-              <div style={{ fontSize: 11, color: 'var(--L-sub)', marginTop: 4 }}>8자 이상</div>
-            </div>
-
-            <div>
-              <input
-                type="password"
-                placeholder="비밀번호 확인"
-                value={passwordConfirm}
-                onChange={(e) => setPasswordConfirm(e.target.value)}
-                style={inputStyle}
-                onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
+                id="signup-code"
+                type="text"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                maxLength={4}
+                inputMode="numeric"
+                className={`${inputCls} tracking-[0.3em] text-center text-[18px]`}
               />
             </div>
+          )}
 
+          <div>
+            <label htmlFor="signup-password" className={labelCls}>비밀번호</label>
+            <input
+              id="signup-password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputCls}
+            />
+            <div className="text-[13px] text-sub mt-1">8자 이상</div>
+          </div>
 
-            {error && (
-              <div style={{ fontSize: 13, color: 'var(--L-point)' }}>{error}</div>
-            )}
+          <div>
+            <label htmlFor="signup-password-confirm" className={labelCls}>비밀번호 확인</label>
+            <input
+              id="signup-password-confirm"
+              type="password"
+              autoComplete="new-password"
+              value={passwordConfirm}
+              onChange={(e) => setPasswordConfirm(e.target.value)}
+              className={inputCls}
+            />
+          </div>
 
-            <button
-              type="submit"
-              disabled={loading || !termsAgreed || !privacyAgreed || !disclaimerAgreed}
-              className="btn-L"
-              style={{
-                marginTop: 12,
-                opacity: (!termsAgreed || !privacyAgreed || !disclaimerAgreed) ? 0.5 : 1,
-              }}
-            >
-              {loading ? '가입 중...' : '가입하기'}
-            </button>
-          </form>
-        </div>
+          {error && (
+            <div role="alert" className="text-[14px] text-danger">{error}</div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || !termsAgreed || !privacyAgreed || !disclaimerAgreed}
+            className="h-12 rounded-md bg-ink text-bg text-[16px] font-semibold disabled:opacity-40"
+          >
+            {loading ? '가입 중...' : '가입하기'}
+          </button>
+        </form>
 
         {/* 소셜 회원가입 */}
-        <div style={{ marginTop: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-            <div style={{ flex: 1, height: 1, background: 'var(--L-border)' }} />
-            <span style={{ fontSize: 11, color: 'var(--L-sub)', whiteSpace: 'nowrap' }}>또는 소셜 계정으로</span>
-            <div style={{ flex: 1, height: 1, background: 'var(--L-border)' }} />
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-3 text-[13px] text-sub">
+            <div className="flex-1 h-px bg-line" />
+            <span className="whitespace-nowrap">또는 소셜 계정으로</span>
+            <div className="flex-1 h-px bg-line" />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <button
-              onClick={() => oauthRedirect('google', nextPath)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 0', border: '1px solid var(--L-border)', borderRadius: 8, background: 'var(--B-bg)', fontSize: 13, cursor: 'pointer', color: 'var(--B-ink)' }}
-            >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4"/>
-                <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z" fill="#34A853"/>
-                <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z" fill="#FBBC05"/>
-                <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z" fill="#EA4335"/>
-              </svg>
-              Google로 가입하기
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => oauthRedirect('google', nextPath)}
+            className="flex items-center justify-center gap-2 h-12 border border-edge rounded-md bg-bg text-[15px] text-ink"
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4"/>
+              <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z" fill="#34A853"/>
+              <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z" fill="#FBBC05"/>
+              <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z" fill="#EA4335"/>
+            </svg>
+            Google로 가입하기
+          </button>
         </div>
 
-        <div style={{ marginTop: 20, textAlign: 'center', fontSize: 12, color: 'var(--L-sub)' }}>
-          <Link href={authHref('/login', nextPath)} style={{ color: 'var(--L-ink)', textDecoration: 'underline' }}>
+        <div className="text-center text-[14px]">
+          <Link href={authHref('/login', nextPath)} className="inline-block py-3 -my-3 text-ink underline">
             이미 계정이 있어요
           </Link>
         </div>
       </div>
 
-      {/* 이메일 중복 모달 */}
+      {/* 이메일 중복 안내 */}
       {duplicateEmailModal && (
         <div
           role="dialog"
           aria-modal="true"
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999,
-          }}
+          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 px-4"
         >
-          <div
-            style={{
-              background: 'var(--B-bg)', borderRadius: 14, width: '85%', maxWidth: 360,
-              padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center',
-            }}
-          >
-            <div style={{ fontSize: 22 }}>이미 가입된 이메일이에요</div>
-            <div style={{ fontSize: 14, color: 'var(--B-ink)', lineHeight: 1.7 }}>
+          <div className="w-full max-w-[360px] bg-bg p-5 flex flex-col gap-4">
+            <div className="text-[18px] font-bold text-ink">이미 가입된 이메일이에요</div>
+            <div className="text-[14px] text-ink leading-relaxed">
               <strong>{email}</strong>은 이미 가입된 계정이에요.<br />
-              다른 이메일로 인증하거나, 로그인 화면에서 기존 계정으로 입장해 주세요.
+              다른 이메일로 인증하거나, 로그인 화면에서 기존 계정으로 들어가 주세요.
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
-              <button
-                onClick={() => { setDuplicateEmailModal(false); setEmail(''); }}
-                style={{
-                  padding: '12px 0', background: 'var(--B-accent)', color: 'var(--L-bg)',
-                  border: 'none', borderRadius: 8, fontSize: 14, cursor: 'pointer', fontWeight: 600,
-                }}
-              >
-                다른 이메일로 인증하기
-              </button>
-              <button
-                onClick={() => { setDuplicateEmailModal(false); router.push(authHref('/login', nextPath)); }}
-                style={{
-                  padding: '12px 0', background: 'transparent', color: 'var(--L-ink)',
-                  border: '1px solid var(--L-border)', borderRadius: 8, fontSize: 14, cursor: 'pointer',
-                }}
-              >
-                로그인 화면으로 가기
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => { setDuplicateEmailModal(false); setEmail(''); }}
+              className="h-12 rounded-md bg-ink text-bg text-[15px] font-semibold"
+            >
+              다른 이메일로 인증하기
+            </button>
+            <button
+              type="button"
+              onClick={() => { setDuplicateEmailModal(false); router.push(authHref('/login', nextPath)); }}
+              className="h-12 rounded-md border border-edge text-ink text-[15px]"
+            >
+              로그인 화면으로 가기
+            </button>
           </div>
         </div>
       )}
 
-      {/* 약관 전문 보기 모달 */}
+      {/* 약관 전문 보기 */}
       {termsModalUrl && (
         <div
           role="dialog"
           aria-modal="true"
           onClick={() => setTermsModalUrl(null)}
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999,
-          }}
+          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60 px-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{
-              background: 'var(--B-bg)', borderRadius: 12, width: '90%', maxWidth: 480,
-              height: '75vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
-            }}
+            className="w-full max-w-[480px] h-[75vh] bg-bg flex flex-col overflow-hidden"
           >
-            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 12px' }}>
+            <div className="flex justify-end px-3 py-2">
               <button
+                type="button"
                 onClick={() => setTermsModalUrl(null)}
-                style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--B-ink)' }}
-              >×</button>
+                aria-label="닫기"
+                className="w-11 h-11 text-[20px] text-ink"
+              ><Icon name="close" size={20} /></button>
             </div>
-            <iframe src={termsModalUrl} style={{ flex: 1, border: 'none' }} title="약관 전문" />
+            <iframe src={termsModalUrl} className="flex-1 border-0" title="약관 전문" />
           </div>
         </div>
       )}
@@ -422,7 +368,7 @@ function ConsentRow({
   onViewClick?: () => void;
 }) {
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: 'var(--L-ink)' }}>
+    <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: 'var(--color-ink)' }}>
       <input
         type="checkbox"
         checked={checked}
@@ -430,7 +376,7 @@ function ConsentRow({
         style={{ width: 15, height: 15, flexShrink: 0 }}
       />
       <span style={{ flex: 1 }}>
-        {required && <span style={{ color: 'var(--L-point)', marginRight: 3 }}>*</span>}
+        {required && <span style={{ color: 'var(--color-ink)', marginRight: 3 }}>*</span>}
         {label}
       </span>
       {onViewClick && (
@@ -439,7 +385,7 @@ function ConsentRow({
           onClick={onViewClick}
           style={{
             background: 'none', border: 'none', padding: 0,
-            fontSize: 11, color: 'var(--L-sub)', textDecoration: 'underline', cursor: 'pointer',
+            fontSize: 11, color: 'var(--color-sub)', textDecoration: 'underline', cursor: 'pointer',
             flexShrink: 0,
           }}
         >

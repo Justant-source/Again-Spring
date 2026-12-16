@@ -10,14 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          'Noto Sans KR',
-          '-apple-system',
-          'system-ui',
-          'Malgun Gothic',
-          'sans-serif',
-        ],
-        serif: ['Noto Sans KR', '-apple-system', 'system-ui', 'Malgun Gothic', 'sans-serif'],
+        // 관리자 기본은 Noto Sans KR. 사용자 화면은 body.app-ui 가 --font-sans 를 Pretendard 로 바꾼다.
+        sans: ['var(--font-sans)', 'sans-serif'],
+        serif: ['var(--font-sans)', 'sans-serif'],
       },
       colors: {
         // shadcn/ui CSS 변수 → Tailwind 유틸리티 매핑
@@ -55,77 +50,34 @@ const config: Config = {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        // Tone L — Letter (편지지 · 미스트 세이지)
-        'tone-l': {
-          bg: '#EDF1E8',
-          card: '#F7F9F2',
-          ink: '#2E3A2E',
-          sub: '#7C8A77',
-          border: '#D3DCC9',
-          point: '#8A3A1F',
-        },
-        // Tone P — Pastel (결과·공유 · 미스트 세이지)
-        'tone-p': {
-          bg: '#EFF4EA',
-          card: '#F7FAF2',
-          ink: '#2E3A2E',
-          sub: '#7C8A77',
-          border: '#D3DCC9',
-          a: '#C9785A', // 작성자(피치)
-          b: '#5F8F76', // 상대방(세이지)
-        },
-        // 진영색 — 작성자(피치) vs 상대방(세이지) · 중립 식별색
-        author: { DEFAULT: '#C9785A', bg: '#F6E6DD', dk: '#A55C3E' },
-        partner: { DEFAULT: '#5F8F76', bg: '#E6EFE8', dk: '#487961' },
-        // Tone Q — Quiet (PDF·Premium)
-        'tone-q': {
-          bg: '#FAFAF7',
-          card: '#FFFFFF',
-          ink: '#1A1A1A',
-          sub: '#9B9890',
-          border: '#E8E6E0',
-          point: '#6B7A8F',
-        },
-        canvas: '#EFE9DE',
-        // 블라인드 기반 UI 토큰 — 값은 globals.css `body.blind-ui` 에서 정의(scope 한정)
-        blind: {
-          bg: 'var(--B-bg)',
-          surface: 'var(--B-surface)',
-          band: 'var(--B-band)',
-          ink: 'var(--B-ink)',
-          sub: 'var(--B-sub)',
-          meta: 'var(--B-meta)',
-          foot: 'var(--B-foot)',
-          line: 'var(--B-line)',
-          'line-soft': 'var(--B-line-soft)',
-          border: 'var(--B-border)',
-          accent: 'var(--B-accent)',
-          'accent-dk': 'var(--B-accent-dk)',
-          'accent-fg': 'var(--B-accent-fg)',
-        },
+        // 사용자 화면 색 토큰 — 값의 원본은 app/globals.css `:root` 의 --color-* 한 벌
+        bg: 'var(--color-bg)',
+        band: 'var(--color-band)',
+        ink: 'var(--color-ink)',
+        sub: 'var(--color-sub)',
+        line: 'var(--color-line)',
+        edge: 'var(--color-edge)',
+        danger: 'var(--color-danger)',
+        // 진영색: 작성자 = 주황 / 상대방 = 초록. 투표 결과와 진영 라벨에만 쓴다.
+        author: { DEFAULT: 'var(--color-author)' },
+        partner: { DEFAULT: 'var(--color-partner)' },
       },
       borderRadius: {
-        // shadcn/ui가 사용하는 반지름 (sm:rounded-lg, rounded-md 등)
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
-        'letter': '3px',
-        'pastel': '14px',
-        'card-p': '18px',
+        // 관리자: 8/6/4px. 사용자 화면(body.app-ui): lg 0, md 6, sm 6 (globals.css)
+        lg: 'var(--radius-lg)',
+        md: 'var(--radius-md)',
+        sm: 'var(--radius-sm)',
       },
       boxShadow: {
-        'phone': '0 8px 40px rgba(60, 40, 20, 0.08)',
+        // 사용자 화면은 그림자 없음 (globals.css body.app-ui)
+        lg: 'var(--shadow-lg)',
+        md: 'var(--shadow-md)',
       },
       keyframes: {
         blink: { '50%': { opacity: '0' } },
-        'fade-in-up': {
-          '0%': { opacity: '0', transform: 'translateY(10px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
       },
       animation: {
         'blink': 'blink 1s infinite',
-        'fade-in-up': 'fade-in-up 0.6s ease-out',
       },
     },
   },

@@ -19,11 +19,11 @@ export default function MarkdownPage({ src, title }: { src: string; title: strin
   }, [src]);
 
   return (
-    <PhoneFrame tone="Q">
-      <PhoneHeader title={title} tone="L" onBack={() => router.back()} />
-      <div style={{ padding: '8px 28px 60px', fontSize: 14, lineHeight: 1.75, color: 'var(--Q-ink)', overflowWrap: 'break-word' }}>
+    <PhoneFrame>
+      <PhoneHeader title={title} onBack={() => router.back()} />
+      <div className="px-4 pt-4 pb-16 text-[14px] leading-[1.75] text-ink break-words">
         {loading ? (
-          <div style={{ paddingTop: 40, textAlign: 'center', color: 'var(--Q-sub)', fontSize: 13 }}>불러오는 중…</div>
+          <div className="pt-10 text-center text-[13px] text-sub">불러오는 중…</div>
         ) : (
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -35,10 +35,10 @@ export default function MarkdownPage({ src, title }: { src: string; title: strin
               ul: ({ children }) => <ul style={{ paddingLeft: 20, marginBottom: 10 }}>{children}</ul>,
               ol: ({ children }) => <ol style={{ paddingLeft: 20, marginBottom: 10 }}>{children}</ol>,
               li: ({ children }) => <li style={{ marginBottom: 4 }}>{children}</li>,
-              hr: () => <hr style={{ margin: '20px 0', border: 'none', borderTop: '1px solid var(--Q-border)' }} />,
+              hr: () => <hr style={{ margin: '20px 0', border: 'none', borderTop: '1px solid var(--color-line)' }} />,
               strong: ({ children }) => <strong style={{ fontWeight: 600 }}>{children}</strong>,
               blockquote: ({ children }) => (
-                <blockquote style={{ margin: '16px 0', padding: '12px 14px', background: 'var(--Q-card)', borderLeft: '3px solid var(--Q-border)', borderRadius: 4, fontSize: 13, color: 'var(--Q-sub)' }}>
+                <blockquote style={{ margin: '16px 0', padding: '4px 0 4px 12px', borderLeft: '2px solid var(--color-ink)', fontSize: 13, color: 'var(--color-sub)' }}>
                   {children}
                 </blockquote>
               ),
@@ -47,8 +47,8 @@ export default function MarkdownPage({ src, title }: { src: string; title: strin
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>{children}</table>
                 </div>
               ),
-              th: ({ children }) => <th style={{ textAlign: 'left', padding: '6px 10px', background: 'var(--Q-card)', borderBottom: '1px solid var(--Q-border)', fontWeight: 600 }}>{children}</th>,
-              td: ({ children }) => <td style={{ padding: '6px 10px', borderBottom: '1px solid var(--Q-border)' }}>{children}</td>,
+              th: ({ children }) => <th style={{ textAlign: 'left', padding: '6px 10px', borderBottom: '1px solid var(--color-line)', fontWeight: 600 }}>{children}</th>,
+              td: ({ children }) => <td style={{ padding: '6px 10px', borderBottom: '1px solid var(--color-line)' }}>{children}</td>,
             }}
           >
             {content}

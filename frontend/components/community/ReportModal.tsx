@@ -66,7 +66,7 @@ export function ReportModal({
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(0, 0, 0, 0.5)',
+          background: 'rgba(0, 0, 0, 0.4)',
           zIndex: 999,
         }}
       />
@@ -79,40 +79,19 @@ export function ReportModal({
           left: 0,
           right: 0,
           zIndex: 1000,
-          background: 'var(--B-bg)',
-          borderTopLeftRadius: 12,
-          borderTopRightRadius: 12,
+          background: 'var(--color-bg)',
+          borderTop: '1px solid var(--color-line)',
           maxHeight: '80vh',
           overflow: 'auto',
           paddingBottom: 'max(20px, env(safe-area-inset-bottom, 0px))',
         }}
       >
-        {/* 드래그 핸들 */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            padding: '12px 0',
-            borderBottom: '1px solid var(--P-border)',
-          }}
-        >
-          <div
-            style={{
-              width: 36,
-              height: 4,
-              background: 'var(--P-sub)',
-              borderRadius: 2,
-              opacity: 0.3,
-            }}
-          />
-        </div>
-
         {/* 헤더 + 설명 */}
         <div style={{ padding: '16px' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 600, color: 'var(--P-ink)', marginBottom: 8 }}>
+          <h2 style={{ fontSize: 16, fontWeight: 600, color: 'var(--color-ink)', marginBottom: 8 }}>
             신고 사유
           </h2>
-          <p style={{ fontSize: 12, color: 'var(--P-sub)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 13, color: 'var(--color-sub)', lineHeight: 1.6 }}>
             검토 후 조치하며, 신고는 익명이에요.
           </p>
         </div>
@@ -127,12 +106,12 @@ export function ReportModal({
                 width: '100%',
                 padding: '12px 14px',
                 marginBottom: 8,
-                background: selectedReason === reason ? 'var(--B-surface)' : 'var(--B-bg)',
-                border: `1px solid ${selectedReason === reason ? 'var(--B-ink)' : 'var(--B-border)'}`,
-                borderRadius: 4,
+                background: selectedReason === reason ? 'var(--color-band)' : 'var(--color-bg)',
+                border: `1px solid ${selectedReason === reason ? 'var(--color-ink)' : 'var(--color-edge)'}`,
+                borderRadius: 6,
                 fontSize: 14,
                 fontWeight: selectedReason === reason ? 600 : 400,
-                color: 'var(--B-ink)',
+                color: 'var(--color-ink)',
                 textAlign: 'left',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -140,15 +119,15 @@ export function ReportModal({
               onMouseEnter={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
                 if (selectedReason !== reason) {
-                  target.style.borderColor = 'var(--B-ink)';
-                  target.style.background = 'var(--B-surface)';
+                  target.style.borderColor = 'var(--color-ink)';
+                  target.style.background = 'var(--color-band)';
                 }
               }}
               onMouseLeave={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
                 if (selectedReason !== reason) {
-                  target.style.borderColor = 'var(--B-border)';
-                  target.style.background = 'var(--B-bg)';
+                  target.style.borderColor = 'var(--color-edge)';
+                  target.style.background = 'var(--color-bg)';
                 }
               }}
             >
@@ -164,10 +143,10 @@ export function ReportModal({
             disabled={!selectedReason || isSubmitting}
             style={{
               padding: '12px 14px',
-              background: selectedReason && !isSubmitting ? 'var(--B-accent)' : 'var(--B-border)',
-              color: 'var(--B-accent-fg)',
+              background: selectedReason && !isSubmitting ? 'var(--color-ink)' : 'var(--color-edge)',
+              color: 'var(--color-bg)',
               border: 'none',
-              borderRadius: 4,
+              borderRadius: 6,
               height: 44,
               fontSize: 14,
               fontWeight: 600,
@@ -193,10 +172,10 @@ export function ReportModal({
               onClick={handleBlockUser}
               style={{
                 padding: '12px 14px',
-                background: 'var(--B-bg)',
-                color: 'var(--B-ink)',
-                border: '1px solid var(--B-border)',
-                borderRadius: 4,
+                background: 'var(--color-bg)',
+                color: 'var(--color-ink)',
+                border: '1px solid var(--color-edge)',
+                borderRadius: 6,
                 height: 44,
                 fontSize: 14,
                 fontWeight: 500,
@@ -205,13 +184,13 @@ export function ReportModal({
               }}
               onMouseEnter={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
-                target.style.borderColor = 'var(--B-ink)';
-                target.style.background = 'var(--B-surface)';
+                target.style.borderColor = 'var(--color-ink)';
+                target.style.background = 'var(--color-band)';
               }}
               onMouseLeave={(e) => {
                 const target = e.currentTarget as HTMLButtonElement;
-                target.style.borderColor = 'var(--B-border)';
-                target.style.background = 'var(--B-bg)';
+                target.style.borderColor = 'var(--color-edge)';
+                target.style.background = 'var(--color-bg)';
               }}
             >
               이 사용자 차단

@@ -28,7 +28,15 @@ public class CommentResponse {
     /** 요청자가 이 댓글의 작성자인지 — 수정·삭제 버튼 노출 판단용 */
     private Boolean isMine;
 
+    /** 댓글 작성자가 이 글에 투표한 쪽 ("AUTHOR" | "PARTNER" | null). null도 키로 내보낸다. 기준 시각 이전 댓글·미투표는 null */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String voteSide;
+
     public static CommentResponse from(PostComment comment, boolean isLiked) {
+        return from(comment, isLiked, null);
+    }
+
+    public static CommentResponse from(PostComment comment, boolean isLiked, String voteSide) {
         return CommentResponse.builder()
                 .id(comment.getId())
                 .authorId(comment.getAuthorId())
@@ -36,6 +44,7 @@ public class CommentResponse {
                 .likeCount((long) comment.getLikeCount())
                 .isLiked(isLiked)
                 .createdAt(comment.getCreatedAt())
+                .voteSide(voteSide)
                 .build();
     }
 
@@ -48,6 +57,10 @@ public class CommentResponse {
     }
 
     public static CommentResponse from(PostComment comment, boolean isLiked, boolean isAuthor, boolean isPartner, String authorNickname, boolean isMine) {
+        return from(comment, isLiked, isAuthor, isPartner, authorNickname, isMine, null);
+    }
+
+    public static CommentResponse from(PostComment comment, boolean isLiked, boolean isAuthor, boolean isPartner, String authorNickname, boolean isMine, String voteSide) {
         return CommentResponse.builder()
                 .id(comment.getId())
                 .authorId(comment.getAuthorId())
@@ -59,6 +72,7 @@ public class CommentResponse {
                 .isAuthor(isAuthor)
                 .isPartner(isPartner)
                 .isMine(isMine)
+                .voteSide(voteSide)
                 .build();
     }
 }

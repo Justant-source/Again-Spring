@@ -10,6 +10,7 @@ import com.againspring.repository.community.PostRepository;
 import com.againspring.repository.UserRepository;
 import com.againspring.service.community.CommentService;
 import com.againspring.service.community.BotWriteIdempotencyService;
+import com.againspring.service.community.CommentVoteSideResolver;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +24,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * CommunityCommentController - 커뮤니티 댓글 API
@@ -41,6 +45,7 @@ public class CommunityCommentController {
     private final UserRepository userRepository;
     private final PostLikeRepository postLikeRepository;
     private final BotWriteIdempotencyService botWriteIdempotencyService;
+    private final CommentVoteSideResolver commentVoteSideResolver;
 
     /**
      * 댓글 목록 조회
@@ -69,9 +74,19 @@ public class CommunityCommentController {
                 ? java.util.Collections.emptyList()
                 : allTopLevel.subList(fromIndex, toIndex);
 
+        // 대댓글을 먼저 모아 투표 쪽은 목록 단위로 한 번만 조회한다 (N+1 방지)
+        Map<Long, List<PostComment>> repliesByParent = new HashMap<>();
+        List<PostComment> allComments = new ArrayList<>(topLevelComments);
+        for (PostComment comment : topLevelComments) {
+            List<PostComment> replies = commentService.getReplies(comment.getId());
+            repliesByParent.put(comment.getId(), replies);
+            allComments.addAll(replies);
+        }
+        Map<Long, String> voteSides = commentVoteSideResolver.resolve(postId, allComments);
+
         List<CommentWithRepliesResponse> responses = topLevelComments.stream()
                 .map(comment -> {
-                    List<PostComment> replies = commentService.getReplies(comment.getId());
+                    List<PostComment> replies = repliesByParent.get(comment.getId());
 
                     boolean isAuthor = postAuthorId != null && postAuthorId.equals(comment.getAuthorId());
                     boolean isPartner = postPartnerUserId != null && postPartnerUserId.equals(comment.getAuthorId());
@@ -86,7 +101,8 @@ public class CommunityCommentController {
                                 String replyNickname = resolveNickname(reply.getAuthorId());
                                 boolean replyIsLiked = userId != null && postLikeRepository.existsByCommentIdAndUserId(reply.getId(), userId);
                                 boolean replyIsMine = userId != null && userId.equals(reply.getAuthorId());
-                                return CommentResponse.from(reply, replyIsLiked, replyIsAuthor, replyIsPartner, replyNickname, replyIsMine);
+                                return CommentResponse.from(reply, replyIsLiked, replyIsAuthor, replyIsPartner, replyNickname, replyIsMine,
+                                        voteSides.get(reply.getId()));
                             })
                             .toList();
 
@@ -101,6 +117,7 @@ public class CommunityCommentController {
                             .isAuthor(isAuthor)
                             .isPartner(isPartner)
                             .isMine(isMine)
+                            .voteSide(voteSides.get(comment.getId()))
                             .replies(replyResponses)
                             .build();
                 })
@@ -158,7 +175,8 @@ public class CommunityCommentController {
                         }).target()
                 : commentService.addComment(postId, request.getParentCommentId(), authorId, request.getBody());
 
-        CommentResponse response = CommentResponse.from(comment, false);
+        String voteSide = commentVoteSideResolver.resolve(postId, List.of(comment)).get(comment.getId());
+        CommentResponse response = CommentResponse.from(comment, false, voteSide);
         return ResponseEntity.ok(response);
     }
 
@@ -181,8 +199,9 @@ public class CommunityCommentController {
         PostComment updated = commentService.updateComment(commentId, userId, request.getBody());
         boolean isLiked = postLikeRepository.existsByCommentIdAndUserId(commentId, userId);
         String nickname = resolveNickname(updated.getAuthorId());
+        String voteSide = commentVoteSideResolver.resolve(postId, List.of(updated)).get(updated.getId());
         return ResponseEntity.ok(
-                CommentResponse.from(updated, isLiked, false, false, nickname, true));
+                CommentResponse.from(updated, isLiked, false, false, nickname, true, voteSide));
     }
 
     /**

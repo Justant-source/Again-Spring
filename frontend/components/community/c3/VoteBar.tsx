@@ -1,46 +1,77 @@
 'use client';
 
+/**
+ * 투표 결과 막대 (투표한 뒤에만 쓴다). 피드·목록에서는 쓰지 않는다.
+ * 작성자 = 주황(--color-author), 상대방 = 초록(--color-partner). 글자 라벨을 항상 함께 보인다.
+ * 한쪽이 18% 미만이면 라벨을 막대 아래로 내린다 (잘림 방지).
+ */
 interface VoteBarProps {
+  /** 작성자 쪽 비율 0~100 */
   authorPct: number;
-  big?: boolean;
 }
 
-// 블라인드식 얇은 진영 비율 막대. 색은 진영색(작성자=피치 / 상대방=세이지)만 쓴다.
-// 퍼센트 글자는 막대 아래 한 줄로 둔다 (막대 높이가 얇아 안에 들어가지 않음).
-export function VoteBar({ authorPct, big = false }: VoteBarProps) {
-  const height = big ? 10 : 6;
-  const partnerPct = 100 - authorPct;
+export function VoteBar({ authorPct }: VoteBarProps) {
+  const a = Math.min(100, Math.max(0, Math.round(authorPct)));
+  const p = 100 - a;
+  const narrow = Math.min(a, p) < 18;
+
+  const authorLabel = `작성자 ${a}%`;
+  const partnerLabel = `상대방 ${p}%`;
 
   return (
-    <div>
+    <div data-testid="vote-result">
       <div
-        style={{
-          display: 'flex',
-          height: `${height}px`,
-          borderRadius: 3,
-          overflow: 'hidden',
-          background: 'var(--B-band)',
-        }}
+        role="img"
+        aria-label={`${authorLabel}, ${partnerLabel}`}
+        style={{ display: 'flex', height: 40, color: '#FFFFFF', fontSize: 14, fontWeight: 700 }}
       >
-        {/* 작성자(피치) */}
-        <div style={{ flex: authorPct, background: 'var(--faction-author)', minWidth: 0 }} />
-        {/* 상대방(세이지) */}
-        <div style={{ flex: partnerPct, background: 'var(--faction-partner)', minWidth: 0 }} />
+        <div
+          style={{
+            flex: a,
+            minWidth: 0,
+            background: 'var(--color-author)',
+            display: 'flex',
+            alignItems: 'center',
+            padding: narrow ? 0 : '0 10px',
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {!narrow && authorLabel}
+        </div>
+        <div
+          style={{
+            flex: p,
+            minWidth: 0,
+            background: 'var(--color-partner)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            padding: narrow ? 0 : '0 10px',
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {!narrow && partnerLabel}
+        </div>
       </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginTop: 4,
-          fontSize: 12,
-          lineHeight: '16px',
-          fontWeight: 500,
-          color: 'var(--B-sub)',
-        }}
-      >
-        <span style={{ color: 'var(--faction-author-dk)' }}>{authorPct > 10 && `${authorPct}%`}</span>
-        <span style={{ color: 'var(--faction-partner-dk)' }}>{partnerPct > 10 && `${partnerPct}%`}</span>
-      </div>
+      {narrow && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginTop: 6,
+            fontSize: 14,
+            fontWeight: 700,
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          <span style={{ color: 'var(--color-author)' }}>{authorLabel}</span>
+          <span style={{ color: 'var(--color-partner)' }}>{partnerLabel}</span>
+        </div>
+      )}
     </div>
   );
 }

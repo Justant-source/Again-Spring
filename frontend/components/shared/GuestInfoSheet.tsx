@@ -4,8 +4,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { User } from '@/lib/types/user';
 import { authHref, safeRedirect } from '@/lib/auth/oauth';
 
-const PARTNER_COLOR = '#5F8F76';
-
 /**
  * 게스트 제약 안내 바텀시트.
  * 우측 상단 프로필(UserChip)·하단 "내 활동" 탭에서 공통으로 사용.
@@ -19,88 +17,38 @@ export function GuestInfoSheet({ user, onClose }: { user: User; onClose: () => v
   return (
     <>
       {/* 오버레이 */}
-      <div
-        onClick={onClose}
-        style={{
-          position: 'fixed', inset: 0, zIndex: 400,
-          background: 'rgba(0,0,0,0.25)',
-        }}
-      />
+      <div onClick={onClose} className="fixed inset-0 z-[400] bg-black/30" />
       {/* 바텀시트 */}
       <div
         data-testid="guest-info-sheet"
-        style={{
-          position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 401, maxWidth: 640, marginLeft: 'auto', marginRight: 'auto',
-          background: 'var(--L-bg)',
-          borderRadius: '20px 20px 0 0',
-          boxShadow: '0 -8px 30px rgba(60,40,20,.12)',
-          padding: '22px 24px max(26px, env(safe-area-inset-bottom, 26px))',
-        }}>
-        {/* 드래그 핸들 */}
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--L-border)', margin: '0 auto 18px' }} />
+        className="fixed left-0 right-0 bottom-0 z-[401] mx-auto w-full max-w-[640px] bg-bg border-t border-line px-5 pt-5 pb-8"
+      >
+        <div className="text-[13px] text-sub">게스트 · {nickname}</div>
+        <div className="mt-1 text-[18px] font-bold text-ink">게스트로는 할 수 없어요</div>
 
-        {/* 게스트 배지 + 닉네임 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-          <span style={{ fontSize: 11, color: 'var(--L-sub)', border: '1px solid var(--L-border)', borderRadius: 999, padding: '3px 10px' }}>게스트</span>
-          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--L-ink)' }}>{nickname}</span>
-        </div>
+        <ul className="mt-4 flex flex-col gap-2 text-[14px] text-ink list-disc pl-5">
+          <li>올린 뒤 수정·삭제할 수 없어요</li>
+          <li>내 사연 목록에 저장되지 않아요</li>
+          <li>상대 초대·결과 알림을 받을 수 없어요</li>
+        </ul>
+        <div className="mt-3 text-[13px] text-sub">투표와 댓글은 게스트도 할 수 있어요.</div>
 
-        {/* 제목 */}
-        <div className="serif" style={{ fontSize: 20, lineHeight: 1.45 }}>
-          게스트로는<br />이런 게 안 돼요
-        </div>
-
-        {/* 제약 목록 */}
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 11 }}>
-          {[
-            '올린 뒤 수정·삭제할 수 없어요',
-            '내 사연 목록에 저장되지 않아요',
-            '상대 초대·결과 알림을 받을 수 없어요',
-          ].map((text) => (
-            <div key={text} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <span style={{ color: PARTNER_COLOR, fontSize: 14, marginTop: 1, flexShrink: 0 }}>✕</span>
-              <span style={{ fontSize: 13.5, color: 'var(--L-ink)', lineHeight: 1.5 }}>{text}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* 안내 */}
-        <div style={{ marginTop: 14, fontSize: 12, color: 'var(--L-sub)', lineHeight: 1.6 }}>
-          투표와 댓글은 게스트도 자유롭게 할 수 있어요
-        </div>
-
-        {/* 버튼 */}
-        <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 9 }}>
+        <div className="mt-5 flex flex-col gap-2">
           <button
+            type="button"
             onClick={() => { onClose(); router.push(authHref('/signup', nextPath)); }}
-            style={{
-              width: '100%', padding: '15px 0', borderRadius: 4, border: 'none',
-              background: 'var(--L-ink)', color: 'var(--L-bg)',
-              fontSize: 15, fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer',
-            }}
+            className="h-12 w-full rounded-md bg-ink text-bg text-[15px] font-semibold"
           >
             회원가입하기
           </button>
           <button
+            type="button"
             onClick={() => { onClose(); router.push(authHref('/login', nextPath)); }}
-            style={{
-              width: '100%', padding: '14px 0', borderRadius: 4,
-              border: '1px solid var(--L-ink)', background: 'transparent',
-              color: 'var(--L-ink)', fontSize: 15, fontWeight: 500,
-              fontFamily: 'inherit', cursor: 'pointer',
-            }}
+            className="h-12 w-full rounded-md border border-ink text-ink text-[15px] font-semibold"
           >
             로그인
           </button>
-          <button
-            onClick={onClose}
-            style={{
-              width: '100%', padding: '12px 0', borderRadius: 4,
-              border: 'none', background: 'transparent',
-              color: 'var(--L-sub)', fontSize: 14, fontWeight: 400,
-              fontFamily: 'inherit', cursor: 'pointer',
-            }}
-          >
+          <button type="button" onClick={onClose} className="h-11 w-full text-[14px] text-sub">
             게스트로 계속하기
           </button>
         </div>

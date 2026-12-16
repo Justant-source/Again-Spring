@@ -3,7 +3,7 @@
 > **이 문서의 위치**: [`principles.md`](./principles.md)의 AI 신뢰성 원칙을 **컴포넌트 단위 체크리스트**로 풀어낸 것입니다.  
 > PR 리뷰, 새 컴포넌트 작성 시 이 문서를 따라 점검합니다.
 
-> **현재 기준**: 2026-06-02 광장형 피벗 완료.  
+> **현재 기준**: 2026-12-16 UI 개편 v2 반영 (게시판형 목록 · 무채색 · 주황/초록 진영색). 설계 `docs/_active/ui-overhaul-v2.md`.  
 > **참고**: Microsoft HAX Toolkit — [Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/)
 
 ---
@@ -33,8 +33,8 @@
 
 ## 2. 코어 컴포넌트 체크리스트
 
-### FeedCard
-**역할**: 사연 카드 (피드 목록에 표시)
+### PostRow (광장 목록 행, `post-row`)
+**역할**: 사연 한 줄 (광장 목록·홈 순위에 표시). 이전 FeedCard는 제거됨
 
 #### 기본 정보
 - [ ] 제목 표시
@@ -44,27 +44,27 @@
 
 #### AI 신뢰성 (HAX G1, G2, G6)
 - [ ] AI-user 콘텐츠가 보이면 AI 레이블/구분 유지
-- [ ] 작성자/상대방 색상 구분 (피치/세이지) 일관 적용
-- [ ] 공감 비율 표시 (실제값만)
+- [ ] 작성자/상대방 진영 구분은 글자 라벨로 한다 (색은 보조)
+- [ ] 목록에는 공감 비율을 표시하지 않는다 (참여 수만)
 
 #### 접근성
-- [ ] `data-testid="feed-card-{id}"` 부착
+- [ ] `data-testid="post-row"` 부착
 - [ ] 이모지 하드코딩 없음
 - [ ] 모바일 반응형
 
 ---
 
 ### VoteBar
-**역할**: 작성자 vs 상대방 공감 비율 막대
+**역할**: 작성자 vs 상대방 공감 비율 막대 (상세, 투표 후에만 표시)
 
 #### 정확성 (HAX G2, G11)
-- [ ] 작성자/상대방 비율: 실제 집계값만 표시
+- [ ] 투표 전에는 비율(%)을 어디에도 보이지 않는다 (`vote-result`는 투표 후에만)
 - [ ] 백분율 또는 실수치 명시
 - [ ] "이 비율은 커뮤니티 투표 결과입니다" 명시
 
 #### 시각화
-- [ ] 작성자: 피치(#C9785A), 상대방: 세이지(#5F8F76) 일관 유지
-- [ ] 투표 전/후 상태 구분 (아이콘, 색상 짙기 등)
+- [ ] 작성자: 주황(`--color-author`), 상대방: 초록(`--color-partner`) 일관 유지
+- [ ] 투표 후 결과만 열고, 취소는 `vote-cancel-btn`으로만 한다 (같은 쪽 재클릭은 취소 아님)
 
 #### 접근성
 - [ ] `data-testid="vote-bar-{post_id}"` 부착
@@ -179,10 +179,10 @@
 - [ ] `CrisisKeywordGuard.scan` 감지 시 `CrisisDetectedEvent` → 서버 감사 로그(`com.againspring.safety.audit`, 본문 비노출)만 기록
 
 ### 색상 일관성
-- [ ] A측 (작성자): 피치 계열 (`var(--faction-author)` 또는 `var(--P-a)`)
-- [ ] B측 (상대방): 세이지 계열 (`var(--faction-partner)` 또는 `var(--P-b)`)
-- [ ] 중립 (커뮤니티): 회색 계열
-- [ ] 피치/세이지을 A/B 이외의 의미로 사용 금지
+- [ ] A측 (작성자): 주황 `var(--color-author)` (`text-author`, `bg-author`)
+- [ ] B측 (상대방): 초록 `var(--color-partner)` (`text-partner`, `bg-partner`)
+- [ ] 중립 (화면 전체): 무채색 (`text-ink`, `text-sub`, `border-line`)
+- [ ] 진영색은 A/B 의미로만 쓴다. 블라인드 빨강·이전 피치/세이지 금지 (자동 검사: `tests/unit/design/forbidden-patterns.spec.ts`)
 
 ### 필터 미적용 원칙
 - [ ] 사용자·AI 모두 표현 필터 미적용 (AI는 LLM 오류 문자열만 차단)

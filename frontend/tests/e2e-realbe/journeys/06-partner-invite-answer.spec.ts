@@ -28,7 +28,7 @@ import {
   INVITE,
   STORY_BODY,
   STORY_VOTE_BTN,
-  VOTE_COMPLETE_BADGE,
+  VOTE_RESULT,
 } from '../support/selectors'
 import { sql } from '../support/db'
 
@@ -38,7 +38,7 @@ const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:8090'
 test.describe('Journey 06-A: 작성자 뷰 — 초대 버튼', () => {
   test.use({ storageState: authStatePath(PERSONA_TEST1.email) })
 
-  test('회원 — 사연 상세에서 상대 초대(+) 버튼 표시 + "상대 초대하기" 라벨', async ({ page, request }) => {
+  test('회원 — 사연 상세에서 상대 초대(+) 버튼 표시 + "상대방 초대하기" 라벨', async ({ page, request }) => {
     const token = tokenFromStorageState(PERSONA_TEST1.email)
     const postId = await createPost(request, { token, title: 'E2E 초대버튼 테스트 사연' })
 
@@ -47,7 +47,7 @@ test.describe('Journey 06-A: 작성자 뷰 — 초대 버튼', () => {
 
     const inviteBtn = page.locator(INVITE.partnerBtn)
     await expect(inviteBtn).toBeVisible({ timeout: 10_000 })
-    await expect(inviteBtn).toContainText('상대 초대하기')
+    await expect(inviteBtn).toContainText('상대방 초대하기')
   })
 })
 
@@ -146,9 +146,12 @@ test.describe('Journey 06-D: paired 사연 관람자 투표', () => {
     await expect(voteG).toBeVisible({ timeout: 10_000 })
     await expect(voteR).toBeVisible({ timeout: 5_000 })
 
+    // 투표 전에는 비율이 없다 (설계 §9)
+    await expect(page.locator(VOTE_RESULT)).toHaveCount(0)
     await voteG.click()
-    await expect(page.locator(VOTE_COMPLETE_BADGE)).toBeVisible({ timeout: 5_000 })
-    await expect(voteG).toContainText('완료', { timeout: 3_000 })
+    // 투표 후에는 결과 막대가 열리고 투표 버튼은 사라진다 (완료 배지 삭제)
+    await expect(page.locator(VOTE_RESULT)).toBeVisible({ timeout: 5_000 })
+    await expect(voteG).toHaveCount(0)
   })
 })
 

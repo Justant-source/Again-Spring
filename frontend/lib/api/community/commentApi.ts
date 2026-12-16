@@ -13,6 +13,8 @@ export interface Comment {
   isPartner?: boolean;
   /** 현재 사용자가 이 댓글의 작성자 — 수정·삭제 노출 판단 */
   isMine?: boolean;
+  /** 이 댓글 작성자가 투표한 쪽. 기준 시각 이전 댓글·미투표·비활성 설정이면 null */
+  voteSide?: 'AUTHOR' | 'PARTNER' | null;
 }
 
 export type CommentResponse = Comment;

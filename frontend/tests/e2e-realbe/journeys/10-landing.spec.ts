@@ -1,66 +1,50 @@
 /**
- * Journey 10: 랜딩 페이지 (@mobile 태그 — 모바일에서도 검증)
+ * Journey 10: 홈 `/` (@mobile 태그 — 모바일에서도 검증)
  *
- * - 방금 올라온 사연 알약 표시 (최신글 title)
- * - 오늘의 사연 카드 표시 (추천순 1위)
- * - "다시봄 광장" CTA → /community 이동
- *
- * data-testid는 app/page.tsx에 부착됨 (2026-06-07 e2e 재편 시).
- * 미첨부 시 getByText 폴백.
+ * UI 개편 v2: 홈은 소개 페이지가 아니라 글 목록이다.
+ * - 슬로건·알약·오늘의 사연 카드·"다시봄 광장" CTA 없음 (삭제)
+ * - "지금 뜨는 사연" 순위 행(home-rank-row) → 사연 상세 이동
+ * - 서버 렌더 첫 HTML에 순위 행의 상세 링크(와 제목)가 들어 있다 (검색 노출 유지, 설계 §9)
  */
 import { test, expect } from '../support/no-llm-fixture'
-import { LANDING } from '../support/selectors'
+import { HOME, SHELL } from '../support/selectors'
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:8090'
 
-// ── 랜딩 페이지 ──────────────────────────────────────────────────
-test.describe('Journey 10: 랜딩 페이지', () => {
+test.describe('Journey 10: 홈 글 목록', () => {
 
-  test('@mobile 랜딩 — 방금 올라온 사연 알약 표시', async ({ page }) => {
+  test('@mobile 홈 — 공통 상단 + 순위 행 표시, 소개 문구 없음', async ({ page }) => {
     await page.goto(`${BASE}/`)
-    // 데이터가 없으면 알약이 렌더되지 않을 수 있음 — 존재 시 클릭 가능 확인
-    const pill = page.locator(LANDING.latestPill)
-    const pillVisible = await pill.isVisible({ timeout: 8_000 }).catch(() => false)
-    if (pillVisible) {
-      await expect(pill).toContainText('방금 올라온 사연')
-      // 클릭 → 사연 상세 이동
-      await pill.click()
-      await page.waitForURL(/\/community\/[^/]+$/, { timeout: 10_000 })
-    } else {
-      // 데이터 없음 → 알약 없음(정상)
-      console.log('[10-landing] latestPost 없음 — 알약 미표시 (정상)')
-    }
+    await expect(page.locator(SHELL.brandBar)).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByText('지금 뜨는 사연')).toBeVisible()
+
+    // 옛 소개 페이지 요소가 남아 있으면 안 된다
+    await expect(page.getByText('나의 갈등,')).toHaveCount(0)
+    await expect(page.getByText('혼자 판단하기')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '다시봄 광장' })).toHaveCount(0)
+    await expect(page.locator('[data-testid="landing-cta"]')).toHaveCount(0)
   })
 
-  test('@mobile 랜딩 — 오늘의 사연 카드 표시 (추천순 1위)', async ({ page }) => {
+  test('@mobile 홈 — 순위 행 클릭 → 사연 상세 이동 (/read 아님)', async ({ page }) => {
     await page.goto(`${BASE}/`)
-
-    const card = page.locator(LANDING.todayCard)
-    const cardVisible = await card.isVisible({ timeout: 8_000 }).catch(() => false)
-    if (cardVisible) {
-      // 카테고리 뱃지 + 제목 + 조회수 표시
-      await expect(card.getByText(/명이 함께 봤어요/)).toBeVisible()
-      // 클릭 → 사연 상세 이동
-      await card.click()
-      await page.waitForURL(/\/community\/[^/]+$/, { timeout: 10_000 })
-    } else {
-      console.log('[10-landing] todayPost 없음 — 카드 미표시 (정상)')
-    }
+    const row = page.locator(HOME.rankRow).first()
+    const hasRow = await row.isVisible({ timeout: 8_000 }).catch(() => false)
+    test.skip(!hasRow, '순위 행 없음 (데이터 없음 — 정상 상태)')
+    await row.click()
+    await page.waitForURL(/\/community\/[^/?]+$/, { timeout: 10_000 })
+    expect(page.url()).not.toContain('/read')
   })
 
-  test('@mobile 랜딩 — "다시봄 광장" CTA → /community 이동', async ({ page }) => {
+  test('홈 — 서버 렌더 HTML에 순위 행 상세 링크가 들어 있다', async ({ page, request }) => {
     await page.goto(`${BASE}/`)
-    // testid 또는 role 기반 선택 (testid는 FE 재빌드 후 활성, role은 항상 유효)
-    const cta = page.locator(LANDING.cta).or(page.getByRole('button', { name: '다시봄 광장' }))
-    await expect(cta.first()).toBeVisible({ timeout: 8_000 })
-    await cta.first().click()
-    await page.waitForURL(/\/community/, { timeout: 10_000 })
-    expect(page.url()).toContain('/community')
-  })
+    const row = page.locator(HOME.rankRow).first()
+    const hasRow = await row.isVisible({ timeout: 8_000 }).catch(() => false)
+    test.skip(!hasRow, '순위 행 없음 (데이터 없음 — 정상 상태)')
 
-  test('랜딩 — 헤드 카피 표시', async ({ page }) => {
-    await page.goto(`${BASE}/`)
-    await expect(page.getByText('나의 갈등,')).toBeVisible({ timeout: 8_000 })
-    await expect(page.getByText('혼자 판단하기')).toBeVisible()
+    const href = await row.getAttribute('href')
+    expect(href).toMatch(/^\/community\/[^/?]+$/)
+
+    const html = await (await request.get(`${BASE}/`)).text()
+    expect(html).toContain(`href="${href}"`)
   })
 })

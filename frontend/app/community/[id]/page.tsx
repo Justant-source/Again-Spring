@@ -11,9 +11,33 @@
 import type { Metadata } from 'next';
 import PostDetailClient from './PostDetailClient';
 import { fetchPostForOg } from '@/lib/og/fetchPostForOg';
+import { SERVER_API_BASE } from '@/lib/serverApiBase';
+import type { PostDetail } from '@/lib/api/community/postApi';
 
 interface PageProps {
   params: { id: string };
+}
+
+/**
+ * 첫 HTML에 제목·본문을 싣기 위한 서버 조회 (검색 노출용).
+ * 익명 요청이라 투표 관련 필드(비율·내 투표)는 빼고 넘긴다 — 비율은 투표 후 클라이언트가 받는다.
+ * 실패·비공개·삭제는 null → 클라이언트가 기존 방식으로 불러온다.
+ */
+async function fetchInitialPost(id: string): Promise<Omit<PostDetail, 'voteResult' | 'authorPct' | 'partnerPct'> | null> {
+  try {
+    const res = await fetch(`${SERVER_API_BASE}/api/community/posts/${encodeURIComponent(id)}`, {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const p = (await res.json()) as PostDetail;
+    if (p.visibility !== 'PUBLIC' || p.deleted) return null;
+    const { voteResult: _v, authorPct: _a, partnerPct: _p, ...rest } = p;
+    return rest;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -59,6 +83,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function Page({ params }: PageProps) {
-  return <PostDetailClient params={params} />;
+export default async function Page({ params }: PageProps) {
+  const initialPost = await fetchInitialPost(params.id);
+  return <PostDetailClient params={params} initialPost={initialPost} />;
 }

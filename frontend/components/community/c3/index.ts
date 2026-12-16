@@ -1,9 +1,10 @@
 export { VoteBar } from './VoteBar';
 export { SideStory } from './SideStory';
-export { FeedCard } from './FeedCard';
+export { PostRow } from './PostRow';
+export type { PostRowProps } from './PostRow';
 export { CommunityComment } from './CommunityComment';
 export { CommentBar } from './CommentBar';
 export { CommentComposeSheet } from './CommentComposeSheet';
 export { UserChip } from './UserChip';
-export { BrandBar } from './BrandBar';
+export { BrandBar, TOP_TABS } from './BrandBar';
 export { SearchPanel } from './SearchPanel';

@@ -1,229 +1,163 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { Footer } from '@/components/shared/Footer';
-import { BrandBar } from '@/components/community/c3';
+import { BrandBar, PostRow } from '@/components/community/c3';
 import { postApi, PostSummary } from '@/lib/api/community/postApi';
 import { useUserStore } from '@/lib/store/userStore';
 import { useGuestInit } from '@/lib/hooks/useGuestInit';
-import { permissionsFor } from '@/lib/constants/userPermissions';
-import { resolveAuthorPct } from '@/lib/utils/empathyPct';
+import { timeAgo } from '@/lib/utils/timeAgo';
 
-// BE PostCategory → 한글 라벨
-const CAT_LABEL: Record<string, string> = {
-  COUPLE: '연인', MARRIED: '부부', FRIEND: '친구',
-  FAMILY: '가족', WORK: '직장', OTHER: '기타',
-};
-function getCatLabel(id: string) {
+// BE PostCategory 순서·라벨 (홈 카테고리별 최신글)
+const CATS = [
+  { id: 'COUPLE', label: '연인' },
+  { id: 'MARRIED', label: '부부' },
+  { id: 'FRIEND', label: '친구' },
+  { id: 'FAMILY', label: '가족' },
+  { id: 'WORK', label: '직장' },
+  { id: 'OTHER', label: '기타' },
+];
+const CAT_LABEL: Record<string, string> = Object.fromEntries(CATS.map((c) => [c.id, c.label]));
+function catLabel(id: string) {
   return CAT_LABEL[(id || '').toUpperCase()] ?? '기타';
 }
 
-// ISO 날짜 → KST YYYY-MM-DD
-function kstDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
-}
+const sectionTitle = { fontSize: 18, fontWeight: 700, color: 'var(--color-ink)', margin: 0 } as const;
+const band = { height: 8, background: 'var(--color-band)' } as const;
 
 interface LandingPageClientProps {
-  /** 서버(page.tsx)에서 fetch한 "방금 올라온 사연" 초기값 — 크롤러가 첫 HTML에서 바로 본다 */
-  initialLatestPost: PostSummary | null;
-  /** 서버에서 fetch한 "오늘의 사연" 초기값 */
-  initialTodayPost: PostSummary | null;
+  /** 서버가 불러온 추천순 목록 (지금 뜨는 사연 · 양쪽 글) */
+  initialRecommended: PostSummary[];
+  /** 서버가 불러온 최신순 목록 (카테고리별 최신글) */
+  initialLatest: PostSummary[];
 }
 
-export default function LandingPageClient({ initialLatestPost, initialTodayPost }: LandingPageClientProps) {
-  const router = useRouter();
+export default function LandingPageClient({ initialRecommended, initialLatest }: LandingPageClientProps) {
   const user = useUserStore((s) => s.user);
   const [mounted, setMounted] = useState(false);
-  const [latestPost, setLatestPost] = useState<PostSummary | null>(initialLatestPost);
-  const [todayPost, setTodayPost]   = useState<PostSummary | null>(initialTodayPost);
+  const [recommended, setRecommended] = useState<PostSummary[]>(initialRecommended);
+  const [latest, setLatest] = useState<PostSummary[]>(initialLatest);
   useGuestInit();
 
   useEffect(() => {
     setMounted(true);
-
-    // 방금 올라온 사연 = 최신순 1건 (서버 초기값을 클라이언트에서 최신 상태로 갱신)
-    postApi.list({ sort: 'latest', size: 1 })
-      .then(r => setLatestPost(r.content[0] ?? null))
-      .catch(() => {});
-
-    // 오늘의 사연 = 추천순 목록에서 오늘(KST) 작성 첫 글 / 없으면 전체 추천 1위
-    postApi.list({ sort: 'recommended', size: 20 })
-      .then(r => {
-        const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
-        const pick = r.content.find(p => kstDate(p.createdAt) === today)
-                  ?? r.content[0]
-                  ?? null;
-        setTodayPost(pick);
-      })
-      .catch(() => {});
+    // 서버 fetch가 실패해 비어 있을 때만 클라이언트에서 한 번 더 시도한다.
+    if (initialRecommended.length === 0) {
+      postApi.list({ sort: 'recommended', size: 30 }).then((r) => setRecommended(r.content)).catch(() => {});
+    }
+    if (initialLatest.length === 0) {
+      postApi.list({ sort: 'latest', size: 60 }).then((r) => setLatest(r.content)).catch(() => {});
+    }
+    // 마운트 1회 — 서버 초기값 기준
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 로그인 사용자별 UI(관리자 진입 버튼)는 hydration 이후에만 계산한다 —
-  // 서버는 어떤 사용자인지 모르므로 여기서 미리 결정하면 사용자 간 캐시가 섞인다.
-  const perms = permissionsFor(mounted ? user : null);
-  const showAdminEntry = mounted && perms.ui.showAdminEntryButton;
+  const top10 = useMemo(() => recommended.slice(0, 10), [recommended]);
+  const paired = useMemo(() => recommended.filter((p) => p.paired).slice(0, 3), [recommended]);
+  // 카테고리별 최신글: 글이 2개 이상인 카테고리만, 최대 4개
+  const byCat = useMemo(
+    () =>
+      CATS.map((c) => ({
+        ...c,
+        posts: latest.filter((p) => (p.category || '').toUpperCase() === c.id),
+      })).filter((c) => c.posts.length >= 2),
+    [latest],
+  );
 
   return (
-    <div style={{ background: 'var(--L-bg)', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <div className="flex flex-col flex-1 px-7 pt-6 pb-5" style={{ maxWidth: 640, margin: '0 auto', width: '100%' }}>
-        {/* 헤더: 다시봄 + 우측 유저 칩 — user는 mounted 이후에만 반영(하이드레이션 불일치 방지) */}
-        <BrandBar title="다시봄" user={mounted ? user : null} />
+    <div style={{ background: 'var(--color-bg)', minHeight: '100dvh', display: 'flex', flexDirection: 'column', paddingBottom: 90 }}>
+      {/* 데스크톱 단일 컬럼 최대 640px — 광장(/community/layout.tsx)과 같은 폭 */}
+      <main style={{ width: 'min(100vw, 640px)', margin: '0 auto' }}>
+      <BrandBar user={mounted ? user : null} activeTab="home" />
 
-        {/* 관리자 모드 진입 카드 — user-permissions.json의 ui.showAdminEntryButton */}
-        {showAdminEntry && (
-          <button
-            onClick={() => router.push('/admin')}
-            style={{
-              marginTop: 16,
-              width: '100%',
-              padding: '14px 18px',
-              background: 'var(--L-ink)',
-              color: 'var(--L-card)',
-              border: 'none',
-              borderRadius: 4,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              textAlign: 'left',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.3 }}>
-                관리자 모드
-              </div>
-              <div style={{ fontSize: 11, marginTop: 3, opacity: 0.75 }}>
-                대시보드 · 의견함 · 사용자 · 위기 모니터링
-              </div>
-            </div>
-            <span style={{ fontSize: 18, opacity: 0.85 }}>›</span>
-          </button>
-        )}
-
-        {/* C3 광장형 랜딩 본문 */}
-        <div className="mt-8 flex flex-col flex-1">
-          <div className="text-[12px] mb-2.5" style={{ color: 'var(--L-sub)' }}>
-            혼자 끙끙 앓지 마세요
-          </div>
-          <h1
-            style={{
-              fontSize: 30,
-              fontWeight: 700,
-              lineHeight: 1.35,
-              letterSpacing: '-0.01em',
-              marginBottom: 16,
-            }}
-          >
-            나의 갈등,<br />혼자 판단하기<br />어려울 때.
-          </h1>
-          {/* 방금 올라온 사연 — 최신글 제목 1줄 알약 */}
-          {latestPost && (
-            <button
-              data-testid="landing-latest-pill"
-              onClick={() => router.push('/community/' + latestPost.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                alignSelf: 'flex-start',
-                maxWidth: '100%',
-                padding: '9px 14px',
-                borderRadius: 999,
-                background: 'var(--L-card)',
-                border: '1px solid var(--L-border)',
-                cursor: 'pointer',
-                marginBottom: 22,
-                textAlign: 'left',
-              }}
-            >
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--faction-author)', flexShrink: 0 }} />
-              <span style={{ fontSize: 12.5, color: 'var(--L-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                방금 올라온 사연 ·{' '}
-                <span style={{ color: 'var(--L-sub)' }}>〈{latestPost.title}〉</span>
-              </span>
-            </button>
-          )}
-
-          {/* 오늘의 사연 — 추천순 1위 광장형 박스 */}
-          {todayPost && (
-            <>
-              <div style={{ fontSize: 12.5, color: 'var(--L-sub)', marginBottom: 10 }}>오늘의 사연</div>
-              <button
-                data-testid="landing-today-card"
-                onClick={() => router.push('/community/' + todayPost.id)}
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  background: 'var(--L-card)',
-                  border: '1px solid var(--L-border)',
-                  borderRadius: 4,
-                  padding: '17px 18px',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  marginBottom: 22,
-                }}
-              >
-                <span style={{ display: 'inline-block', fontSize: 11.5, color: 'var(--L-bg)', background: 'var(--L-ink)', borderRadius: 999, padding: '3px 11px' }}>
-                  {getCatLabel(todayPost.category)}
-                </span>
-                <div style={{ fontSize: 16, fontWeight: 500, color: 'var(--L-ink)', marginTop: 12, lineHeight: 1.5 }}>
-                  {todayPost.title}
-                </div>
-                {todayPost.bodyPublished && (
-                  <div style={{ fontSize: 13, color: 'var(--L-sub)', lineHeight: 1.6, marginTop: 6, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                    {todayPost.bodyPublished}
-                  </div>
-                )}
-                <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 16 }}>
-                  <div style={{ width: resolveAuthorPct({ authorPct: todayPost.authorPct, voteCount: todayPost.voteCount }) + '%', background: 'var(--faction-author)' }} />
-                  <div style={{ flex: 1, background: 'var(--faction-partner)' }} />
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--L-sub)', marginTop: 10 }}>
-                  {todayPost.viewCount ? todayPost.viewCount.toLocaleString('ko-KR') : 0}명이 함께 봤어요
-                </div>
-              </button>
-            </>
-          )}
-
-          {/* 스페이서 */}
-          <div style={{ flex: '1 0 0', maxHeight: 24 }} />
-
-          {/* 권유 카피 */}
-          <p
-            className="text-[13.5px]"
-            style={{
-              color: 'var(--L-sub)',
-              lineHeight: 1.7,
-              marginBottom: 16,
-            }}
-          >
-            비슷한 일, 당신도 있죠?<br />
-            혼자 묻어두지 말고 올려보세요.
-          </p>
-
-          {/* 하단 버튼 */}
-          <button
-            data-testid="landing-cta"
-            onClick={() => router.push('/community')}
-            style={{
-              width: '100%',
-              height: 40,
-              padding: '0',
-              background: 'var(--B-accent)',
-              color: 'var(--B-accent-fg)',
-              border: 'none',
-              borderRadius: 4,
-              fontSize: 14,
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            다시봄 광장
-          </button>
+      {/* 지금 뜨는 사연 1~10위 */}
+      <section>
+        <div style={{ padding: '20px 16px 6px' }}>
+          <h2 style={sectionTitle}>지금 뜨는 사연</h2>
         </div>
-      </div>
+        {top10.length === 0 && (
+          <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--color-sub)', fontSize: 14 }}>
+            아직 글이 없습니다
+          </div>
+        )}
+        {top10.map((p, i) => (
+          <Link
+            key={p.id}
+            href={`/community/${p.id}`}
+            data-testid="home-rank-row"
+            style={{ display: 'flex', gap: 12, padding: '11px 16px', alignItems: 'baseline', color: 'inherit', textDecoration: 'none', minWidth: 0 }}
+          >
+            <b style={{ width: 20, flex: 'none', fontSize: 15, fontWeight: 700, color: 'var(--color-ink)', fontVariantNumeric: 'tabular-nums' }}>
+              {i + 1}
+            </b>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 500, color: 'var(--color-ink)', overflowWrap: 'anywhere' }}>
+              {p.title}
+              <i style={{ fontStyle: 'normal', fontSize: 13, fontWeight: 400, color: 'var(--color-sub)', marginLeft: 4, whiteSpace: 'nowrap' }}>
+                {`[${p.commentCount ?? 0}]`}
+              </i>
+            </span>
+          </Link>
+        ))}
+      </section>
+
+      <div style={band} />
+
+      {/* 양쪽 글이 다 올라온 사연 */}
+      {paired.length > 0 && (
+        <>
+          <section>
+            <div style={{ padding: '20px 16px 6px' }}>
+              <h2 style={sectionTitle}>양쪽 글이 다 올라온 사연</h2>
+            </div>
+            {paired.map((p) => (
+              <PostRow
+                key={p.id}
+                href={`/community/${p.id}`}
+                cat={catLabel(p.category)}
+                author={p.authorNickname || '익명'}
+                time={timeAgo(p.createdAt)}
+                title={p.title}
+                preview={p.bodyPublished}
+                votes={p.voteCount || 0}
+                comments={p.commentCount || 0}
+                views={p.viewCount || 0}
+                paired
+              />
+            ))}
+          </section>
+          <div style={band} />
+        </>
+      )}
+
+      {/* 카테고리별 최신글 */}
+      {byCat.map((c) => (
+        <section key={c.id}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 16px 6px' }}>
+            <h2 style={sectionTitle}>{c.label}</h2>
+            <Link href={`/community?category=${c.id}`} style={{ fontSize: 13, color: 'var(--color-sub)', padding: '8px 0', textDecoration: 'none' }}>
+              더보기
+            </Link>
+          </div>
+          {c.posts.slice(0, 4).map((p) => (
+            <Link
+              key={p.id}
+              href={`/community/${p.id}`}
+              style={{ display: 'block', padding: '10px 16px', fontSize: 15, color: 'var(--color-ink)', textDecoration: 'none', overflowWrap: 'anywhere' }}
+            >
+              {p.title}
+              <i style={{ fontStyle: 'normal', fontSize: 13, color: 'var(--color-sub)', marginLeft: 4, whiteSpace: 'nowrap' }}>
+                {`[${p.commentCount ?? 0}]`}
+              </i>
+            </Link>
+          ))}
+          <div style={{ height: 18 }} />
+          <div style={band} />
+        </section>
+      ))}
+
       <Footer />
+      </main>
     </div>
   );
 }

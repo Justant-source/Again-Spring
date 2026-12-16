@@ -18,6 +18,8 @@ interface CommunityCommentProps {
   onReport?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  /** 댓글 작성자가 투표한 쪽. null/undefined면 라벨 없음 */
+  voteSide?: 'AUTHOR' | 'PARTNER' | null;
 }
 
 function ThumbIcon({ color, filled }: { color: string; filled?: boolean }) {
@@ -51,6 +53,7 @@ export function CommunityComment({
   onReport,
   onEdit,
   onDelete,
+  voteSide,
 }: CommunityCommentProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -67,18 +70,18 @@ export function CommunityComment({
     whiteSpace: 'nowrap',
   };
 
-  const sub = 'var(--B-meta)';
-  const ink = 'var(--B-ink)';
-  const nickColor = isAuthor ? 'var(--faction-author)' : isPartner ? 'var(--faction-partner)' : 'var(--B-ink)';
+  const sub = 'var(--color-sub)';
+  const ink = 'var(--color-ink)';
+  const nickColor = isAuthor ? 'var(--color-author)' : isPartner ? 'var(--color-partner)' : 'var(--color-ink)';
   const hasStar = isAuthor || isPartner;
-  const likeColor = isLiked ? 'var(--B-accent)' : sub;
+  const likeColor = isLiked ? 'var(--color-ink)' : sub;
 
   return (
     <div
       style={{
         position: 'relative',
-        background: isReply ? 'var(--B-surface)' : 'transparent',
-        borderTop: isReply ? 'none' : '1px solid var(--B-line-soft)',
+        background: isReply ? 'var(--color-band)' : 'transparent',
+        borderTop: isReply ? 'none' : '1px solid var(--color-line)',
         padding: isReply ? '14px 16px 14px 40px' : '16px',
         marginLeft: -16,
         marginRight: -16,
@@ -89,6 +92,20 @@ export function CommunityComment({
         <span style={{ fontSize: 13, color: nickColor, fontWeight: 500 }}>{nick}</span>
         {hasStar && (
           <span style={{ fontSize: 13, color: nickColor, fontWeight: 700, marginLeft: 3 }}>*</span>
+        )}
+        {voteSide && (
+          <span
+            data-testid="comment-vote-side"
+            style={{
+              fontSize: 12,
+              marginLeft: 8,
+              color: voteSide === 'AUTHOR' ? 'var(--color-author)' : 'var(--color-partner)',
+              fontWeight: 500,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {voteSide === 'AUTHOR' ? '작성자 공감' : '상대방 공감'}
+          </span>
         )}
       </div>
 
@@ -106,7 +123,6 @@ export function CommunityComment({
           style={{
             background: 'none',
             border: 'none',
-            padding: 0,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -114,6 +130,8 @@ export function CommunityComment({
             fontSize: 12,
             color: likeColor,
             fontFamily: 'inherit',
+            // hit area 44px — 보이는 크기 유지(음수 margin으로 레이아웃 불변)
+            minHeight: 44, padding: '12px 6px', margin: '-12px -6px',
           }}
         >
           <ThumbIcon color={likeColor} filled={isLiked} /> 좋아요 {likeCount}
@@ -126,7 +144,6 @@ export function CommunityComment({
               style={{
                 background: 'none',
                 border: 'none',
-                padding: 0,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -134,6 +151,7 @@ export function CommunityComment({
                 fontSize: 12,
                 color: sub,
                 fontFamily: 'inherit',
+                minHeight: 44, padding: '12px 6px', margin: '-12px -6px',
               }}
             >
               <BubbleIcon color={sub} /> 대댓글
@@ -147,7 +165,9 @@ export function CommunityComment({
             marginLeft: 'auto',
             background: 'none',
             border: 'none',
-            padding: '0 0 0 8px',
+            minHeight: 44, minWidth: 44,
+            padding: '12px 8px',
+            marginTop: -12, marginBottom: -12, marginRight: -8,
             cursor: 'pointer',
             fontSize: 15,
             color: sub,
@@ -171,8 +191,8 @@ export function CommunityComment({
               position: 'absolute',
               right: 12,
               top: 8,
-              background: 'var(--B-bg)',
-              border: '1px solid var(--B-border)',
+              background: 'var(--color-bg)',
+              border: '1px solid var(--color-edge)',
               borderRadius: 4,
               boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
               zIndex: 50,
@@ -192,7 +212,7 @@ export function CommunityComment({
                 <button
                   data-testid="comment-menu-delete"
                   onClick={() => { setMenuOpen(false); onDelete?.(); }}
-                  style={{ ...menuItemStyle, color: 'var(--B-accent-dk)', borderTop: '1px solid var(--B-line-soft)' }}
+                  style={{ ...menuItemStyle, color: 'var(--color-ink)', borderTop: '1px solid var(--color-line)' }}
                 >
                   삭제
                 </button>
@@ -201,7 +221,7 @@ export function CommunityComment({
               <button
                 data-testid="comment-menu-report"
                 onClick={() => { setMenuOpen(false); onReport?.(); }}
-                style={{ ...menuItemStyle, color: 'var(--B-accent-dk)' }}
+                style={{ ...menuItemStyle, color: 'var(--color-danger)' }}
               >
                 신고
               </button>

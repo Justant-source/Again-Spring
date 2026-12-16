@@ -93,7 +93,8 @@ python3 scripts/lint_docs.py
 
 > 권위본: `docs/frontend/70-policy/principles.md` · `docs/frontend/70-policy/design-system.md`
 
-- **진영색**: 작성자=피치 `#C9785A` / 상대방=세이지 `#5F8F76` — 앱 전체 일관
+- **진영색**: 작성자=주황 `#D9480F` / 상대방=초록 `#0B7A4B` — 투표 결과 막대·진영 라벨에만 사용, 글자 라벨 동반 (권위: `app/globals.css` `--color-author/partner`, 설계 `docs/_active/ui-overhaul-v2.md` §4)
+- **사용자 화면 무채색**: 글 `#1A1A1A` · 주요 버튼 검정 · 모서리 6px(알약 금지) · 그림자 금지
 - AI-user·AI 생성 콘텐츠는 AI임을 명확히 구분, 사용자 글과 시각 구분
 
 ---

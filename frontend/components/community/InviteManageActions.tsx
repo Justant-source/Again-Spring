@@ -18,13 +18,13 @@ const btnBase: CSSProperties = {
   flex: 1,
   height: 40,
   padding: '0 14px',
-  borderRadius: 4,
+  borderRadius: 0,
   fontSize: 14,
   fontWeight: 500,
   cursor: 'pointer',
-  border: '1px solid var(--B-border)',
-  background: 'var(--B-bg)',
-  color: 'var(--B-ink)',
+  border: '1px solid var(--color-edge)',
+  background: 'var(--color-bg)',
+  color: 'var(--color-ink)',
 };
 
 export function InviteManageActions({
@@ -52,8 +52,8 @@ export function InviteManageActions({
           style={{
             ...btnBase,
             width: '100%',
-            background: 'var(--B-accent)',
-            color: 'var(--B-accent-fg)',
+            background: 'var(--color-ink)',
+            color: 'var(--color-bg)',
             border: 'none',
             opacity: busy ? 0.6 : 1,
           }}
@@ -81,8 +81,8 @@ export function InviteManageActions({
             disabled={busy}
             style={{
               ...btnBase,
-              color: 'var(--B-accent-dk)',
-              borderColor: 'var(--B-accent)',
+              color: 'var(--color-danger)',
+              borderColor: 'var(--color-ink)',
               opacity: busy ? 0.6 : 1,
             }}
           >

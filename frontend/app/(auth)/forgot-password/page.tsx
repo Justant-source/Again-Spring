@@ -35,67 +35,52 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <PhoneFrame tone="L">
+    <PhoneFrame>
       <PhoneHeader title="비밀번호 재설정" onBack={() => window.history.length > 1 ? router.back() : router.replace('/login')} />
-      <div style={{ padding: '8px 28px 28px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div className="letter-card" style={{ padding: '28px' }}>
-          {submitted ? (
-            <>
-              <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>이메일 확인</div>
-              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
-                메일을 확인해주세요
-              </div>
-              <div style={{ fontSize: 14, color: 'var(--L-sub)', lineHeight: 1.6, marginBottom: 28 }}>
-                {email}로 임시 비밀번호를 보내드렸어요.<br />
-                메일에서 임시 비밀번호를 확인하시고 로그인해 주세요.<br />
-                로그인 직후 새 비밀번호를 설정하실 수 있어요.
-              </div>
-              <button
-                onClick={() => router.push('/login')}
-                className="btn-L"
-                style={{ marginTop: 12 }}
-              >
-                로그인 페이지로
-              </button>
-            </>
-          ) : (
-            <>
-              <div style={{ fontSize: 13, color: 'var(--L-sub)', marginBottom: 14 }}>비밀번호를 잊으셨나요?</div>
-              <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 28 }}>
-                가입하신 이메일로<br />임시 비밀번호를 보내드릴게요
-              </div>
+      <div className="px-4 pt-6 pb-8 flex flex-col gap-6">
+        {submitted ? (
+          <>
+            <div className="text-[15px] text-ink leading-relaxed">
+              <div className="font-semibold mb-2">메일을 확인해주세요</div>
+              {email}로 임시 비밀번호를 보냈어요. 메일에서 임시 비밀번호를 확인하고 로그인해 주세요.
+              로그인 직후 새 비밀번호를 설정할 수 있어요.
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push('/login')}
+              className="h-12 rounded-md bg-ink text-bg text-[16px] font-semibold"
+            >
+              로그인 페이지로
+            </button>
+          </>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="text-[14px] text-sub leading-relaxed">
+              가입한 이메일로 임시 비밀번호를 보내드립니다.
+            </div>
+            <div>
+              <label htmlFor="forgot-email" className="block text-[14px] font-semibold text-ink mb-1.5">이메일</label>
+              <input
+                id="forgot-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 border border-edge rounded-md px-3 text-[16px] text-ink bg-bg outline-none focus:border-ink"
+              />
+            </div>
 
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <div>
-                  <input
-                    type="email"
-                    placeholder="이메일"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                      width: '100%',
-                      borderBottom: '1px solid var(--L-border)',
-                      background: 'transparent',
-                      color: 'var(--L-ink)',
-                      fontSize: 15,
-                      padding: '8px 0',
-                      outline: 'none',
-                      fontFamily: 'var(--font-sans)',
-                    }}
-                    onFocus={(e) => (e.target.style.borderBottomColor = 'var(--L-ink)')}
-                    onBlur={(e) => (e.target.style.borderBottomColor = 'var(--L-border)')}
-                  />
-                </div>
+            {error && <div role="alert" className="text-[14px] text-danger">{error}</div>}
 
-                {error && <div style={{ fontSize: 13, color: 'var(--L-point)', marginTop: 8 }}>{error}</div>}
-
-                <button type="submit" disabled={loading} className="btn-L" style={{ marginTop: 12 }}>
-                  {loading ? '발송 중...' : '임시 비밀번호 받기'}
-                </button>
-              </form>
-            </>
-          )}
-        </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-12 rounded-md bg-ink text-bg text-[16px] font-semibold disabled:opacity-40"
+            >
+              {loading ? '발송 중...' : '임시 비밀번호 받기'}
+            </button>
+          </form>
+        )}
       </div>
     </PhoneFrame>
   );

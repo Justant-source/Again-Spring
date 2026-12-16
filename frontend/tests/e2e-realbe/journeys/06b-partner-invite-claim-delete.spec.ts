@@ -35,8 +35,8 @@ import {
   TOMBSTONE,
   DELETED_POST,
   STORY_BODY,
-  EMAIL_INPUT_PLACEHOLDER,
-  PASSWORD_INPUT_PLACEHOLDER,
+  EMAIL_INPUT_LABEL,
+  PASSWORD_INPUT_LABEL,
   LOGIN_BUTTON,
 } from '../support/selectors'
 
@@ -61,8 +61,8 @@ test.describe('Journey 06b-A: /s 로그인 복귀', () => {
     await page.waitForURL(/\/login/, { timeout: 10_000 })
     expect(page.url()).toMatch(/next=%2Fs%2F|next=\/s\//)
 
-    await page.getByPlaceholder(EMAIL_INPUT_PLACEHOLDER).fill(PERSONA_TESTER_A.email)
-    await page.getByPlaceholder(PASSWORD_INPUT_PLACEHOLDER).fill(PERSONA_TESTER_A.password)
+    await page.getByLabel(EMAIL_INPUT_LABEL, { exact: true }).fill(PERSONA_TESTER_A.email)
+    await page.getByLabel(PASSWORD_INPUT_LABEL, { exact: true }).fill(PERSONA_TESTER_A.password)
     await page.getByRole('button', LOGIN_BUTTON).click()
 
     await page.waitForURL(new RegExp(`/s/${inviteToken}`), { timeout: 12_000 })

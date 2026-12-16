@@ -1,0 +1,319 @@
+diff --git a/app/api/routes_test_publish.py b/app/api/routes_test_publish.py
+index 42b5697..7282451 100644
+--- a/app/api/routes_test_publish.py
++++ b/app/api/routes_test_publish.py
+@@ -309,7 +309,7 @@ async def _test_youtube_shorts(db) -> PlatformTestResult:
+         subprocess.run(
+             [
+                 "ffmpeg", "-y", "-f", "lavfi",
+-                "-i", "color=c=0xC9785A:s=1080x1920:d=5:r=30",
++                "-i", "color=c=0xD9480F:s=1080x1920:d=5:r=30",
+                 "-c:v", "libx264", "-pix_fmt", "yuv420p", video_path,
+             ],
+             capture_output=True, timeout=30, check=True,
+diff --git a/app/media/frames.py b/app/media/frames.py
+index 881abed..a5719b7 100644
+--- a/app/media/frames.py
++++ b/app/media/frames.py
+@@ -104,9 +104,9 @@ async def _fallback_render(client: httpx.AsyncClient, base_url: str, scene: Scen
+     """Fallback to /render endpoint if /render-short-frame returns 404."""
+     on_screen = scene.on_screen or ""
+     html = (
+-        "<html><body style='margin:0;background:#F4A896;width:1080px;height:1920px;"
++        "<html><body style='margin:0;background:#F4F4F4;width:1080px;height:1920px;"
+         "display:flex;align-items:center;justify-content:center;'>"
+-        f"<p style='font-size:64px;color:#5C4030;text-align:center;padding:40px'>{on_screen}</p>"
++        f"<p style='font-size:64px;color:#1A1A1A;text-align:center;padding:40px'>{on_screen}</p>"
+         "</body></html>"
+     )
+     return await client.post(
+@@ -119,9 +119,9 @@ async def _fallback_render_simple(client: httpx.AsyncClient, base_url: str, scen
+     """Fallback to /render endpoint if renderer is unreachable."""
+     on_screen = scene.on_screen or ""
+     html = (
+-        "<html><body style='margin:0;background:#F4A896;width:1080px;height:1920px;"
++        "<html><body style='margin:0;background:#F4F4F4;width:1080px;height:1920px;"
+         "display:flex;align-items:center;justify-content:center;'>"
+-        f"<p style='font-size:64px;color:#5C4030;text-align:center;padding:40px'>{on_screen}</p>"
++        f"<p style='font-size:64px;color:#1A1A1A;text-align:center;padding:40px'>{on_screen}</p>"
+         "</body></html>"
+     )
+     return await client.post(
+diff --git a/app/worker/ig_feed_pipeline.py b/app/worker/ig_feed_pipeline.py
+index a6c2e15..b120ad2 100644
+--- a/app/worker/ig_feed_pipeline.py
++++ b/app/worker/ig_feed_pipeline.py
+@@ -40,7 +40,7 @@ CAPTURE_PAD_COMMENT_Y = 12
+ # category display name (KO) or enum → (bg, fg)
+ # Pastel hook backgrounds from AS web tones
+ # (SearchPanel plaza hues lightened + faction/letter ink).
+-_HOOK_INK = "#222222"
++_HOOK_INK = "#1A1A1A"
+ _HOOK_COLORS: dict[str, tuple[str, str]] = {
+     # Blind-style: plain white hook card with ink text. Category keys kept so
+     # hook_colors() callers do not change; no per-category pastel.
+@@ -50,8 +50,8 @@ _HOOK_COLORS: dict[str, tuple[str, str]] = {
+ }
+ _DEFAULT_HOOK = ("#FFFFFF", _HOOK_INK)
+ 
+-PEACH = "#C9785A"
+-SAGE = "#5F8F76"
++PEACH = "#D9480F"
++SAGE = "#0B7A4B"
+ 
+ CTA_LINE = "당신은 어느 쪽에 공감하나요?"
+ # 2026-09-04: 캡션에 "프로필 링크"를 안내하는 문구가 없어서 8/29 계측 정상화 이후에도
+@@ -199,10 +199,10 @@ html,body{{margin:0;padding:0;width:{HOOK_W}px;height:{HOOK_H}px;background:{CAN
+ .nums{{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+   font-size:64px;font-weight:800;letter-spacing:-0.02em;}}
+ .nums .pa{{color:{PEACH};}}
+-.nums .sep{{color:#5F6B7C;margin:0 16px;}}
++.nums .sep{{color:#767676;margin:0 16px;}}
+ .nums .pb{{color:{SAGE};}}
+ .cta{{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+-  font-size:60px;font-weight:700;color:#222222;text-align:center;letter-spacing:-0.02em;
++  font-size:60px;font-weight:700;color:#1A1A1A;text-align:center;letter-spacing:-0.02em;
+   word-break:keep-all;width:100%;}}
+ </style></head><body>
+ <div class="wrap">
+diff --git a/app/worker/pipeline.py b/app/worker/pipeline.py
+index ab5e157..fd06a69 100644
+--- a/app/worker/pipeline.py
++++ b/app/worker/pipeline.py
+@@ -63,14 +63,14 @@ _CARD_HTML = """<!DOCTYPE html>
+ html,body { width:100%; height:100vh; }
+ body {
+   font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+-  background:linear-gradient(135deg,#FFF7F2 0%,#FDEEE6 100%);
++  background:#F4F4F4;
+   display:flex; flex-direction:column; justify-content:center;
+   padding:7%; position:relative;
+ }
+-.accent { width:64px; height:8px; border-radius:4px; background:#C9785A; margin-bottom:28px; }
+-.title { font-size:44px; font-weight:800; color:#3D2C24; line-height:1.35; word-break:keep-all; margin-bottom:24px; }
+-.summary { font-size:24px; color:#7A6A60; line-height:1.6; word-break:keep-all; }
+-.footer { position:absolute; bottom:6%; left:7%; font-size:20px; font-weight:700; color:#C9785A; }
++.accent { width:64px; height:8px; border-radius:4px; background:#D9480F; margin-bottom:28px; }
++.title { font-size:44px; font-weight:800; color:#1A1A1A; line-height:1.35; word-break:keep-all; margin-bottom:24px; }
++.summary { font-size:24px; color:#767676; line-height:1.6; word-break:keep-all; }
++.footer { position:absolute; bottom:6%; left:7%; font-size:20px; font-weight:700; color:#D9480F; }
+ </style></head>
+ <body>
+ <div class="accent"></div>
+diff --git a/services/renderer/src/routes/render-metaphor-card.js b/services/renderer/src/routes/render-metaphor-card.js
+index f633995..3702a17 100644
+--- a/services/renderer/src/routes/render-metaphor-card.js
++++ b/services/renderer/src/routes/render-metaphor-card.js
+@@ -10,7 +10,7 @@ const FRONTEND_BASE = process.env.FRONTEND_BASE_URL || 'http://againspring-front
+  * POST /render-metaphor-card
+  * body: { svgFilename, hookText, contentId, slideNumber?, totalSlides? }
+  * Renders a 1080×1080 metaphor hook card:
+- *   - background: warm cream (#FFF8F0)
++ *   - background: warm cream (#F4F4F4)
+  *   - top ~55%: SVG illustration centered
+  *   - bottom ~40%: hook text (large, dark brown) + 다시봄 brand
+  * response: PNG bytes (image/png)
+diff --git a/services/renderer/src/styles/tokens.js b/services/renderer/src/styles/tokens.js
+index 60a830a..a843384 100644
+--- a/services/renderer/src/styles/tokens.js
++++ b/services/renderer/src/styles/tokens.js
+@@ -1,28 +1,28 @@
+ module.exports = {
+   // Backgrounds (existing — keep)
+-  bgWarm: '#FBF3EC',
+-  bgCard: '#FFF8F0',
++  bgWarm: '#F4F4F4',
++  bgCard: '#F4F4F4',
+ 
+   // Text (existing — keep)
+-  inkDark: '#5C4030',
+-  inkStrong: '#3D2C24',   // NEW
+-  inkSub: '#A08670',
++  inkDark: '#1A1A1A',
++  inkStrong: '#1A1A1A',   // NEW
++  inkSub: '#767676',
+ 
+   // Borders / dividers (existing — keep)
+-  border: '#EADFD0',
++  border: '#EBEBEB',
+ 
+   // Bubble / legacy (existing — keep, used by other templates)
+-  bubbleA: '#F4A896',
+-  bubbleAI: '#FFF8F0',
++  bubbleA: '#F4F4F4',
++  bubbleAI: '#F4F4F4',
+ 
+   // Faction triads — NEW (작성자 = peach, 상대방 = sage)
+-  aDeep: '#C9785A', aLite: '#F4A896', aBg: '#FDEEE6',
+-  bDeep: '#5F8F76', bLite: '#A8C8B4', bBg: '#E6F0EB',
++  aDeep: '#D9480F', aLite: '#F4F4F4', aBg: '#F4F4F4',
++  bDeep: '#0B7A4B', bLite: '#F4F4F4', bBg: '#F4F4F4',
+ 
+   // Gradient (existing — keep)
+-  gradientStart: '#F4A896',
+-  gradientEnd: '#A8C8B4',
+-  grad: 'linear-gradient(135deg,#F4A896,#A8C8B4)',  // NEW inline
++  gradientStart: '#F4F4F4',
++  gradientEnd: '#F4F4F4',
++  grad: '#F4F4F4',  // NEW inline
+ 
+   // Typography
+   fontStack: '-apple-system, Apple SD Gothic Neo, Noto Sans KR, sans-serif',
+diff --git a/services/renderer/src/templates/cardNews.js b/services/renderer/src/templates/cardNews.js
+index 419f655..1dc9192 100644
+--- a/services/renderer/src/templates/cardNews.js
++++ b/services/renderer/src/templates/cardNews.js
+@@ -22,7 +22,7 @@ function buildCardSlideHtml({ role, title, body, visualHint, slideNumber, totalS
+     position:relative;overflow:hidden;
+   }
+   .header {
+-    background:linear-gradient(135deg,#F4A896,#A8C8B4);
++    background:#F4F4F4;
+     padding:38px 56px 26px;
+     flex-shrink:0;
+   }
+@@ -161,15 +161,15 @@ function layoutByRole(role, { title, body, meta = {} }) {
+       return `
+         <div style="
+           width:100%;height:8px;border-radius:4px;margin-bottom:32px;
+-          background:linear-gradient(135deg,${t.aDeep},#E8956A);
++          background:${t.aDeep};
+         "></div>
+         <div class="slide-title" style="font-size:58px;font-weight:900;color:${t.inkStrong};line-height:1.2;">${escapeHtml(title)}</div>
+-        ${body ? `<div style="font-size:28px;color:#7A6A60;text-align:center;line-height:1.6;">${escapeHtml(body)}</div>` : ''}
++        ${body ? `<div style="font-size:28px;color:#767676;text-align:center;line-height:1.6;">${escapeHtml(body)}</div>` : ''}
+       `;
+     case 'STORY':
+       return `
+         <div style="
+-          background:#FFF7F2;border:1px solid #E8C5B0;
++          background:#F4F4F4;border:1px solid #EBEBEB;
+           border-radius:20px;padding:48px 56px;
+           font-size:34px;color:${t.inkStrong};line-height:1.65;
+           text-align:center;word-break:keep-all;
+@@ -184,7 +184,7 @@ function layoutByRole(role, { title, body, meta = {} }) {
+       return `
+         <div style="
+           width:100%;display:flex;gap:16px;align-items:stretch;
+-          background:linear-gradient(135deg,#FFF7F2,#FDEEE6);
++          background:#F4F4F4;
+           border-radius:28px;padding:52px;
+         ">
+           <div style="width:6px;background:${t.aDeep};border-radius:3px;flex-shrink:0;"></div>
+@@ -198,7 +198,7 @@ function layoutByRole(role, { title, body, meta = {} }) {
+       return `
+         <div style="
+           width:100%;display:flex;gap:16px;align-items:stretch;
+-          background:linear-gradient(135deg,#F2F7F4,#E6F0EB);
++          background:#F4F4F4;
+           border-radius:28px;padding:52px;
+         ">
+           <div style="width:6px;background:${t.bDeep};border-radius:3px;flex-shrink:0;"></div>
+diff --git a/services/renderer/src/templates/ratioCard.js b/services/renderer/src/templates/ratioCard.js
+index 3086231..18def36 100644
+--- a/services/renderer/src/templates/ratioCard.js
++++ b/services/renderer/src/templates/ratioCard.js
+@@ -36,7 +36,7 @@ function buildRatioCardHtml({ category = '', title = '', ratioA = 50, labelA = '
+     font-size:30px; color:${t.inkSub}; margin-bottom:8px;
+   }
+   .title {
+-    font-size:46px; font-weight:700; color:${t.inkStrong || '#3D2C24'};
++    font-size:46px; font-weight:700; color:${t.inkStrong || '#1A1A1A'};
+     font-family:${t.serif};
+     line-height:1.3; word-break:keep-all; margin-bottom:40px;
+   }
+diff --git a/services/renderer/src/templates/shortFrame.js b/services/renderer/src/templates/shortFrame.js
+index 5d2e886..76d7ccf 100644
+--- a/services/renderer/src/templates/shortFrame.js
++++ b/services/renderer/src/templates/shortFrame.js
+@@ -11,8 +11,8 @@
+  *   meta_sticker — SceneMetaSticker (reels-only metaphor card)
+  *
+  * Palette:
+- *   peach (a): #C9785A (deep), #F4A896 (lite), #FDEEE6 (bg)
+- *   sage (b):  #5F8F76 (deep), #A8C8B4 (lite), #E6F0EB (bg)
++ *   peach (a): #D9480F (deep), #F4F4F4 (lite), #F4F4F4 (bg)
++ *   sage (b):  #0B7A4B (deep), #F4F4F4 (lite), #F4F4F4 (bg)
+  */
+ 
+ 'use strict';
+@@ -208,7 +208,7 @@ function _buildSceneNarration(frame) {
+       lineStyle = `
+         font-size: 62px;
+         font-weight: 500;
+-        color: #C9B5A4;
++        color: #767676;
+       `;
+     } else {
+       lineStyle = `
+@@ -419,7 +419,7 @@ function _buildSceneImageText(frame) {
+   const caption = (frame && frame.caption) || '당신의 이야기';
+   const tone = (frame && frame.tone) || 'neutral';
+ 
+-  const bgColor = tone === 'a' ? T.aBg : (tone === 'b' ? T.bBg : '#F3E7DC');
++  const bgColor = tone === 'a' ? T.aBg : (tone === 'b' ? T.bBg : '#F4F4F4');
+ 
+   return `<div style="
+     position: absolute;
+diff --git a/services/renderer/test/render.test.js b/services/renderer/test/render.test.js
+index 1b795e9..f33891c 100644
+--- a/services/renderer/test/render.test.js
++++ b/services/renderer/test/render.test.js
+@@ -35,7 +35,7 @@ const tests = [
+     verify: (html) => {
+       if (!html.includes('작성자의 마음')) throw new Error('Missing label');
+       if (!html.includes('점점 지치기 시작했어')) throw new Error('Missing active line');
+-      if (!html.includes('#FDEEE6')) throw new Error('Missing side-a bg color'); // aBg
++      if (!html.includes('#F4F4F4')) throw new Error('Missing side-a bg color'); // aBg
+     }
+   },
+ 
+@@ -52,7 +52,7 @@ const tests = [
+     verify: (html) => {
+       if (!html.includes('상대방의 마음')) throw new Error('Missing label');
+       if (!html.includes('네가 이러면 안 돼')) throw new Error('Missing line');
+-      if (!html.includes('#E6F0EB')) throw new Error('Missing side-b bg color'); // bBg
++      if (!html.includes('#F4F4F4')) throw new Error('Missing side-b bg color'); // bBg
+     }
+   },
+ 
+@@ -131,7 +131,7 @@ const tests = [
+     },
+     verify: (html) => {
+       if (!html.includes('직장과 관계 사이에서')) throw new Error('Missing caption');
+-      if (!html.includes('#FDEEE6')) throw new Error('Missing tone-a bg');
++      if (!html.includes('#F4F4F4')) throw new Error('Missing tone-a bg');
+       if (!html.includes('illustration')) throw new Error('Missing placeholder text');
+     }
+   },
+@@ -145,7 +145,7 @@ const tests = [
+       tone: 'b'
+     },
+     verify: (html) => {
+-      if (!html.includes('#E6F0EB')) throw new Error('Missing tone-b bg');
++      if (!html.includes('#F4F4F4')) throw new Error('Missing tone-b bg');
+     }
+   },
+ 
+diff --git a/services/social-poster/src/routes/test-publish.js b/services/social-poster/src/routes/test-publish.js
+index 7046df0..b707dac 100644
+--- a/services/social-poster/src/routes/test-publish.js
++++ b/services/social-poster/src/routes/test-publish.js
+@@ -42,7 +42,7 @@ async function makeTestImage(browser, width = 800, height = 800) {
+   const ctx = await browser.newContext({ viewport: { width, height } });
+   const pg = await ctx.newPage();
+   const ts = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+-  await pg.setContent(`<!DOCTYPE html><html><body style="margin:0;background:#C9785A;display:flex;flex-direction:column;align-items:center;justify-content:center;width:${width}px;height:${height}px;font-family:sans-serif;color:white">
++  await pg.setContent(`<!DOCTYPE html><html><body style="margin:0;background:#D9480F;display:flex;flex-direction:column;align-items:center;justify-content:center;width:${width}px;height:${height}px;font-family:sans-serif;color:white">
+     <div style="font-size:64px;font-weight:bold;margin-bottom:20px">다시봄</div>
+     <div style="font-size:28px;opacity:.85">자동화 테스트</div>
+     <div style="font-size:20px;opacity:.65;margin-top:12px">${ts}</div>
+@@ -2364,7 +2364,7 @@ async function testInstagramReels(browser, context, page, credentials) {
+   // 1. 테스트 영상 생성 (15초, 720x1280 세이지색, 무음 오디오 포함)
+   try {
+     execSync(
+-      'ffmpeg -y -f lavfi -i color=c=0x5F8F76:s=720x1280:d=15:r=30 -c:v libx264 -pix_fmt yuv420p ' + videoPath,
++      'ffmpeg -y -f lavfi -i color=c=0x0B7A4B:s=720x1280:d=15:r=30 -c:v libx264 -pix_fmt yuv420p ' + videoPath,
+       { timeout: 30000, stdio: 'pipe' }
+     );
+     console.log('[REELS_TEST] video_created=' + videoPath);

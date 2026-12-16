@@ -14,7 +14,7 @@ import { OgCard } from '@/lib/og/OgCard';
 export const runtime = 'nodejs';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = '다시봄 공감 결과';
+export const alt = '다시봄 사연';
 
 export default async function Image({ params }: { params: { id: string } }) {
   // 두 비동기 작업 병렬 실행
@@ -36,7 +36,7 @@ export default async function Image({ params }: { params: { id: string } }) {
       ],
       headers: {
         // 5분 신선도 — 카카오는 스크랩을 한 번 캐시하므로 실시간은 무의미
-        // 새 공유(또는 카카오 캐시 만료) 시 최신 투표 비율 반영
+        // 새 공유(또는 카카오 캐시 만료) 시 최신 참여 수 반영
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
       },
     },

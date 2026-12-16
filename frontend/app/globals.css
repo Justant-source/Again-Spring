@@ -2,9 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* /admin 전용 글꼴(Noto Sans KR). 사용자 화면은 body.app-ui 에서 Pretendard 를 쓴다(자체 호스팅: public/fonts/pretendard). */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
 
-/* ── shadcn/ui 필수 CSS 변수 (Dropdown, Dialog, Select, Popover 배경에 사용) ── */
+/* ── shadcn/ui 변수 (관리자 기본값). 사용자 화면 값은 body.app-ui 에서 덮어쓴다 ── */
 :root {
   --background: 0 0% 100%;
   --foreground: 222.2 84% 4.9%;
@@ -26,6 +27,14 @@
   --input: 214.3 31.8% 91.4%;
   --ring: 222.2 84% 4.9%;
   --radius: 0.5rem;
+
+  /* 관리자 shape 기본값 — 사용자 화면(body.app-ui)에서만 0/6px 로 바뀐다 */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --font-sans: 'Noto Sans KR', -apple-system, system-ui, 'Malgun Gothic', sans-serif;
 }
 
 .dark {
@@ -50,50 +59,38 @@
   --ring: 212.7 26.8% 83.9%;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   색 토큰 한 벌 (SSOT). 설계: docs/_active/ui-overhaul-v2.md §4
+   - 쓰는 법: Tailwind `text-ink`, `bg-band`, `border-line` 등, 또는 `var(--color-ink)`.
+   - 사용: 글자 ink · 보조 sub · 선 line · 구역 띠 band · 입력·버튼 테두리 edge
+   - 진영색 author(작성자) / partner(상대방)은 투표 결과와 진영 라벨에만 쓴다.
+   - 블라인드 색과 이전 진영색은 쓰지 않는다 (금지 목록: tests/unit/design/forbidden-patterns.spec.ts).
+   - 관리자(/admin)는 이 토큰을 쓰지 않는다. 관리자 차트의 hex 는 기존 값을 그대로 둔다.
+   ══════════════════════════════════════════════════════════════════ */
 :root {
-  /* Tone L — Letter (SSOT: tailwind.config.ts > colors.tone-l) */
-  --L-bg: theme('colors.tone-l.bg');
-  --L-card: theme('colors.tone-l.card');
-  --L-ink: theme('colors.tone-l.ink');
-  --L-sub: theme('colors.tone-l.sub');
-  --L-border: theme('colors.tone-l.border');
-  --L-point: theme('colors.tone-l.point');
-
-  /* Tone P — Pastel (SSOT: tailwind.config.ts > colors.tone-p) */
-  --P-bg: theme('colors.tone-p.bg');
-  --P-card: theme('colors.tone-p.card');
-  --P-a: #C9785A;
-  --P-b: #5F8F76;
-  --P-ink: theme('colors.tone-p.ink');
-  --P-sub: theme('colors.tone-p.sub');
-  --P-border: theme('colors.tone-p.border');
-
-  /* Tone Q — Quiet (SSOT: tailwind.config.ts > colors.tone-q) */
-  --Q-bg: theme('colors.tone-q.bg');
-  --Q-card: theme('colors.tone-q.card');
-  --Q-ink: theme('colors.tone-q.ink');
-  --Q-sub: theme('colors.tone-q.sub');
-  --Q-border: theme('colors.tone-q.border');
-  --Q-point: theme('colors.tone-q.point');
-
-  /* 진영색 — 작성자(피치) vs 상대방(세이지) · 중립 식별색(좌=작성자/우=상대방) */
-  --faction-author: #C9785A;
-  --faction-author-bg: #F6E6DD;
-  --faction-author-dk: #A55C3E;
-  --faction-partner: #5F8F76;
-  --faction-partner-bg: #E6EFE8;
-  --faction-partner-dk: #487961;
-
-  --font-sans: 'Noto Sans KR', -apple-system, system-ui, 'Malgun Gothic', sans-serif;
-  --font-serif: 'Noto Sans KR', -apple-system, system-ui, 'Malgun Gothic', sans-serif;
-
-  /* --L-rule / --P-rule: 레이아웃 구분선용 별칭 (각 border 토큰과 동일) */
-  --L-rule: var(--L-border);
-  --P-rule: var(--P-border);
+  --color-bg: #FFFFFF;
+  --color-band: #F4F4F4;
+  --color-ink: #1A1A1A;
+  --color-sub: #767676;
+  --color-line: #EBEBEB;
+  --color-edge: #D0D0D0;
+  --color-placeholder: #8A8A8A;
+  --color-author: #D9480F;
+  --color-partner: #0B7A4B;
+  --color-danger: #C62828;
 }
 
-* {
-  box-sizing: border-box;
+/* 관리자 기본 body (기존 외관 유지) */
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  font-size: 16px;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background: #EDF1E8;
+  color: #2E3A2E;
 }
 
 html {
@@ -103,250 +100,80 @@ html {
   overflow-x: hidden;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  overflow-x: hidden;
-  font-size: 16px; /* 기준 폰트 크기 명시 — 30~50대 가독성 기준선 */
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  background: var(--L-bg);
-  color: var(--L-ink);
+* {
+  box-sizing: border-box;
 }
 
-.serif {
-  font-family: var(--font-serif);
-  font-weight: 500;
+/* ══════════════════════════════════════════════════════════════════
+   사용자 화면 (body.app-ui). AppUiScope 가 /admin 이 아닌 경로에서 붙인다.
+   ══════════════════════════════════════════════════════════════════ */
+body.app-ui {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+
+  /* shadcn 변수: 검정 주요 버튼, 무채색 면 */
+  --background: 0 0% 100%;
+  --foreground: 0 0% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 10%;
+  --primary: 0 0% 10%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 10%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 46%;
+  --accent: 0 0% 96%;
+  --accent-foreground: 0 0% 10%;
+  --destructive: 0 72% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 92%;
+  --input: 0 0% 82%;
+  --ring: 0 0% 10%;
+
+  /* 6px 모서리는 입력·버튼(md)에만. 나머지는 0 */
+  --radius-lg: 0px;
+  --radius-md: 6px;
+  --radius-sm: 6px;
+  --shadow-lg: none;
+  --shadow-md: none;
+
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.5;
   letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-.quote-it {
-  font-family: var(--font-serif);
-  font-style: italic;
-  color: var(--L-sub);
+body.app-ui input,
+body.app-ui textarea,
+body.app-ui select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
 }
 
-/* Tone L base */
-.tone-L {
-  background: var(--L-bg);
-  color: var(--L-ink);
-  font-family: var(--font-sans);
-  font-weight: 400;
+/* button은 color를 강제 상속하지 않는다 — 이 unlayered 규칙(0,1,2)이 bg-ink text-bg 같은 유틸리티(0,1,0)를 덮어
+   검정 버튼 글씨가 배경과 같은 색이 되던 버그(2026-12). 색은 Tailwind preflight(base)가 기본값을 준다. */
+body.app-ui button {
+  font: inherit;
+  letter-spacing: inherit;
 }
-.tone-L .muted { color: var(--L-sub); }
 
-/* Tone P base */
-.tone-P {
-  background: var(--P-bg);
-  color: var(--P-ink);
-  font-family: var(--font-sans);
-  font-weight: 400;
-}
-.tone-P .muted { color: var(--P-sub); }
-
-/* Tone Q base */
-.tone-Q {
-  background: var(--Q-bg);
-  color: var(--Q-ink);
-  font-family: var(--font-sans);
+body.app-ui ::placeholder {
+  color: var(--color-placeholder);
   font-weight: 400;
 }
 
-/* Progress dashes */
-.dash-row { display: flex; gap: 6px; }
-.dash { width: 28px; height: 3px; border-radius: 2px; background: var(--L-border); border: none; padding: 0; }
-.dash.on { background: var(--L-ink); }
-.dash.current { background: var(--L-ink); height: 5px; }
-.dash.clickable { cursor: pointer; }
-.dash.clickable:hover { opacity: 0.7; }
-
-/* Buttons */
-.btn-L {
-  background: var(--L-ink);
-  color: var(--L-bg);
-  border: none;
-  border-radius: 3px;
-  padding: 14px 22px;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-.btn-L:hover { opacity: 0.88; }
-.btn-L:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-L.ghost {
-  background: transparent;
-  color: var(--L-ink);
-  border: 1px solid var(--L-border);
+body.app-ui :focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
 }
 
-.btn-P {
-  background: var(--P-ink);
-  color: var(--P-card);
-  border: none;
-  border-radius: 14px;
-  padding: 14px 22px;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.btn-P.ghost {
-  background: transparent;
-  color: var(--P-ink);
-  border: 1px solid var(--P-border);
-}
-
-/* Phone mock frame */
-.phone {
-  width: 360px;
-  max-width: 100%;
-  min-height: 760px;
-  background: var(--L-bg);
-  border-radius: 36px;
-  border: 1px solid var(--L-border);
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 8px 40px rgba(60, 40, 20, 0.08);
-}
-.phone.P { background: var(--P-bg); border-color: var(--P-border); }
-
-/* Chip / pill */
-.chip-L {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--L-border);
-  background: var(--L-card);
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--L-ink);
-}
-.chip-P {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--P-border);
-  background: var(--P-card);
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--P-ink);
-}
-
-/* Letter card */
-.letter-card {
-  background: var(--L-card);
-  border: 1px solid var(--L-border);
-  border-radius: 3px;
-  padding: 28px;
-}
-
-/* Pastel card */
-.p-card {
-  background: var(--P-card);
-  border: 1px solid var(--P-border);
-  border-radius: 18px;
-  padding: 22px;
-}
-
-/* Participant dot */
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.dot-a { background: var(--P-a); }
-.dot-b { background: var(--P-b); }
-
-/* Textarea (Tone L) */
-.ta-L {
-  width: 100%;
-  min-height: 140px;
-  resize: none;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--L-border);
-  color: var(--L-ink);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.7;
-  padding: 8px 0;
-  outline: none;
-}
-.ta-L:focus { border-bottom-color: var(--L-ink); }
-
-/* Likert */
-.likert { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.likert-dot {
-  flex: 1;
-  height: 38px;
-  border: 1px solid var(--L-border);
-  background: transparent;
-  border-radius: 3px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  color: var(--L-sub);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.likert-dot:hover { border-color: var(--L-sub); }
-.likert-dot.on {
-  background: var(--L-ink);
-  color: var(--L-bg);
-  border-color: var(--L-ink);
-}
-
-/* Dividers */
-.hr-L { height: 1px; background: var(--L-border); border: 0; margin: 20px 0; }
-.hr-P { height: 1px; background: var(--P-border); border: 0; margin: 16px 0; }
-
-/* Blink caret */
-@keyframes blink {
-  50% { opacity: 0; }
-}
-.blink { animation: blink 1s infinite; }
-
-/* Fade in up */
-@keyframes fade-in-up {
-  0% { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-.fade-in-up { animation: fade-in-up 0.6s ease-out backwards; }
-
-/* Typing dots */
-@keyframes typing-dot {
-  0%, 60%, 100% { opacity: 0.45; transform: translateY(0); }
-  30% { opacity: 1; transform: translateY(-3px); }
-}
-.typing-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 3px;
-  border-radius: 50%;
-  background: var(--P-ink);
-  animation: typing-dot 1.2s infinite;
-}
-.typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.typing-dot:nth-child(3) { animation-delay: 0.4s; }
-
-/* 스트리밍 응답 커서 */
-@keyframes streaming-cursor {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.streaming-cursor {
-  display: inline-block;
-  margin-left: 1px;
-  animation: streaming-cursor 0.8s step-end infinite;
-  color: var(--P-sub);
-  font-size: 0.9em;
-}
-
-/* Range slider — 톤 L 통일 (MediatorStylePicker, MbtiAxisSlider 공통).
-   accentColor만으로는 브라우저별 thumb/track 격차가 커서 명시적 스타일 적용. */
+/* 범위 슬라이더 — 관리자(ai-user 페이지, SFX 매핑)가 쓴다. 관리자 기존 값(#D3DCC9 / #2E3A2E / #F7F9F2) 그대로. */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -355,12 +182,12 @@ input[type="range"] {
 }
 input[type="range"]::-webkit-slider-runnable-track {
   height: 3px;
-  background: var(--L-border);
+  background: #D3DCC9;
   border-radius: 2px;
 }
 input[type="range"]::-moz-range-track {
   height: 3px;
-  background: var(--L-border);
+  background: #D3DCC9;
   border-radius: 2px;
 }
 input[type="range"]::-webkit-slider-thumb {
@@ -369,8 +196,8 @@ input[type="range"]::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--L-ink);
-  border: 2px solid var(--L-card);
+  background: #2E3A2E;
+  border: 2px solid #F7F9F2;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   margin-top: -8px;
   cursor: pointer;
@@ -380,166 +207,17 @@ input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--L-ink);
-  border: 2px solid var(--L-card);
+  background: #2E3A2E;
+  border: 2px solid #F7F9F2;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   cursor: pointer;
   transition: transform 0.15s;
 }
 input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.1); }
 input[type="range"]:active::-moz-range-thumb { transform: scale(1.1); }
-input[type="range"]:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgba(43, 43, 43, 0.15), 0 1px 3px rgba(0, 0, 0, 0.15);
-}
-input[type="range"]:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px rgba(43, 43, 43, 0.15), 0 1px 3px rgba(0, 0, 0, 0.15);
-}
 
-/* Report generation spinner */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/* 깜빡이는 커서 (AI 입력 표시 등) */
+@keyframes blink {
+  50% { opacity: 0; }
 }
-@keyframes pulse-scale {
-  0%, 100% { transform: scale(1); opacity: 0.7; }
-  50% { transform: scale(1.08); opacity: 1; }
-}
-.report-spinner {
-  width: 44px;
-  height: 44px;
-  border: 3px solid var(--P-border);
-  border-top-color: var(--P-ink);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-.report-generating-text {
-  animation: pulse-scale 2s ease-in-out infinite;
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   블라인드 기반 UI 토큰 (docs/_active/blind-ui-spec.md §3)
-   - body.blind-ui 에서만 활성. /admin 은 이 클래스가 빠져 기존 값을 쓴다.
-   - 기존 --L-* / --P-* / shadcn 변수 이름은 유지하고, 여기서 값만 재정의한다.
-   ══════════════════════════════════════════════════════════════════ */
-body.blind-ui {
-  /* 신규 토큰 (--B-*) */
-  --B-bg: #FFFFFF;
-  --B-surface: #F8F8F8;
-  --B-band: #F2F2F3;
-  --B-ink: #222222;
-  --B-sub: #5F6B7C;
-  --B-meta: #94969B;
-  --B-foot: #42424B;
-  --B-line: #E6E8EF;
-  --B-line-soft: #EEEEEE;
-  --B-border: #D4D4D4;
-  --B-accent: #FB5957;
-  --B-accent-dk: #DA3238;
-  --B-accent-fg: #FFFFFF;
-
-  /* 기존 변수 재정의 — 사용자 화면 전체가 블라인드 색을 받도록 */
-  --L-bg: var(--B-bg);
-  --L-card: var(--B-bg);
-  --L-ink: var(--B-ink);
-  --L-sub: var(--B-sub);
-  --L-border: var(--B-line);
-  --L-point: var(--B-accent);
-  --P-bg: var(--B-bg);
-  --P-card: var(--B-bg);
-  --P-ink: var(--B-ink);
-  --P-sub: var(--B-sub);
-  --P-border: var(--B-line);
-  --Q-bg: var(--B-bg);
-  --Q-card: var(--B-bg);
-  --Q-ink: var(--B-ink);
-  --Q-sub: var(--B-sub);
-  --Q-border: var(--B-line);
-  --Q-point: var(--B-accent);
-  --L-rule: var(--B-line);
-  --P-rule: var(--B-line);
-
-  /* shadcn 변수 (components/ui 의 Dialog·Sheet·Select 등) — HSL 채널 값 */
-  --background: 0 0% 100%;
-  --foreground: 0 0% 13%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 13%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 13%;
-  --primary: 0 0% 13%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 97%;
-  --secondary-foreground: 0 0% 13%;
-  --muted: 0 0% 95%;
-  --muted-foreground: 225 9% 45%;
-  --accent: 0 0% 97%;
-  --accent-foreground: 0 0% 13%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 0 0% 83%;
-  --input: 0 0% 83%;
-  --ring: 0 0% 13%;
-  --radius: 4px;
-
-  background: var(--B-bg);
-  color: var(--B-ink);
-  font-family: var(--font-sans);
-  font-weight: 400;
-}
-
-/* 블라인드 공통 — 버튼 (주요 = 액센트 면, 고스트 = 흰 면 + 얇은 테두리) */
-body.blind-ui .btn-L {
-  background: var(--B-accent);
-  color: var(--B-accent-fg);
-  border: none;
-  border-radius: 4px;
-  padding: 0 16px;
-  height: 40px;
-  font-size: 14px;
-  font-weight: 500;
-}
-body.blind-ui .btn-L:hover { background: var(--B-accent-dk); opacity: 1; }
-body.blind-ui .btn-L.ghost {
-  background: var(--B-bg);
-  color: var(--B-ink);
-  border: 1px solid var(--B-border);
-  border-radius: 0;
-}
-body.blind-ui .btn-P {
-  background: var(--B-accent);
-  color: var(--B-accent-fg);
-  border-radius: 4px;
-  padding: 0 16px;
-  height: 40px;
-  font-size: 14px;
-  font-weight: 500;
-}
-body.blind-ui .btn-P.ghost {
-  background: var(--B-bg);
-  color: var(--B-ink);
-  border: 1px solid var(--B-border);
-  border-radius: 0;
-}
-
-/* 블라인드 공통 — 칩·입력·구분선 */
-body.blind-ui .chip-L,
-body.blind-ui .chip-P {
-  border-color: var(--B-border);
-  background: var(--B-bg);
-  border-radius: 999px;
-}
-body.blind-ui .ta-L {
-  border-bottom-color: var(--B-border);
-  font-size: 14px;
-  line-height: 20px;
-}
-body.blind-ui .ta-L:focus { border-bottom-color: var(--B-ink); }
-body.blind-ui .hr-L,
-body.blind-ui .hr-P { background: var(--B-line); }
-body.blind-ui .letter-card,
-body.blind-ui .p-card {
-  background: var(--B-bg);
-  border-color: var(--B-line);
-  border-radius: 4px;
-}
-body.blind-ui .serif,
-body.blind-ui .quote-it { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
+.blink { animation: blink 1s infinite; }

@@ -173,6 +173,11 @@ asm:
   # 비어 있으면 fail-closed(스킵) — 과거 백로그 폭주 방지 (2026-08-02).
   auto-publish-since: ${ASM_AUTO_PUBLISH_SINCE:}
 
+community:
+  # 댓글 작성자의 투표 쪽 공개(voteSide) 기준 시각 (ISO-8601 UTC). 이 시각 이전 작성 댓글은 항상 null.
+  # 비어 있으면 전부 null (기능 꺼짐). 운영자 지시로 설정한다. 형식이 틀리면 기동 실패.
+  comment-vote-side-from: ${COMMENT_VOTE_SIDE_FROM:}
+
 marketing:
   x:
     # Public FxTwitter read-only timeline for persona learning (not publish).

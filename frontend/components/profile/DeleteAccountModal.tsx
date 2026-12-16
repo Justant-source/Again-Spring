@@ -63,8 +63,8 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
   };
 
   const cardStyle: React.CSSProperties = {
-    background: 'var(--B-bg)',
-    borderRadius: 12,
+    background: 'var(--color-bg)',
+    borderRadius: 0,
     padding: '28px 24px',
     width: '100%',
     maxWidth: 360,
@@ -77,10 +77,10 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
     return (
       <div style={overlayStyle} onClick={handleClose}>
         <div style={cardStyle} onClick={(e) => e.stopPropagation()}>
-          <div style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
+          <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--color-danger)' }}>
             계정을 삭제하시겠어요?
           </div>
-          <div style={{ fontSize: 13, color: 'var(--B-sub)', lineHeight: 1.65 }}>
+          <div style={{ fontSize: 13, color: 'var(--color-sub)', lineHeight: 1.65 }}>
             계정을 삭제하면 대화 내역과 리포트를 더 이상 볼 수 없습니다.
             이 작업은 되돌릴 수 없습니다.
           </div>
@@ -90,11 +90,11 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
               style={{
                 flex: 1,
                 padding: '11px 0',
-                border: '1px solid var(--L-rule)',
+                border: '1px solid var(--color-line)',
                 borderRadius: 6,
                 background: 'transparent',
                 fontSize: 14,
-                color: 'var(--B-sub)',
+                color: 'var(--color-sub)',
                 cursor: 'pointer',
               }}
             >
@@ -115,8 +115,8 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
                 padding: '11px 0',
                 border: 'none',
                 borderRadius: 6,
-                background: '#B94040',
-                color: '#fff',
+                background: 'var(--color-danger)',
+                color: 'var(--color-bg)',
                 fontSize: 14,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -134,17 +134,17 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
     return (
       <div style={overlayStyle} onClick={handleClose}>
         <div style={cardStyle} onClick={(e) => e.stopPropagation()}>
-          <div style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
+          <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--color-danger)' }}>
             정말 삭제하시겠어요?
           </div>
-          <div style={{ fontSize: 13, color: 'var(--B-sub)', lineHeight: 1.65 }}>
+          <div style={{ fontSize: 13, color: 'var(--color-sub)', lineHeight: 1.65 }}>
             Google 계정으로 가입하셨어요.
             <br />
             계정을 삭제하면 모든 대화 내역과 리포트를 다시 볼 수 없으며,
             이 작업은 되돌릴 수 없습니다.
           </div>
           {error && (
-            <div style={{ fontSize: 12, color: '#B94040' }}>{error}</div>
+            <div style={{ fontSize: 12, color: 'var(--color-danger)' }}>{error}</div>
           )}
           <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
             <button
@@ -152,11 +152,11 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
               style={{
                 flex: 1,
                 padding: '11px 0',
-                border: '1px solid var(--L-rule)',
+                border: '1px solid var(--color-line)',
                 borderRadius: 6,
                 background: 'transparent',
                 fontSize: 14,
-                color: 'var(--B-sub)',
+                color: 'var(--color-sub)',
                 cursor: 'pointer',
               }}
             >
@@ -170,8 +170,8 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
                 padding: '11px 0',
                 border: 'none',
                 borderRadius: 6,
-                background: loading ? '#E8E0E0' : '#B94040',
-                color: loading ? '#9B8888' : '#fff',
+                background: loading ? 'var(--color-line)' : 'var(--color-danger)',
+                color: loading ? 'var(--color-sub)' : 'var(--color-bg)',
                 fontSize: 14,
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -188,10 +188,10 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
   return (
     <div style={overlayStyle}>
       <div style={cardStyle}>
-        <div style={{ fontSize: 17, fontWeight: 600, color: '#B94040' }}>
+        <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--color-danger)' }}>
           비밀번호 확인
         </div>
-        <div style={{ fontSize: 13, color: 'var(--B-sub)', lineHeight: 1.65 }}>
+        <div style={{ fontSize: 13, color: 'var(--color-sub)', lineHeight: 1.65 }}>
           계정 삭제를 위해 비밀번호를 입력해주세요.
         </div>
         <input
@@ -204,7 +204,7 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
           style={{
             width: '100%',
             padding: '11px 12px',
-            border: `1px solid ${error ? '#B94040' : 'var(--L-rule)'}`,
+            border: `1px solid ${error ? 'var(--color-danger)' : 'var(--color-line)'}`,
             borderRadius: 6,
             fontSize: 14,
             outline: 'none',
@@ -212,7 +212,7 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
           }}
         />
         {error && (
-          <div style={{ fontSize: 12, color: '#B94040', marginTop: -8 }}>{error}</div>
+          <div style={{ fontSize: 12, color: 'var(--color-danger)', marginTop: -8 }}>{error}</div>
         )}
         <div style={{ display: 'flex', gap: 10 }}>
           <button
@@ -220,11 +220,11 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
             style={{
               flex: 1,
               padding: '11px 0',
-              border: '1px solid var(--L-rule)',
+              border: '1px solid var(--color-line)',
               borderRadius: 6,
               background: 'transparent',
               fontSize: 14,
-              color: 'var(--B-sub)',
+              color: 'var(--color-sub)',
               cursor: 'pointer',
             }}
           >
@@ -238,8 +238,8 @@ export function DeleteAccountModal({ open, user, onClose, onDeleted }: Props) {
               padding: '11px 0',
               border: 'none',
               borderRadius: 6,
-              background: loading || !password ? '#E8E0E0' : '#B94040',
-              color: loading || !password ? '#9B8888' : '#fff',
+              background: loading || !password ? 'var(--color-line)' : 'var(--color-danger)',
+              color: loading || !password ? 'var(--color-sub)' : 'var(--color-bg)',
               fontSize: 14,
               fontWeight: 600,
               cursor: loading || !password ? 'not-allowed' : 'pointer',

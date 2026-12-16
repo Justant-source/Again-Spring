@@ -63,7 +63,7 @@ export function CommentComposeSheet({
           maxWidth: 640,
           margin: '0 auto',
           zIndex: 201,
-          background: 'var(--B-bg)',
+          background: 'var(--color-bg)',
           borderTopLeftRadius: 12,
           borderTopRightRadius: 12,
           boxShadow: '0 -4px 16px rgba(0,0,0,0.08)',
@@ -77,14 +77,14 @@ export function CommentComposeSheet({
             width: 44,
             height: 4,
             borderRadius: 2,
-            background: 'var(--B-border)',
+            background: 'var(--color-edge)',
             margin: '10px auto 0',
           }}
         />
 
         {/* 대댓글 대상 표시 */}
         {replyTo && (
-          <div style={{ padding: '10px 16px 0', fontSize: 12, color: 'var(--B-meta)' }}>
+          <div style={{ padding: '10px 16px 0', fontSize: 12, color: 'var(--color-sub)' }}>
             ↩ @{replyTo} 에게 대댓글
           </div>
         )}
@@ -101,7 +101,7 @@ export function CommentComposeSheet({
             width: '100%',
             padding: '16px 16px 10px',
             fontSize: 14,
-            color: 'var(--B-ink)',
+            color: 'var(--color-ink)',
             lineHeight: '20px',
             minHeight: 88,
             background: 'transparent',
@@ -115,7 +115,7 @@ export function CommentComposeSheet({
 
         {/* 에러 메시지 */}
         {error && (
-          <div style={{ padding: '0 16px 8px', fontSize: 12, color: 'var(--B-accent-dk)' }}>{error}</div>
+          <div style={{ padding: '0 16px 8px', fontSize: 12, color: 'var(--color-danger)' }}>{error}</div>
         )}
 
         {/* 등록 버튼 */}
@@ -123,8 +123,8 @@ export function CommentComposeSheet({
           <button
             onClick={onSubmit}
             style={{
-              background: 'var(--B-accent)',
-              color: 'var(--B-accent-fg)',
+              background: 'var(--color-ink)',
+              color: 'var(--color-bg)',
               fontSize: 14,
               fontWeight: 500,
               height: 40,

@@ -3,11 +3,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { postApi, PostDetail, VoteResult } from '@/lib/api/community/postApi';
+import { postApi, PostDetail, PostSummary, VoteResult } from '@/lib/api/community/postApi';
 import { commentApi, Comment } from '@/lib/api/community/commentApi';
 import { getOrCreateDeviceId } from '@/lib/utils/deviceId';
-import { VoteBar, SideStory, CommunityComment } from '@/components/community/c3';
-import { AUTHOR, PARTNER } from '@/lib/constants/factionColors';
+import { VoteBar } from '@/components/community/c3/VoteBar';
+import { PostRow } from '@/components/community/c3/PostRow';
+import { CommunityComment } from '@/components/community/c3/CommunityComment';
 import { timeAgo } from '@/lib/utils/timeAgo';
 import { resolveAuthorPct } from '@/lib/utils/empathyPct';
 import { useGuestInit } from '@/lib/hooks/useGuestInit';
@@ -18,12 +19,20 @@ import { ReportModal } from '@/components/community/ReportModal';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { InviteSheet } from '@/components/community/InviteSheet';
 import { GuestInfoSheet } from '@/components/shared/GuestInfoSheet';
+import { Icon } from '@/components/shared/Icon';
+import { Footer } from '@/components/shared/Footer';
 import { useUserStore } from '@/lib/store/userStore';
 
 const COMMENT_PAGE_SIZE = 10;
+const RELATED_COUNT = 4;
+
+/** 서버 첫 HTML용 글: 투표 관련 필드(비율)는 빠져 있다 */
+export type InitialPost = Omit<PostDetail, 'voteResult' | 'authorPct' | 'partnerPct'>;
 
 interface PageProps {
   params: { id: string };
+  /** 서버 page.tsx가 넘기는 첫 HTML용 글 (없으면 클라이언트에서 불러온다) */
+  initialPost?: InitialPost | null;
 }
 
 // 카테고리 enum → 표시 한글 (피드와 동일)
@@ -34,50 +43,28 @@ function catLabel(c: string): string {
   return CAT_LABELS[(c || '').toUpperCase()] || '기타';
 }
 
-// 액션 행 컬럼 (투표수 · 댓글수 · 공유) 공통 스타일
-const ACTION_COL: React.CSSProperties = {
-  flex: 1,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 7,
-  fontSize: 14,
-};
+const SECTION_BAND: React.CSSProperties = { height: 8, background: 'var(--color-band)' };
 
-/** 한쪽 본문 삭제(tombstone) 박스 — 소유자에게 다시 작성 진입 */
+/** 한쪽 본문 삭제(tombstone) — 소유자에게 다시 작성 진입 */
 function TombstoneBox({
   side,
+  label,
   message,
   canRewrite,
   onRewrite,
   rewriteTestId,
 }: {
   side: 'g' | 'r';
+  label: string;
   message: string;
   canRewrite?: boolean;
   onRewrite?: () => void;
   rewriteTestId?: string;
 }) {
-  const c = side === 'g' ? AUTHOR : PARTNER;
   return (
-    <div
-      data-testid={side === 'g' ? 'author-tombstone' : 'partner-tombstone'}
-      style={{
-        border: `1px dashed ${c}`,
-        borderRadius: 4,
-        padding: '14px 16px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: 96,
-        background: 'var(--B-surface)',
-      }}
-    >
-      <span style={{ width: 8, height: 8, borderRadius: '50%', background: c, marginBottom: 8 }} />
-      <span style={{ fontSize: 12, color: 'var(--L-sub)', fontWeight: 500, textAlign: 'center' }}>
-        {message}
-      </span>
+    <div data-testid={side === 'g' ? 'author-tombstone' : 'partner-tombstone'} style={{ padding: '18px 0' }}>
+      <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-ink)' }}>{label}</div>
+      <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--color-sub)' }}>{message}</p>
       {canRewrite && onRewrite && (
         <button
           type="button"
@@ -85,13 +72,16 @@ function TombstoneBox({
           onClick={onRewrite}
           style={{
             marginTop: 8,
-            fontSize: 11,
-            color: 'var(--L-point)',
+            minHeight: 44,
+            fontSize: 14,
+            color: 'var(--color-ink)',
             fontWeight: 500,
             background: 'none',
             border: 'none',
+            padding: 0,
             cursor: 'pointer',
             fontFamily: 'inherit',
+            textDecoration: 'underline',
           }}
         >
           다시 작성
@@ -101,13 +91,38 @@ function TombstoneBox({
   );
 }
 
+/** 글 전문 한 쪽 (작성자 / 상대방). 카드로 감싸지 않고 선으로만 구분 */
+function StoryBlock({ side, label, meta, body }: { side: 'g' | 'r'; label: string; meta?: string; body: string }) {
+  return (
+    <section data-testid={side === 'g' ? 'author-story' : 'partner-story'} style={{ padding: '18px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-ink)' }}>{label}</span>
+        {meta && <span style={{ fontSize: 13, color: 'var(--color-sub)' }}>{meta}</span>}
+      </div>
+      <div
+        data-testid={`side-story-body-${side}`}
+        style={{
+          marginTop: 10,
+          fontSize: 16,
+          lineHeight: '26px',
+          color: 'var(--color-ink)',
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+        }}
+      >
+        {body}
+      </div>
+    </section>
+  );
+}
+
 /** 완전 삭제된 게시글 — 「삭제된 게시글」+ 광장 */
 function DeletedPostView() {
   return (
     <div
       data-testid="deleted-post-page"
       style={{
-        background: 'var(--L-bg)',
+        background: 'var(--color-bg)',
         minHeight: '100vh',
         padding: '40px 24px',
         display: 'flex',
@@ -119,13 +134,7 @@ function DeletedPostView() {
     >
       <p
         data-testid="deleted-post-message"
-        style={{
-          margin: 0,
-          fontSize: 16,
-          color: 'var(--L-sub)',
-          fontFamily: 'var(--font-sans)',
-          textAlign: 'center',
-        }}
+        style={{ margin: 0, fontSize: 16, color: 'var(--color-sub)', fontFamily: 'var(--font-sans)', textAlign: 'center' }}
       >
         삭제된 게시글
       </p>
@@ -136,12 +145,13 @@ function DeletedPostView() {
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '12px 28px',
-          borderRadius: 8,
-          background: 'var(--L-ink)',
-          color: 'var(--L-bg)',
+          minHeight: 44,
+          padding: '0 24px',
+          borderRadius: 6,
+          background: 'var(--color-ink)',
+          color: 'var(--color-bg)',
           fontSize: 14,
-          fontWeight: 500,
+          fontWeight: 600,
           textDecoration: 'none',
         }}
       >
@@ -158,12 +168,13 @@ function resolvePartnerState(post: PostDetail): 'NONE' | 'ACTIVE' | 'TOMBSTONE' 
   return 'NONE';
 }
 
-// View A: 관람자 — C3_StoryDetail (Tone L)
+// 상세 본문: 작성자 글 → 상대방 글 → 투표 → 댓글 → 같은 카테고리 글
 function C3StoryDetail({
   post,
   voteResult,
   comments,
   commentCount,
+  related,
   onVote,
   onCancelVote,
   onLike,
@@ -196,11 +207,11 @@ function C3StoryDetail({
   voteResult: VoteResult | null;
   comments: Comment[];
   commentCount: number;
+  related: PostSummary[];
   onVote: (optionId: number) => Promise<void>;
   onCancelVote: () => Promise<void>;
   onLike: (commentId: number) => void;
   isVoting: boolean;
-  hasMoreComments: boolean;
   loadingMoreComments: boolean;
   commentBottomRef: React.RefObject<HTMLDivElement>;
   onOpenCompose: (parentId?: number, replyNick?: string) => void;
@@ -215,7 +226,6 @@ function C3StoryDetail({
   onCommentComposeClose: () => void;
   replyToNick: string | undefined;
   submitError: string | null;
-  // 초대 관련
   isAuthor?: boolean;
   activeInviteToken?: string | null;
   onInviteClick?: () => void;
@@ -254,35 +264,33 @@ function C3StoryDetail({
     voteResult?.totalVotes ?? post.voteResult?.totalVotes ?? 0
   );
 
-  // 우측 끝 투표 버튼 — 해당 쪽 투표 / 이미 이 쪽에 투표했으면 취소
-  const handleVoteSide = async (side: 'g' | 'r') => {
-    if (isVoting) return;
-    if (voted && pick === side) {
-      // 취소 — 즉시 카운트 감소
-      setLocalVoteCount(prev => Math.max(0, prev - 1));
-      try {
-        await onCancelVote();
-        setPick(null);
-        setVoted(false);
-      } catch (err) {
-        setLocalVoteCount(prev => prev + 1); // 실패 시 롤백
-        console.error('Cancel vote failed:', err);
-      }
-      return;
-    }
-    if (voted) return; // 다른 쪽에 이미 투표함 — 변경 불가
+  // 투표 — 서버 응답 뒤에만 결과가 열린다 (낙관적 미리보기 없음)
+  const handleVote = async (side: 'g' | 'r') => {
+    if (isVoting || voted) return;
     const optionId = side === 'g' ? post.voteOptions[0]?.id : post.voteOptions[1]?.id;
     if (!optionId) return;
-    // 즉시 카운트 증가
     setLocalVoteCount(prev => prev + 1);
-    setPick(side);
     try {
       await onVote(optionId);
+      setPick(side);
       setVoted(true);
     } catch (err) {
       setLocalVoteCount(prev => Math.max(0, prev - 1)); // 실패 시 롤백
-      setPick(null);
       console.error('Vote failed:', err);
+    }
+  };
+
+  // 투표 취소 — 취소 후 다시 고를 수 있다
+  const handleCancel = async () => {
+    if (isVoting || !voted) return;
+    setLocalVoteCount(prev => Math.max(0, prev - 1));
+    try {
+      await onCancelVote();
+      setPick(null);
+      setVoted(false);
+    } catch (err) {
+      setLocalVoteCount(prev => prev + 1); // 실패 시 롤백
+      console.error('Cancel vote failed:', err);
     }
   };
 
@@ -299,39 +307,18 @@ function C3StoryDetail({
     }
   };
 
-  // 투표 완료 후 실제 BE 비율 사용, 투표 전 선택 시 내 한 표를 더한 예상 비율로 미리보기
+  // 결과 막대: 투표한 뒤에만 렌더 (SSR·투표 전에는 비율 문자열이 없다)
   const liveResult = voteResult ?? post.voteResult ?? null;
-  const existingTotal = liveResult?.totalVotes ?? post.voteResult?.totalVotes ?? 0;
-  const existingAuthorCount = liveResult?.options?.[0]?.count ?? post.voteResult?.options?.[0]?.count ?? 0;
-  const existingPartnerCount = liveResult?.options?.[1]?.count ?? post.voteResult?.options?.[1]?.count ?? 0;
-  const authorPct = voteResult
-    ? resolveAuthorPct({ voteResult, authorPct: post.authorPct })
-    : pick === 'g'
-      ? Math.round((existingAuthorCount + 1) / (existingTotal + 1) * 100)
-      : pick === 'r'
-      ? Math.round(existingAuthorCount / (existingTotal + 1) * 100)
-      : resolveAuthorPct({ voteResult: post.voteResult, authorPct: post.authorPct });
-  const partnerPct = 100 - authorPct;
-
-  // 표 수 — 막대는 비율(%)로, 라벨은 표 수로 표시. 선택 시 내 한 표 미리 반영
-  const authorCount = voteResult
-    ? (voteResult.options?.[0]?.count ?? 0)
-    : pick === 'g'
-      ? existingAuthorCount + 1
-      : existingAuthorCount;
-  const partnerCount = voteResult
-    ? (voteResult.options?.[1]?.count ?? 0)
-    : pick === 'r'
-      ? existingPartnerCount + 1
-      : existingPartnerCount;
+  const resultAuthorPct = resolveAuthorPct({ voteResult: liveResult, authorPct: post.authorPct });
+  const totalVotes = liveResult?.totalVotes ?? localVoteCount;
 
   const renderComment = (comment: Comment, isReply = false) => (
     <div
       key={comment.id}
       id={`comment-${comment.id}`}
       style={comment.id === highlightedId ? {
-        borderRadius: 8,
-        outline: '2px solid var(--L-point)',
+        borderRadius: 6,
+        outline: '2px solid var(--color-ink)',
         transition: 'outline 0.5s ease',
       } : undefined}
     >
@@ -345,6 +332,7 @@ function C3StoryDetail({
         isLiked={comment.isLiked}
         isReply={isReply}
         isMine={comment.isMine ?? false}
+        voteSide={comment.voteSide ?? null}
         onLike={() => onLike(comment.id)}
         onReply={
           isReply
@@ -359,200 +347,231 @@ function C3StoryDetail({
     </div>
   );
 
+  const partnerState = resolvePartnerState(post);
+  const rowButton: React.CSSProperties = {
+    display: 'flex',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 52,
+    padding: '0',
+    background: 'none',
+    border: 'none',
+    borderTop: '1px solid var(--color-line)',
+    cursor: 'pointer',
+    fontSize: 15,
+    color: 'var(--color-ink)',
+    fontFamily: 'inherit',
+    textAlign: 'left',
+  };
+
   return (
-    <div style={{ background: 'var(--B-bg)', minHeight: '100vh', position: 'relative' }}>
-      <div style={{ padding: '12px 16px 160px' }}>
-        {/* 상단: ‹ 광장 + 투표 완료 도장 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 40 }}>
-          <Link href="/community" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <span style={{ fontSize: 20, color: 'var(--B-ink)', lineHeight: 1 }}>‹</span>
-            <span style={{ fontSize: 14, color: 'var(--B-sub)' }}>광장</span>
+    <div style={{ background: 'var(--color-bg)', minHeight: '100vh', position: 'relative' }}>
+      <div style={{ padding: '0 16px 160px' }}>
+        {/* 상단: ← 광장 */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: 52, margin: '0 -16px', padding: '0 8px', borderBottom: '1px solid var(--color-line)' }}>
+          <Link href="/community" aria-label="광장으로" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, color: 'var(--color-ink)' }}>
+            <Icon name="arrowBack" size={24} />
           </Link>
-          {voted && (
-            <div data-testid="vote-complete-badge" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 22, height: 22, borderRadius: '50%', border: '1.5px solid var(--B-ink)', color: 'var(--B-ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>卜</span>
-              <span style={{ fontSize: 12, color: 'var(--B-ink)', fontWeight: 500 }}>완료</span>
-            </div>
-          )}
+          <span style={{ fontSize: 15, color: 'var(--color-ink)', fontWeight: 500 }}>광장</span>
         </div>
 
-        {/* 카테고리 + paired 점 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 8 }}>
-          <span style={{ fontSize: 14, color: 'var(--B-sub)', fontWeight: 500 }}>
-            {catLabel(post.category)}
-          </span>
-          {post.paired && (
-            <>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: AUTHOR }} />
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: PARTNER, marginLeft: -3 }} />
-            </>
-          )}
-        </div>
-
-        {/* 제목 */}
-        <h1 style={{ fontSize: 20, color: 'var(--B-ink)', fontWeight: 700, fontFamily: 'var(--font-sans)', margin: 0, marginTop: 8, lineHeight: '28px' }}>
+        {/* 제목 + 글자 메타 */}
+        <h1 style={{ fontSize: 21, color: 'var(--color-ink)', fontWeight: 700, fontFamily: 'var(--font-sans)', lineHeight: '30px', margin: '18px 0 0', wordBreak: 'break-word' }}>
           {post.title}
         </h1>
+        <div style={{ marginTop: 8, fontSize: 13, color: 'var(--color-sub)' }}>
+          {catLabel(post.category)} · 조회 {post.viewCount ?? 0}
+        </div>
 
-        {/* 양쪽 사연 — 작성자 위, 상대방 아래 / 닉네임·시간은 각 카드 라벨 오른쪽 */}
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {/* 작성자 글 전문 */}
+        <div style={{ borderTop: '1px solid var(--color-line)', marginTop: 16 }}>
           {post.authorBodyDeleted ? (
             <TombstoneBox
               side="g"
+              label="작성자"
               message="작성자가 글을 삭제했습니다"
               canRewrite={isAuthor}
               onRewrite={() => router.push(`/community/${post.id}/read?side=g`)}
               rewriteTestId="rewrite-author-btn"
             />
           ) : (
-            <SideStory
+            <StoryBlock
               side="g"
               label="작성자"
               meta={`${post.authorNickname || '익명'} · ${timeAgo(post.createdAt)}`}
               body={post.bodyPublished}
-              clamp
-              selected={pick === 'g'}
-              voted={voted && pick === 'g'}
-              voteDisabled={isVoting || (voted && pick !== 'g')}
-              onSelect={() => router.push(`/community/${post.id}/read?side=g`)}
-              onVote={() => handleVoteSide('g')}
             />
           )}
-          {(() => {
-            const partnerState = resolvePartnerState(post);
-            if (partnerState === 'TOMBSTONE' || post.partnerBodyDeleted) {
-              return (
-                <TombstoneBox
-                  side="r"
-                  message="상대방이 글을 삭제했습니다"
-                  canRewrite={!!user && (post.isPartner ?? false)}
-                  onRewrite={() => router.push(`/community/${post.id}/read?side=r`)}
-                  rewriteTestId="rewrite-partner-btn"
-                />
-              );
-            }
-            if (post.partnerBodyPublished) {
-              // ACTIVE — 상대방 이야기 (초대 재발송 숨김)
-              return (
-                <SideStory
-                  side="r"
-                  label="상대방"
-                  meta={post.partnerAnsweredAt ? `${post.partnerNickname || '익명'} · ${timeAgo(post.partnerAnsweredAt)}` : (post.partnerNickname || '익명')}
-                  body={post.partnerBodyPublished}
-                  clamp
-                  selected={pick === 'r'}
-                  voted={voted && pick === 'r'}
-                  voteDisabled={isVoting || (voted && pick !== 'r')}
-                  onSelect={() => router.push(`/community/${post.id}/read?side=r`)}
-                  onVote={() => handleVoteSide('r')}
-                />
-              );
-            }
-            // NONE — 미답변: 작성자만 초대/재발송
-            if (isAuthor) {
-              if (activeInviteToken) {
-                return (
-                  <div
-                    style={{ border: `1px dashed ${PARTNER}`, borderRadius: 4, padding: '14px 16px',
-                      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                      minHeight: 96, background: 'var(--B-surface)' }}
-                  >
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: PARTNER, marginBottom: 8 }} />
-                    <span style={{ fontSize: 12, color: PARTNER, fontWeight: 500 }}>초대함 · 답변 대기 중</span>
-                    <button
-                      type="button"
-                      data-testid="invite-resend-btn"
-                      onClick={onInviteClick}
-                      style={{ marginTop: 8, fontSize: 11, color: 'var(--L-point)', fontWeight: 500,
-                        background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
-                    >
-                      링크 다시 보내기
-                    </button>
-                  </div>
-                );
-              }
-              return (
+        </div>
+
+        {/* 상대방 글 전문 / 초대 */}
+        <div style={{ borderTop: '1px solid var(--color-line)' }}>
+          {partnerState === 'TOMBSTONE' || post.partnerBodyDeleted ? (
+            <TombstoneBox
+              side="r"
+              label="상대방"
+              message="상대방이 글을 삭제했습니다"
+              canRewrite={!!user && (post.isPartner ?? false)}
+              onRewrite={() => router.push(`/community/${post.id}/read?side=r`)}
+              rewriteTestId="rewrite-partner-btn"
+            />
+          ) : post.partnerBodyPublished ? (
+            <StoryBlock
+              side="r"
+              label="상대방"
+              meta={post.partnerAnsweredAt
+                ? `${post.partnerNickname || '익명'} · ${timeAgo(post.partnerAnsweredAt)}`
+                : (post.partnerNickname || '익명')}
+              body={post.partnerBodyPublished}
+            />
+          ) : isAuthor ? (
+            activeInviteToken ? (
+              <div data-testid="invite-waiting" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 52, gap: 8 }}>
+                <span style={{ fontSize: 14, color: 'var(--color-sub)' }}>초대함 · 답변 대기 중</span>
                 <button
-                  data-testid="invite-partner-btn"
+                  type="button"
+                  data-testid="invite-resend-btn"
                   onClick={onInviteClick}
-                  style={{ border: `1px dashed ${PARTNER}`, borderRadius: 4, padding: '14px 16px',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                    minHeight: 96, cursor: 'pointer', background: 'var(--B-surface)', width: '100%',
-                    fontFamily: 'inherit' }}
+                  style={{ minHeight: 44, fontSize: 14, color: 'var(--color-ink)', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
                 >
-                  <div style={{ width: 32, height: 32, borderRadius: '50%', border: `1.5px solid ${PARTNER}`,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={PARTNER} strokeWidth="2" strokeLinecap="round">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </div>
-                  <span style={{ fontSize: 12, color: PARTNER, fontWeight: 500 }}>상대 초대하기</span>
-                  <span style={{ fontSize: 11, color: 'var(--L-sub)', marginTop: 3 }}>상대의 이야기로 채워주세요</span>
+                  링크 다시 보내기
                 </button>
-              );
-            }
-            // 관람자 — 빈 상대 슬롯 (투표 가능)
-            return (
-              <SideStory
-                side="r"
-                label="상대방"
-                body=""
-                clamp
-                selected={pick === 'r'}
-                voted={voted && pick === 'r'}
-                voteDisabled={isVoting || (voted && pick !== 'r')}
-                onVote={() => handleVoteSide('r')}
-              />
-            );
-          })()}
+              </div>
+            ) : (
+              <button type="button" data-testid="invite-partner-btn" onClick={onInviteClick} style={rowButton}>
+                <span>상대방 초대하기</span>
+                <Icon name="chevronRight" size={20} style={{ color: 'var(--color-sub)' }} />
+              </button>
+            )
+          ) : null}
         </div>
 
-        {/* 라이브 비율 막대 (얇은 8px + 좌우 라벨) */}
-        <div style={{ marginTop: 16 }}>
-          <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden' }}>
-            <div style={{ width: `${authorPct}%`, background: AUTHOR, transition: 'width .25s' }} />
-            <div style={{ flex: 1, background: PARTNER }} />
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--B-sub)', marginTop: 6 }}>
-            <span>작성자 {authorCount}표</span>
-            <span>상대방 {partnerCount}표</span>
-          </div>
-        </div>
+        {/* 투표 — 이 한 곳만 */}
+        <div style={SECTION_BAND} />
+        <section data-testid="vote-section" style={{ padding: '20px 0' }}>
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--color-ink)', fontFamily: 'var(--font-sans)' }}>
+            누구 말에 더 공감하세요?
+          </h2>
+          {voted ? (
+            <>
+              <div style={{ marginTop: 12 }}>
+                <VoteBar authorPct={resultAuthorPct} />
+              </div>
+              <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: '20px', color: 'var(--color-sub)' }}>
+                {totalVotes}명 투표 · 댓글을 쓰면 닉네임 옆에 투표한 쪽이 표시됩니다
+              </p>
+              <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: 'var(--color-sub)' }}>
+                {pick && <span>내 선택: {pick === 'g' ? '작성자' : '상대방'}</span>}
+                <button
+                  type="button"
+                  data-testid="vote-cancel-btn"
+                  onClick={handleCancel}
+                  disabled={isVoting}
+                  style={{ minHeight: 44, fontSize: 13, color: 'var(--color-ink)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}
+                >
+                  투표 취소
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+                {(['g', 'r'] as const).map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    data-testid={`story-vote-btn-${side}`}
+                    onClick={() => handleVote(side)}
+                    disabled={isVoting}
+                    style={{
+                      flex: 1,
+                      minHeight: 48,
+                      borderRadius: 6,
+                      border: '1px solid var(--color-ink)',
+                      background: 'var(--color-bg)',
+                      color: 'var(--color-ink)',
+                      fontSize: 15,
+                      fontWeight: 600,
+                      cursor: isVoting ? 'default' : 'pointer',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    {side === 'g' ? '작성자' : '상대방'}
+                  </button>
+                ))}
+              </div>
+              <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: '20px', color: 'var(--color-sub)' }}>
+                {liveResult ? `${totalVotes}명 투표 · ` : ''}투표하면 결과가 보입니다
+              </p>
+            </>
+          )}
+        </section>
 
-        {/* 액션 행 — 투표수 · 댓글수 · 공유하기 */}
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: 16, paddingTop: 14, paddingBottom: 4, borderTop: '1px solid var(--L-border)', color: 'var(--L-sub)' }}>
-          <span style={ACTION_COL}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M9 11l3-8 3 8M5 11h14v8a2 2 0 01-2 2H7a2 2 0 01-2-2z" strokeLinejoin="round" /></svg>
-            {localVoteCount}
-          </span>
-          <span style={ACTION_COL}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M21 15a2 2 0 01-2 2H8l-4 4V5a2 2 0 012-2h13a2 2 0 012 2z" strokeLinejoin="round" /></svg>
-            {commentCount}
-          </span>
-          <button onClick={handleShare} style={{ ...ACTION_COL, background: 'none', border: 'none', color: 'var(--L-sub)', cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 3v13M12 3L8 7M12 3l4 4M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            공유하기
+        {/* 액션 행: 글자 메타 + 공유 */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minHeight: 48, borderTop: '1px solid var(--color-line)', fontSize: 13, color: 'var(--color-sub)' }}>
+          <span>댓글 {commentCount}</span>
+          <span>조회 {post.viewCount ?? 0}</span>
+          <button
+            type="button"
+            onClick={handleShare}
+            style={{ marginLeft: 'auto', minHeight: 44, background: 'none', border: 'none', color: 'var(--color-ink)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}
+          >
+            공유
           </button>
         </div>
 
-        {/* 댓글 전체 목록 — 블라인드 방식 (무한스크롤) */}
-        <div style={{ marginTop: 4, marginBottom: 80 }}>
-          {comments.length === 0 && (
-            <div style={{ fontSize: 13, color: 'var(--B-meta)', padding: '16px 0', textAlign: 'center' }}>
-              아직 댓글이 없습니다
+        {/* 댓글 */}
+        <div style={SECTION_BAND} />
+        <section data-testid="comment-section" style={{ paddingTop: 12 }}>
+          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--color-ink)' }}>댓글 {commentCount}</h2>
+          <div style={{ marginTop: 4 }}>
+            {comments.length === 0 && (
+              <div style={{ fontSize: 14, color: 'var(--color-sub)', padding: '16px 0', textAlign: 'center' }}>
+                아직 댓글이 없습니다
+              </div>
+            )}
+            {comments.map((c) => renderComment(c, false))}
+            {/* 무한스크롤 트리거 */}
+            <div ref={commentBottomRef} style={{ height: 16 }} />
+            {loadingMoreComments && (
+              <div style={{ textAlign: 'center', padding: '8px 0', color: 'var(--color-sub)', fontSize: 13 }}>불러오는 중...</div>
+            )}
+          </div>
+        </section>
+
+        {/* 같은 카테고리 글 */}
+        {related.length > 0 && (
+          <section data-testid="related-posts" style={{ marginTop: 16 }}>
+            <div style={SECTION_BAND} />
+            <h2 style={{ margin: '16px 0 0', fontSize: 15, fontWeight: 600, color: 'var(--color-ink)' }}>
+              {catLabel(post.category)} 사연 더 보기
+            </h2>
+            <div style={{ margin: '4px -16px 0' }}>
+              {related.map((p) => (
+                <PostRow
+                  key={p.id}
+                  href={`/community/${p.id}`}
+                  cat={catLabel(p.category)}
+                  title={p.userTitle || p.title}
+                  preview={p.bodyPublished}
+                  author={p.authorNickname || '익명'}
+                  time={timeAgo(p.createdAt)}
+                  votes={p.voteCount}
+                  comments={p.commentCount}
+                  views={p.viewCount}
+                  paired={p.paired}
+                />
+              ))}
             </div>
-          )}
-          {comments.map((c) => renderComment(c, false))}
-          {/* 무한스크롤 트리거 */}
-          <div ref={commentBottomRef} style={{ height: 16 }} />
-          {loadingMoreComments && (
-            <div style={{ textAlign: 'center', padding: '8px 0', color: 'var(--L-sub)', fontSize: 12 }}>불러오는 중...</div>
-          )}
-        </div>
+          </section>
+        )}
       </div>
 
+      <Footer />
+
       {/* 하단 고정 영역: 댓글 입력바 */}
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, maxWidth: 640, marginLeft: 'auto', marginRight: 'auto', background: 'var(--L-bg)' }}>
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, maxWidth: 640, marginLeft: 'auto', marginRight: 'auto', background: 'var(--color-bg)' }}>
         <CommentBar
           replyTo={replyToNick}
           onClick={() => onOpenCompose(undefined, undefined)}
@@ -589,193 +608,7 @@ function C3StoryDetail({
   );
 }
 
-// View B: 작성자 + VOTING + partner 없음 — C3_ResultSolo (Tone P)
-function C3ResultSolo({
-  post,
-  voteResult,
-  commentCount,
-}: {
-  post: PostDetail;
-  voteResult: VoteResult | null;
-  commentCount: number;
-}) {
-  const router = useRouter();
-
-  return (
-    <div style={{ background: 'var(--P-bg)', minHeight: '100vh', padding: '16px' }}>
-      {/* 상단 메타 */}
-      <div
-        style={{
-          fontSize: 12,
-          color: 'var(--P-sub)',
-          marginBottom: 20,
-          display: 'flex',
-          justifyContent: 'space-between',
-        }}
-      >
-        <span>{post.category}</span>
-        <span>{voteResult?.totalVotes || 0}표 · 댓글 {commentCount}</span>
-      </div>
-
-      {/* 제목 */}
-      <h1
-        style={{
-          fontSize: 18,
-          fontWeight: 600,
-          fontFamily: 'var(--font-serif)',
-          color: 'var(--P-ink)',
-          margin: 0,
-          marginBottom: 20,
-        }}
-      >
-        {post.title}
-      </h1>
-
-      {/* 2칸 그리드: SideStory */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-        <SideStory
-          side="g"
-          label="작성자"
-          body={post.bodyPublished}
-          clamp={false}
-          selected={false}
-          onSelect={() => {}}
-          onMore={() => {}}
-        />
-        <SideStory
-          side="r"
-          label="상대방"
-          body={post.partnerBodyPublished || ''}
-          clamp={false}
-          selected={false}
-          onSelect={undefined}
-          onMore={undefined}
-        />
-      </div>
-
-      {/* VoteBar */}
-      {(voteResult ?? post.voteResult) && (
-        <div style={{ marginBottom: 20 }}>
-          <VoteBar
-            authorPct={resolveAuthorPct({ voteResult: voteResult ?? post.voteResult, authorPct: post.authorPct })}
-            big={true}
-          />
-          <div
-            style={{
-              fontSize: 12,
-              color: 'var(--P-sub)',
-              marginTop: 8,
-              textAlign: 'center',
-            }}
-          >
-            작성자 / 상대방
-          </div>
-        </div>
-      )}
-
-      {/* 액션 버튼들 */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-        <button
-          onClick={() => router.push(`/community/${post.id}/invite`)}
-          style={{
-            flex: 1,
-            padding: '12px 16px',
-            background: 'var(--P-ink)',
-            color: 'white',
-            border: 'none',
-            borderRadius: 8,
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          상대 초대하기
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// View C: 작성자 + VOTING + partner 있음 — C3_ResultPair (Tone P)
-function C3ResultPair({
-  post,
-  voteResult,
-}: {
-  post: PostDetail;
-  voteResult: VoteResult | null;
-}) {
-  const handleShare = async () => {
-    const url = typeof window !== 'undefined' ? window.location.href : '';
-    try {
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({ title: post.title, url });
-      } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(url);
-      }
-    } catch { /* 사용자 취소 등 — 무시 */ }
-  };
-
-  return (
-    <div style={{ background: 'var(--P-bg)', minHeight: '100vh', padding: '16px' }}>
-      {/* 상단 메타 */}
-      <div style={{ fontSize: 12, color: 'var(--P-sub)', marginBottom: 20 }}>
-        {post.category} · 양쪽 도착
-      </div>
-
-      {/* 2칙 그리드 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-        <SideStory
-          side="g"
-          label="작성자"
-          body={post.bodyPublished}
-          clamp={false}
-          selected={false}
-          onSelect={() => {}}
-          onMore={() => {}}
-        />
-        <SideStory
-          side="r"
-          label="상대방"
-          body={post.partnerBodyPublished || ''}
-          clamp={false}
-          selected={false}
-          onSelect={() => {}}
-          onMore={() => {}}
-        />
-      </div>
-
-      {/* VoteBar */}
-      {(voteResult ?? post.voteResult) && (
-        <div style={{ marginBottom: 20 }}>
-          <VoteBar
-            authorPct={resolveAuthorPct({ voteResult: voteResult ?? post.voteResult, authorPct: post.authorPct })}
-            big={true}
-          />
-        </div>
-      )}
-
-      {/* 결과 공유 버튼 */}
-      <button
-        onClick={handleShare}
-        style={{
-          width: '100%',
-          padding: '12px 16px',
-          background: 'var(--P-ink)',
-          color: 'white',
-          border: 'none',
-          borderRadius: 8,
-          fontSize: 14,
-          fontWeight: 600,
-          cursor: 'pointer',
-        }}
-      >
-        결과 공유
-      </button>
-    </div>
-  );
-}
-
-export default function PostDetailClient({ params }: PageProps) {
+export default function PostDetailClient({ params, initialPost = null }: PageProps) {
   useGuestInit();
   const { setVote, clearVote, getVoteSide } = useVoteStore();
   const user = useUserStore((s) => s.user);
@@ -784,12 +617,13 @@ export default function PostDetailClient({ params }: PageProps) {
   const highlightId = searchParams.get('highlight') ? Number(searchParams.get('highlight')) : null;
   const scrolledRef = useRef(false);
 
-  const [post, setPost] = useState<PostDetail | null>(null);
+  const [post, setPost] = useState<PostDetail | null>((initialPost as PostDetail | null) ?? null);
   const [voteResult, setVoteResult] = useState<VoteResult | null>(null);
+  const [related, setRelated] = useState<PostSummary[]>([]);
 
   // Comment state
   const [comments, setComments] = useState<Comment[]>([]);
-  const [localCommentCount, setLocalCommentCount] = useState(0);
+  const [localCommentCount, setLocalCommentCount] = useState(initialPost?.commentCount ?? 0);
   const [commentPage, setCommentPage] = useState(0);
   const [hasMoreComments, setHasMoreComments] = useState(true);
   const [loadingMoreComments, setLoadingMoreComments] = useState(false);
@@ -807,7 +641,8 @@ export default function PostDetailClient({ params }: PageProps) {
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
   const [deleteErrorToast, setDeleteErrorToast] = useState(false);
 
-  const [loading, setLoading] = useState(true);
+  // 서버 첫 HTML이 있으면 로딩 화면 없이 바로 보인다
+  const [loading, setLoading] = useState(!initialPost);
   const [error, setError] = useState<string | null>(null);
   const [isVoting, setIsVoting] = useState(false);
   const commentBottomRef = useRef<HTMLDivElement>(null);
@@ -817,11 +652,10 @@ export default function PostDetailClient({ params }: PageProps) {
   const [localInviteToken, setLocalInviteToken] = useState<string | null>(null);
   const [guestSheetOpen, setGuestSheetOpen] = useState(false);
 
-  // 초기 포스트 + 댓글 로드
+  // 초기 포스트 + 댓글 로드 (내 투표 상태는 인증된 요청으로 받아야 하므로 항상 다시 받는다)
   useEffect(() => {
     const loadPost = async () => {
       try {
-        setLoading(true);
         const postData = await postApi.get(params.id);
         setPost(postData);
         setLocalCommentCount(postData.commentCount ?? 0);
@@ -847,6 +681,20 @@ export default function PostDetailClient({ params }: PageProps) {
 
     loadPost();
   }, [params.id]);
+
+  // 같은 카테고리 글 (자기 글 제외, 4개)
+  const postCategory = post?.category;
+  const postId = post?.id;
+  useEffect(() => {
+    if (!postCategory || !postId) return;
+    let cancelled = false;
+    postApi.list({ category: postCategory, sort: 'latest', size: RELATED_COUNT + 2 })
+      .then((res) => {
+        if (!cancelled) setRelated((res.content ?? []).filter((p) => p.id !== postId).slice(0, RELATED_COUNT));
+      })
+      .catch(() => { /* 목록은 부가 정보 — 실패해도 상세는 그대로 */ });
+    return () => { cancelled = true; };
+  }, [postId, postCategory]);
 
   // 알림 클릭 시 highlight 댓글로 스크롤
   useEffect(() => {
@@ -943,7 +791,6 @@ export default function PostDetailClient({ params }: PageProps) {
   const deletedCommentDelta = (commentId: number): number => {
     const top = comments.find((c) => c.id === commentId);
     if (top) return 1 + (top.replies?.length ?? 0);
-    if (comments.some((c) => c.replies?.some((r) => r.id === commentId))) return 1;
     return 1;
   };
 
@@ -1050,7 +897,10 @@ export default function PostDetailClient({ params }: PageProps) {
       setPost(prev => prev ? { ...prev, isVoted: false, hasVoted: false, myVoteSide: null } : null);
       clearVote(params.id);
     } catch (err: any) {
-      if (err?.response?.status !== 404) console.error('Cancel vote failed:', err);
+      if (err?.response?.status !== 404) {
+        console.error('Cancel vote failed:', err);
+        throw err;
+      }
     }
   };
 
@@ -1078,7 +928,7 @@ export default function PostDetailClient({ params }: PageProps) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--P-sub)' }}>
+      <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--color-sub)' }}>
         불러오는 중...
       </div>
     );
@@ -1086,17 +936,7 @@ export default function PostDetailClient({ params }: PageProps) {
 
   if (error || !post) {
     return (
-      <div
-        style={{
-          padding: '16px',
-          background: 'var(--B-surface)',
-          border: '1px solid var(--B-border)',
-          borderRadius: 4,
-          fontSize: 13,
-          color: 'var(--B-accent-dk)',
-          textAlign: 'center',
-        }}
-      >
+      <div style={{ padding: '16px', fontSize: 14, color: 'var(--color-danger)', textAlign: 'center' }}>
         {error || '사연을 찾을 수 없습니다'}
       </div>
     );
@@ -1107,20 +947,21 @@ export default function PostDetailClient({ params }: PageProps) {
     return <DeletedPostView />;
   }
 
-  // CLOSED(시한부 투표) 레거시: 공감 투표는 상시 — C3StoryDetail로 동일 처리
-  // 작성자·관람자 모두 동일한 C3StoryDetail — 작성자는 상대 슬롯 클릭 시 초대
+  // 작성자·관람자 동일 화면. 상대 초대는 작성자에게만 보인다 (isAuthor)
   return (
     <>
       <C3StoryDetail
+        // SSR 글은 익명 조회라 내 투표 상태가 없다. 클라이언트 응답이 오면 다시 마운트해 상태를 맞춘다.
+        key={(post as unknown) === (initialPost as unknown) ? 'ssr' : 'client'}
         post={post}
         voteResult={voteResult}
         comments={comments}
         commentCount={localCommentCount}
+        related={related}
         onVote={handleVote}
         onCancelVote={handleCancelVote}
         onLike={handleLike}
         isVoting={isVoting}
-        hasMoreComments={hasMoreComments}
         loadingMoreComments={loadingMoreComments}
         commentBottomRef={commentBottomRef}
         onOpenCompose={openCompose}
@@ -1154,12 +995,12 @@ export default function PostDetailClient({ params }: PageProps) {
         onCancel={() => setDeleteTarget(null)}
       />
       {deleteErrorToast && (
-        <div style={{ position: 'fixed', bottom: 80, left: '50%', transform: 'translateX(-50%)', background: 'var(--L-ink)', color: 'var(--L-bg)', fontSize: 13, padding: '10px 20px', borderRadius: 20, zIndex: 400, whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'fixed', bottom: 80, left: '50%', transform: 'translateX(-50%)', background: 'var(--color-ink)', color: 'var(--color-bg)', fontSize: 14, padding: '10px 20px', borderRadius: 6, zIndex: 400, whiteSpace: 'nowrap' }}>
           댓글 삭제에 실패했습니다. 다시 시도해 주세요.
         </div>
       )}
       {likeToast && (
-        <div style={{ position: 'fixed', bottom: 80, left: '50%', transform: 'translateX(-50%)', background: 'var(--L-ink)', color: 'var(--L-bg)', fontSize: 13, padding: '10px 20px', borderRadius: 20, zIndex: 300, whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'fixed', bottom: 80, left: '50%', transform: 'translateX(-50%)', background: 'var(--color-ink)', color: 'var(--color-bg)', fontSize: 14, padding: '10px 20px', borderRadius: 6, zIndex: 300, whiteSpace: 'nowrap' }}>
           좋아요는 로그인 또는 게스트 시작 후 가능합니다.
         </div>
       )}

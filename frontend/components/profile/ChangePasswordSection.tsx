@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '@/components/shared/Icon';
+
 import { useState } from 'react';
 import { api } from '@/lib/api/client';
 import { useUserStore } from '@/lib/store/userStore';
@@ -64,50 +66,27 @@ export function ChangePasswordSection() {
   if (!open) {
     return (
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="letter-card"
-        style={{
-          width: '100%',
-          padding: '14px 16px',
-          background: 'transparent',
-          border: '1px solid var(--L-rule)',
-          borderRadius: 8,
-          textAlign: 'left',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
+        className="w-full h-12 px-4 flex items-center justify-between text-[15px] text-ink border-b border-line text-left"
       >
-        <div>
-          <div style={{ fontSize: 13, color: 'var(--L-ink)', fontWeight: 500 }}>비밀번호 변경</div>
-          <div style={{ fontSize: 11, color: 'var(--L-sub)', marginTop: 2 }}>
-            현재 비밀번호 확인 후 새로 설정
-          </div>
-        </div>
-        <span style={{ color: 'var(--L-sub)', fontSize: 16 }}>›</span>
+        비밀번호 변경
+        <span className="text-sub">›</span>
       </button>
     );
   }
 
   return (
-    <div
-      className="letter-card"
-      style={{
-        padding: '16px 16px',
-        background: 'var(--L-card)',
-        border: '1px solid var(--L-rule)',
-        borderRadius: 8,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <div style={{ fontSize: 13, color: 'var(--L-ink)', fontWeight: 500 }}>비밀번호 변경</div>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <div className="text-[15px] font-semibold text-ink">비밀번호 변경</div>
         <button
+          type="button"
           onClick={() => { reset(); setOpen(false); }}
           aria-label="닫기"
-          style={{ background: 'none', border: 'none', fontSize: 18, color: 'var(--L-sub)', cursor: 'pointer', padding: 0, lineHeight: 1 }}
+          className="w-11 h-11 text-[20px] text-sub"
         >
-          ×
+          <Icon name="close" size={20} />
         </button>
       </div>
 
@@ -117,7 +96,7 @@ export function ChangePasswordSection() {
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
           autoComplete="current-password"
-          style={inputStyle}
+          className={inputCls}
         />
       </Field>
       <Field label="새 비밀번호 (8자 이상)">
@@ -126,7 +105,7 @@ export function ChangePasswordSection() {
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           autoComplete="new-password"
-          style={inputStyle}
+          className={inputCls}
         />
       </Field>
       <Field label="새 비밀번호 확인">
@@ -136,21 +115,21 @@ export function ChangePasswordSection() {
           onChange={(e) => setConfirmPassword(e.target.value)}
           autoComplete="new-password"
           onKeyDown={(e) => e.key === 'Enter' && canSubmit && handleSubmit()}
-          style={inputStyle}
+          className={inputCls}
         />
         {confirmPassword && newPassword !== confirmPassword && (
-          <p style={{ fontSize: 11, color: '#e55', marginTop: 4 }}>비밀번호가 일치하지 않아요</p>
+          <p className="text-[13px] text-danger mt-1">비밀번호가 일치하지 않아요</p>
         )}
       </Field>
 
-      {error && <p style={{ fontSize: 12, color: '#e55', margin: '4px 0 10px' }}>{error}</p>}
-      {success && <p style={{ fontSize: 12, color: '#0e6e3f', margin: '4px 0 10px' }}>비밀번호가 변경되었어요</p>}
+      {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
+      {success && <p className="text-[13px] text-ink">비밀번호가 변경되었어요</p>}
 
       <button
+        type="button"
         onClick={handleSubmit}
         disabled={!canSubmit}
-        className="btn-L"
-        style={{ width: '100%', opacity: canSubmit ? 1 : 0.5, cursor: canSubmit ? 'pointer' : 'not-allowed' }}
+        className="h-12 rounded-md bg-ink text-bg text-[15px] font-semibold disabled:opacity-40"
       >
         {submitting ? '변경 중...' : '변경하기'}
       </button>
@@ -158,19 +137,12 @@ export function ChangePasswordSection() {
   );
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '9px 11px',
-  border: '1px solid var(--L-border)', borderRadius: 6,
-  fontSize: 13, outline: 'none',
-  fontFamily: 'inherit',
-  boxSizing: 'border-box',
-  background: 'var(--B-bg)',
-};
+const inputCls = 'h-12 w-full border border-edge rounded-md px-3 text-[15px] text-ink bg-bg outline-none focus:border-ink';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 10 }}>
-      <label style={{ display: 'block', fontSize: 11, color: 'var(--L-sub)', marginBottom: 5 }}>{label}</label>
+    <div>
+      <label className="block text-[13px] font-semibold text-ink mb-1">{label}</label>
       {children}
     </div>
   );

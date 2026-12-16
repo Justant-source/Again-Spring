@@ -48,6 +48,8 @@ describe('styleCalculator', () => {
 
 **커버리지 목표**: 70% 이상 (라이브러리 코드)
 
+**설계 §9 금지 패턴 검사**: `tests/unit/design/forbidden-patterns.spec.ts`가 사용자 화면(`app/`·`components/`·`lib/`, `/admin` 제외)에서 알약 `999px`, `#FB5957`, `#C9785A`, `#5F8F76`을 찾는다. `npm run test`에 포함된다.
+
 ### 3. 통합 테스트 (Integration Tests)
 
 #### MSW Mock API 테스트
@@ -94,15 +96,15 @@ E2E_BASE_URL=http://localhost:8090 npm run test:e2e:realbe
 |---|---|---|
 | 01 | `01-guest-golden-path.spec.ts` | 게스트 진입·피드·상세 (@mobile). 투표/댓글은 04/05에 위임 |
 | 02 | `02-member-auth-session.spec.ts` | 이메일 로그인·로그아웃·storageState 재사용 |
-| 03 | `03-community-feed-compose.spec.ts` | 피드·정렬·카테고리·작성 폼·게스트/회원 올리기 |
-| 04 | `04-voting.spec.ts` | 게스트 투표 지속성·회원 투표·soft-delete 복구 |
-| 05 | `05-comments-lifecycle.spec.ts` | 댓글 CRUD·신고 제출·중복 id 회귀 |
+| 03 | `03-community-feed-compose.spec.ts` | 광장 목록·정렬·상단 카테고리 탭(`/community?category=X` 링크)·작성 폼(상단 "등록")·게스트/회원 등록 |
+| 04 | `04-voting.spec.ts` | 투표 전 비율 비노출·투표 후 결과(`vote-result`)·새로고침 유지·`vote-cancel-btn` 취소·soft-delete 복구 |
+| 05 | `05-comments-lifecycle.spec.ts` | 댓글 CRUD·신고 제출·중복 id 회귀·댓글 투표 측 라벨 `comment-vote-side` (05-D) |
 | 06 | `06-partner-invite-answer.spec.ts` | 초대·paired·게스트/회원 답변 UI·publish-mode(WAIT≡즉시 PUBLIC, 시한부 투표 단언 없음) |
 | 06b | `06b-partner-invite-claim-delete.spec.ts` | 소유권: `/s`→login `next` 복귀·unowned claim·작성자 차단·partner/author tombstone·양쪽 삭제+광장 |
-| 07 | `07-profile.spec.ts` | 마이페이지 탭·profile/info (게스트 가드는 09) |
+| 07 | `07-profile.spec.ts` | 내 활동 2탭(내 사연/투표한 글, 저장 탭 없음)·`profile-feedback`·profile/info (게스트 안내는 09-C2) |
 | 08 | `08-email-verification-signup.spec.ts` | send-verification·DB 코드·가입 완주 |
-| 09 | `09-permissions-guards.spec.ts` | 라우트 가드·admin API 403 스모크·하단 시트·로그인 정리 |
-| 10 | `10-landing.spec.ts` | 방금 올라온 사연·오늘의 사연·CTA (@mobile) |
+| 09 | `09-permissions-guards.spec.ts` | 라우트 가드·admin API 403 스모크·하단 시트·게스트 화면 안 로그인 안내(09-C2)·로그인 정리 |
+| 10 | `10-landing.spec.ts` | 홈 글 목록: 소개 문구·CTA 없음, 순위 행 `home-rank-row` 이동, 서버 렌더 HTML 링크 (@mobile) |
 | 11 | `11-admin-ai-rules.spec.ts` | AI 규칙 UI·전역 CRUD 1경로·content UI·prompts slash-key·voice 회귀 |
 | 12 | `12-og-card.spec.ts` | OG 메타·opengraph-image |
 | 13 | `13-marketing-jobs.spec.ts` (+ callbacks) | 마케팅 허브 탭(대기/완료/설정)·holding board·완료 다이얼로그 Job 링크(`/admin/marketing/jobs/{id}`)·콜백 (ASM create는 stub만) |
@@ -111,8 +113,8 @@ E2E_BASE_URL=http://localhost:8090 npm run test:e2e:realbe
 | 16 | `16-admin-dashboard-home.spec.ts` | 대시보드 ActionCenter·KPI·Cmd+K |
 | 17 | `17-admin-crawl-freshness.spec.ts` · `17-admin-community-insights.spec.ts` | 크롤 배지·stats 인사이트 UI |
 | 18 | `18-visit-tracking.spec.ts` | UTM POST·재방문 dedupe·/admin 제외 |
-| 19 | `19-search-panel.spec.ts` | SearchPanel 열기/검색/최근/닫기/최소2자 |
-| 20 | `20-notifications.spec.ts` | 시드 알림·모두 읽음 |
+| 19 | `19-search-panel.spec.ts` | SearchPanel(aria-label "사연 검색", 뒤로 "뒤로") 열기/검색/최근/닫기/최소2자 |
+| 20 | `20-notifications.spec.ts` | 시드 알림·모두 읽음 (게스트는 화면 안 로그인 안내) |
 | 21 | `21-password-reset.spec.ts` | forgot UI·토큰 재설정→로그인 |
 
 API 계약(대시보드·크롤·visit validation)은 BE 유닛으로 이관: `AdminDashboardControllerTest`, `AdminCrawlStatusControllerTest`, `PublicVisitControllerTest`.

@@ -41,4 +41,9 @@ public class CommentWithRepliesResponse {
 
     /** 요청자가 이 댓글의 작성자인지 — 수정·삭제 버튼 노출 판단용 */
     private Boolean isMine;
+
+    /** 댓글 작성자가 이 글에 투표한 쪽 ("AUTHOR" | "PARTNER" | null). null도 키로 내보낸다. 기준 시각 이전 댓글·미투표는 null */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String voteSide;
 }
+

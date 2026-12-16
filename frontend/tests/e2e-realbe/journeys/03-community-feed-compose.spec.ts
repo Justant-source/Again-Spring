@@ -17,6 +17,7 @@ import {
   COMPOSE_BODY,
   COMPOSE_CHAR_COUNT,
   GUEST_NOTICE_CONTINUE,
+  SHELL,
 } from '../support/selectors'
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:8090'
@@ -32,9 +33,10 @@ test.describe('Journey 03-A: 광장 피드 공개 열람', () => {
     await expect(cards.first()).toBeVisible({ timeout: 5_000 })
     expect(await cards.count()).toBeGreaterThanOrEqual(1)
 
-    await expect(page.getByText('다시봄 광장')).toBeVisible()
-    await expect(page.getByRole('button', { name: '전체' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '연인' })).toBeVisible()
+    // 상단 공통 바 + 카테고리 탭 (칩 삭제, 탭은 /community?category=X 링크)
+    await expect(page.locator(SHELL.brandBar)).toBeVisible()
+    await expect(page.getByRole('link', { name: '전체', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: '연인', exact: true })).toBeVisible()
     await expect(page.getByText('내 사연 올리기')).not.toBeVisible()
 
     const latestBtn = page.locator(FEED_SORT_LATEST)
@@ -46,9 +48,11 @@ test.describe('Journey 03-A: 광장 피드 공개 열람', () => {
     await latestBtn.click()
     await expect(page.locator(FEED_POST_LIST)).toBeVisible({ timeout: 8_000 })
 
-    await page.getByRole('button', { name: '연인' }).click()
+    await page.getByRole('link', { name: '연인', exact: true }).click()
+    await page.waitForURL(/\/community\?category=COUPLE/, { timeout: 8_000 })
     await expect(page.locator(FEED_POST_LIST)).toBeVisible({ timeout: 5_000 })
-    await page.getByRole('button', { name: '전체' }).click()
+    await page.getByRole('link', { name: '전체', exact: true }).click()
+    await page.waitForURL(/\/community\/?$/, { timeout: 8_000 })
     await expect(page.locator(FEED_POST_LIST)).toBeVisible({ timeout: 8_000 })
   })
 })
@@ -69,7 +73,7 @@ test.describe('Journey 03-B: 작성 폼 UI', () => {
     await page.goto(`${BASE}/community/new`)
     await page.locator(COMPOSE_TITLE).fill('게스트 테스트 제목')
     await page.locator(COMPOSE_BODY).fill('게스트 테스트 본문입니다.')
-    await page.getByRole('button', { name: '올리기' }).click()
+    await page.getByRole('button', { name: '등록', exact: true }).click()
     await expect(page.getByText('게스트로 올리면')).toBeVisible({ timeout: 5_000 })
   })
 
@@ -77,7 +81,7 @@ test.describe('Journey 03-B: 작성 폼 UI', () => {
     await page.goto(`${BASE}/community/new`)
     await page.locator(COMPOSE_TITLE).fill('게스트 올리기 E2E')
     await page.locator(COMPOSE_BODY).fill('게스트 올리기 테스트 본문입니다. 충분한 길이.')
-    await page.getByRole('button', { name: '올리기' }).click()
+    await page.getByRole('button', { name: '등록', exact: true }).click()
     await expect(page.getByText('게스트로 올리면')).toBeVisible({ timeout: 5_000 })
 
     const continueBtn = page.locator(GUEST_NOTICE_CONTINUE)
@@ -101,7 +105,7 @@ test.describe('Journey 03-C: 회원 사연 작성', () => {
     await expect(page.locator(COMPOSE_TITLE)).toBeVisible({ timeout: 8_000 })
     await page.locator(COMPOSE_TITLE).fill('회원 작성 E2E 테스트')
     await page.locator(COMPOSE_BODY).fill('회원이 작성한 e2e 테스트 사연 본문입니다. 충분한 길이.')
-    await page.getByRole('button', { name: '올리기' }).click()
+    await page.getByRole('button', { name: '등록', exact: true }).click()
 
     await page.waitForURL(/\/community\/[^/]+$/, { timeout: 20_000 })
     expect(page.url()).toMatch(/\/community\/[^/]+$/)

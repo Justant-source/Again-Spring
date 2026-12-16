@@ -4,10 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { postApi, PostCreateRequest } from '@/lib/api/community/postApi';
 import { GuestNoticeModal } from '@/components/auth/GuestNoticeModal';
-import { UserChip } from '@/components/community/c3';
+import { Icon } from '@/components/shared/Icon';
 import { useUserStore } from '@/lib/store/userStore';
 import { useGuestInit } from '@/lib/hooks/useGuestInit';
-import { AUTHOR, AUTHOR_BG } from '@/lib/constants/factionColors';
 import { authHref } from '@/lib/auth/oauth';
 
 // C3 대분류 카테고리 — id는 BE PostCategory enum 이름과 1:1 매핑
@@ -98,91 +97,52 @@ export default function CommunityNewPage() {
   // Step 1: 사연 작성
   if (step === 'compose') {
     return (
-      <div style={{ background: 'var(--B-bg)', minHeight: '100vh' }}>
-        {/* 헤더 바 — 3-part layout: ✕ (left) + "사연 올리기" (center) + UserChip (right) */}
-        <div style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid var(--B-line)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}>
-          <button
-            onClick={() => router.back()}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: 17,
-              color: 'var(--B-ink)',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-          >
-            ✕
-          </button>
-          <span style={{ fontSize: 16, fontWeight: 500, color: 'var(--B-ink)' }}>사연 올리기</span>
-          <UserChip user={user} />
-        </div>
-
-        <div style={{ padding: '16px', paddingBottom: 120 }}>
-          {/* 카테고리 칩 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{
-              fontSize: 12,
-              color: 'var(--B-meta)',
-              marginBottom: 8,
-              display: 'block',
-              fontWeight: 500,
-            }}>
-              카테고리
-            </label>
-            <div style={{
-              display: 'flex',
-              gap: 8,
-              overflowX: 'auto',
-              scrollbarWidth: 'none',
-              paddingBottom: 4,
-            }}>
-              {C3_CATEGORIES.map((cat) => {
-                const isSelected = category === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setCategory(cat.id)}
-                    style={{
-                      flexShrink: 0,
-                      height: 32,
-                      padding: '0 14px',
-                      borderRadius: 4,
-                      border: `1px solid ${isSelected ? 'var(--B-ink)' : 'var(--B-border)'}`,
-                      background: isSelected ? 'var(--B-ink)' : 'var(--B-bg)',
-                      color: isSelected ? 'var(--B-accent-fg)' : 'var(--B-ink)',
-                      fontSize: 14,
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      transition: 'all 0.15s',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+      <div className="bg-bg min-h-screen flex justify-center">
+        <div className="w-full max-w-[640px] min-h-screen flex flex-col">
+          {/* 상단: 닫기 · 제목 · 등록 */}
+          <div className="sticky top-0 z-[5] bg-bg h-[52px] flex items-center border-b border-line px-1">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="닫기"
+              className="w-11 h-11 flex items-center justify-center text-ink"
+            >
+              <Icon name="close" size={22} />
+            </button>
+            <div className="flex-1 text-center text-[16px] font-bold text-ink">글쓰기</div>
+            <button
+              type="button"
+              onClick={handleComposeSubmit}
+              disabled={loading}
+              className="h-11 px-3 text-[15px] font-bold text-ink disabled:opacity-40"
+            >
+              등록
+            </button>
           </div>
 
-          {/* 제목 입력 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{
-              fontSize: 12,
-              color: 'var(--B-meta)',
-              marginBottom: 8,
-              display: 'block',
-              fontWeight: 500,
-            }}>
-              제목
-            </label>
+          {/* 카테고리 선택 */}
+          <div className="flex gap-1 overflow-x-auto border-b border-line px-2">
+            {C3_CATEGORIES.map((cat) => {
+              const isSelected = category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategory(cat.id)}
+                  aria-pressed={isSelected}
+                  className={`shrink-0 h-11 px-3 text-[14px] ${isSelected ? 'font-bold text-ink border-b-2 border-ink' : 'text-sub'}`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 제목 */}
+          <div className="border-b border-line px-4">
+            <label htmlFor="compose-title" className="sr-only">제목</label>
             <input
+              id="compose-title"
               data-testid="compose-title"
               type="text"
               value={title}
@@ -190,109 +150,37 @@ export default function CommunityNewPage() {
                 setTitle(e.target.value);
                 setError(null);
               }}
-              placeholder="제목을 입력하세요"
-              style={{
-                width: '100%',
-                padding: '10px 0',
-                background: 'transparent',
-                fontSize: 18,
-                fontWeight: 500,
-                lineHeight: '24px',
-                color: 'var(--B-ink)',
-                outline: 'none',
-                border: 'none',
-                borderBottomWidth: 1,
-                borderBottomStyle: 'solid',
-                borderBottomColor: 'var(--B-line)',
-              }}
+              placeholder="제목"
+              className="w-full h-14 bg-transparent text-[18px] font-semibold text-ink outline-none"
             />
           </div>
 
-          {/* 본문 입력 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{
-              fontSize: 12,
-              color: 'var(--B-meta)',
-              marginBottom: 8,
-              display: 'block',
-              fontWeight: 500,
-            }}>
-              본문
-            </label>
+          {/* 본문 */}
+          <div className="flex-1 flex flex-col">
+            <label htmlFor="compose-body" className="sr-only">본문</label>
             <textarea
+              id="compose-body"
               data-testid="compose-body"
               value={bodyRaw}
               onChange={(e) => {
                 setBodyRaw(e.target.value);
                 setError(null);
               }}
-              placeholder="갈등 상황을 적어주세요"
-              style={{
-                width: '100%',
-                minHeight: 160,
-                padding: '12px 14px',
-                border: '1px solid var(--B-border)',
-                borderRadius: 4,
-                fontSize: 14,
-                lineHeight: '20px',
-                outline: 'none',
-                resize: 'vertical',
-                color: 'var(--B-ink)',
-                background: 'var(--B-bg)',
-              }}
+              placeholder="무슨 일이 있었는지 적어주세요. 올린 뒤에 상대방을 초대해 상대방 글도 받을 수 있어요."
+              className="w-full flex-1 min-h-[340px] p-4 text-[16px] leading-[1.7] text-ink bg-transparent outline-none resize-none"
             />
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: 8,
-            }}>
-              <span style={{ fontSize: 12, color: 'var(--B-meta)' }}>
-                익명
-              </span>
-              <span data-testid="compose-char-count" style={{ fontSize: 12, color: 'var(--B-meta)' }}>
-                {bodyRaw.length} / 2000
-              </span>
-            </div>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-line px-4 py-3 text-[13px] text-sub">
+            <span>익명으로 올라갑니다</span>
+            <span data-testid="compose-char-count">{bodyRaw.length} / 2000</span>
           </div>
 
           {error && (
-            <div
-              style={{
-                padding: '12px 14px',
-                background: 'var(--B-bg)',
-                border: '1px solid var(--B-accent)',
-                borderRadius: 4,
-                fontSize: 13,
-                color: 'var(--B-accent-dk)',
-                marginBottom: 20,
-              }}
-            >
+            <div role="alert" className="px-4 py-3 text-[14px] text-danger border-t border-line">
               {error}
             </div>
           )}
-
-          {/* 올리기 버튼 */}
-          <button
-            onClick={handleComposeSubmit}
-            disabled={loading}
-            style={{
-              width: '100%',
-              height: 40,
-              padding: '0 16px',
-              background: 'var(--B-accent)',
-              color: 'var(--B-accent-fg)',
-              border: 'none',
-              borderRadius: 4,
-              fontSize: 14,
-              fontWeight: 500,
-              cursor: 'pointer',
-              opacity: loading ? 0.6 : 1,
-              transition: 'all 0.2s',
-            }}
-          >
-            올리기
-          </button>
         </div>
 
         <GuestNoticeModal
@@ -308,41 +196,15 @@ export default function CommunityNewPage() {
     );
   }
 
-  // Step 2: 분석 중
+  // Step 2: 등록 중
   if (step === 'analyzing') {
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        padding: '20px',
-      }}>
-        <div style={{
-          width: 50,
-          height: 50,
-          borderTop: '3px solid var(--B-accent)',
-          borderRight: '3px solid transparent',
-          borderBottom: '3px solid transparent',
-          borderLeft: '3px solid transparent',
-          borderRadius: '50%',
-          animation: 'spin 1s linear infinite',
-          marginBottom: 20,
-        }} />
-        <div style={{
-          fontSize: 16,
-          fontWeight: 500,
-          color: 'var(--B-ink)',
-          textAlign: 'center',
-        }}>
-          시선을 모으고 있어요
-        </div>
-        <style>{`
-          @keyframes spin {
-            to { transform: rotate(360deg); }
-          }
-        `}</style>
+      <div className="flex flex-col items-center justify-center min-h-screen p-5 bg-bg">
+        <div
+          className="w-[40px] h-[40px] border-[3px] border-line border-t-ink rounded-full animate-spin mb-5"
+          aria-hidden="true"
+        />
+        <div className="text-[15px] text-ink">등록 중입니다</div>
       </div>
     );
   }

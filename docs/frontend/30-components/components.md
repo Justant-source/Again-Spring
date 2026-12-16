@@ -1,132 +1,96 @@
-# 컴포넌트 & 인터랙션 (`docs/design/components.md`)
+---
+title: 컴포넌트 & 인터랙션 (frontend)
+last_updated: 2026-12-16
+---
 
-> 디자인 시스템 토큰·철학: [system.md](../70-policy/design-system.md) | UX 원칙: [../ux/principles.md](../70-policy/principles.md) | HAX 체크리스트: [../ux/hax-checklist.md](../70-policy/hax-checklist.md)
+# 컴포넌트 & 인터랙션
+
+> 디자인 규칙: [../70-policy/design-system.md](../70-policy/design-system.md) · UX 원칙: [../70-policy/principles.md](../70-policy/principles.md) · HAX: [../70-policy/hax-checklist.md](../70-policy/hax-checklist.md)
+> 설계 근거: [`docs/_active/ui-overhaul-v2.md`](../../_active/ui-overhaul-v2.md) (트랙 종료 시 이 파일과 design-system.md로 승격)
+
+2026-12-16 UI 개편 v2 이후의 실제 컴포넌트 목록이다. 이전 `C3_*`·`ux-c3.jsx` 기반 28화면 인덱스와 `FeedCard`·`BetaBanner`·`BlindScope`·`TabBar`는 삭제됐다.
 
 ---
 
-## 핵심 인터랙션 규칙 (8가지)
+## 핵심 인터랙션 규칙
 
-1. **인라인 투표(사연 상세).** 진영 박스 탭 = 그 진영 선택(짙은 `_dk` 테두리 2.5px + "· 선택됨"), 하단 비율 막대가 부드럽게 갱신. **"투표 완료하기" 버튼으로 확정.** 언제든 다른 박스 탭으로 변경 가능. 박스 안의 **"더 보기 ›"는 투표와 분리**(stopPropagation → 전문 읽기로 이동).
-2. **투표 완료 표식.** 우상단 기표 도장 SVG + "투표함". 별도 결과 페이지로 이동하지 않는다.
-3. **게시.** `/community/new`에서 원문 게시 후 투표·댓글이 핵심 상호작용이다.
-4. **상대 초대 자동 합류.** "먼저 올리기" 시 단독 공개 후, 상대 답변 도착하면 오른쪽(세이지)에 자동 추가.
-5. **미응답 단독 게시.** 대기 화면에서 "지금 혼자 올리기" 가능.
-6. **댓글 진영 표시.** 작성자/상대방 댓글은 `* 닉네임` + 진영색(피치/세이지). 일반 유저는 검정 닉네임, 별표 없음. BEST 댓글은 상단 고정.
-7. **게스트 제약.** 글·투표·댓글 O / 초대·수정·이력·알림 X → 가입 유도 바텀시트(`C3_GuestSheet`).
-8. **전역 탭바.** `광장 / 알림(뱃지) / ＋글쓰기(중앙 FAB) / 내 활동`. **입력·결과·세션·인증 화면에서는 숨겨** 몰입을 유지한다.
+1. **광장 목록.** `PostRow`(카테고리·제목·미리보기 2줄·글자 메타 한 줄). 비율 막대 없음. 상단 카테고리 탭은 `/community?category=X` 링크.
+2. **상세 순서.** 작성자 글 전문 → 상대방 글 전문 → 투표 → 댓글 → 같은 카테고리 글. 상대방 글이 없으면 작성자에게만 "상대방 초대하기" 줄.
+3. **투표.** 투표 전에는 비율 비노출. 투표하면 결과 막대(`VoteBar`)가 열리고 투표 버튼은 사라진다. 취소는 `vote-cancel-btn`으로만. 새로고침 뒤에도 결과 유지.
+4. **댓글 진영 표시.** 닉네임 옆 `comment-vote-side`에 "작성자 공감" / "상대방 공감" 글자. 배포 기준 시각(`COMMENT_VOTE_SIDE_FROM`) 이후 투표한 사람만.
+5. **게스트 제약.** 글·투표·댓글 가능. 프로필(내 활동)·알림은 리다이렉트 없이 화면 안에 로그인 안내. 하단 "알림"·"내 활동" 탭은 `GuestInfoSheet`.
+6. **전역 하단 네비.** `BottomNav` 4개 항목 `광장 / 알림 / 글쓰기 / 내 활동`(순서 고정). 로그인·가입 등 인증 화면에서는 숨긴다.
+7. **상단 공통 바.** `BrandBar`: 글자 로고 "다시봄", 검색(aria-label "사연 검색"), 로그인, 카테고리 탭.
 
 ---
 
 ## 컴포넌트 인벤토리
 
-### 공용 컴포넌트 (`ux-shared.jsx`)
+### 공통 (`components/shared/`)
 
 | 컴포넌트 | 역할 |
 |---|---|
-| `UxSteps` | 입력 진행 표시 — 늘어나는 dash |
-| `UxTop` | 상단 바(닫기/뒤로 + 진행) |
-| `UxCard` | 큰 선택 카드 |
-| `UxChip` | 칩(카테고리·필터) |
-| `UxBtn` | 메인 버튼 (`tone`·`ghost`·`disabled`) |
-| `UxFoot` | 하단 고정 버튼 영역(페이드) |
-| `UxVote` | 결과지용 양면 투표 게이지 |
-| `UxStat` | 통계 표시(값 + 라벨) |
+| `Icon` | Material Symbols 아이콘 한 벌 (네비·검색·뒤로·더보기·닫기). 카탈로그: [icons.md](./icons.md) |
+| `BottomNav` | 하단 4개 네비 (`nav-plaza`·`nav-notifications`·`nav-write-post`·`nav-activity`) |
+| `Footer` | 하단 링크 줄 `app-footer`, 의견 보내기 `footer-feedback` |
+| `AppUiScope` | `/admin` 외 경로에서 `body.app-ui` 부착 (사용자 화면 토큰 적용) |
+| `PhoneFrame` | 모바일 폭 프레임 (최대 640px 단일 컬럼) |
+| `GuestInfoSheet` | 게스트 하단 탭 탭 시 가입 유도 시트 |
+| `ConfirmDialog` · `DailyLimitModal` | 확인 대화상자 · 일일 한도 안내 |
+| `AuthBootstrap` · `AuthRedirectGuard` | 인증 상태 복원 · 라우트 가드 |
 
-### 광장형 전용 컴포넌트 (`ux-c3.jsx`)
+### 광장 (`components/community/c3/`)
 
 | 컴포넌트 | 역할 |
 |---|---|
-| `BrandBar` / `UserChip` | 브랜드 + 우상단 사용자 칩(게스트 점선/회원 채움) |
-| `BackRow` | ‹ + 라벨 + 우측 슬롯, 일관 뒤로가기 |
-| `TabBar` / `TabIcon` | 전역 하단 탭바 + 뱃지 |
-| `VoteBar` | 피치:세이지 양면 비율 막대(합 100) |
-| `FeedCard` | 피드 카드 (카테고리·닉·시간 / 제목 / 본문 2줄 / 투표·댓글·조회 / 하단 색 비율) |
-| `SideStory` | 진영 사연 박스(`clamp`·`selected`·`onSelect`·`onMore`) |
-| `Comment` / `CommentBar` | 댓글·대댓글(작성자/상대방 `*`·BEST) + 하단 입력 |
+| `BrandBar` | 상단 공통 바 (`brand-bar`) + 카테고리 탭 |
+| `UserChip` | 사용자 표시 (`user-chip`) |
+| `PostRow` | 광장 목록 행 (`post-row`) |
+| `SearchPanel` | 검색 오버레이 (뒤로 "뒤로", 입력 aria-label "사연 검색") |
+| `SideStory` | 진영 사연 본문 블록 (작성자/상대방 `story-vote-btn-*` · `side-story-body-*`) |
+| `VoteBar` | 주황·초록 양면 결과 막대 (`vote-result`, 투표 후에만 렌더) |
+| `CommunityComment` | 댓글·대댓글 (`comment-vote-side`, `comment-menu-*`) |
+| `CommentBar` · `CommentComposeSheet` | 하단 댓글 입력 바 · 댓글 작성 시트 |
+
+### 초대·신고·인증 (`components/community/`, `components/auth/`)
+
+| 컴포넌트 | 역할 |
+|---|---|
+| `InviteSheet` | 상대 초대 링크 시트 (`invite-sheet`, `invite-url-text`) |
+| `InviteAnswerForm` | 상대방 답변 폼 (`/s/[token]`) |
+| `InviteManageActions` | 초대 링크 관리 (claim·edit·delete) |
+| `ReportModal` | 신고 모달 |
+| `GuestNoticeModal` | 게스트 등록 전 안내 (`guest-notice-continue`) |
+| `ForcePasswordChangeModal` | 비밀번호 변경 강제 |
+
+### 피드백·프로필 (`components/feedback/`, `components/profile/`)
+
+| 컴포넌트 | 역할 |
+|---|---|
+| `FeedbackModal` | 의견 보내기 모달 (`profile-feedback`, `footer-feedback`에서 연다) |
+| `ChangePasswordSection` · `DeleteAccountModal` | 프로필 정보 화면 |
+
+### 공통 UI 프리미티브 (`components/ui/`)
+
+shadcn 계열 프리미티브(`button`, `dialog`, `select`, `tabs` 등). 사용자 화면 색은 `body.app-ui`의 토큰(`--color-*`)을 따른다. 관리자 화면 전용 컴포넌트는 `components/admin/`.
 
 ---
 
-## 라우트 → React 컴포넌트 매핑
+## 라우트 → 주요 컴포넌트
 
 | 화면 | 경로 | 주요 컴포넌트 |
 |---|---|---|
-| 커뮤니티 피드 | `app/community/page.tsx` | FeedCard, BrandBar |
-| 사연 상세 | `app/community/[id]/page.tsx` | VoteBar, SideStory, CommunityComment |
-| 댓글 | `app/community/[id]/comments/page.tsx` | CommentBar, CommunityComment, CommentComposeSheet |
-| 사연 작성 | `app/community/new/page.tsx` | — |
-| 파트너 초대 | `app/community/[id]/invite/page.tsx` | — |
-| 읽기 전용 | `app/community/[id]/read/page.tsx` | — |
-| 초대 토큰 진입 | `app/s/[token]/page.tsx` | — |
-| 알림 | `app/notifications/page.tsx` | — |
-| 프로필 | `app/(dashboard)/profile/page.tsx` | — |
-| 인증 | `app/(auth)/login`, `signup`, `guest` 등 | — |
-| 관리자 | `app/(admin)/admin/` | AdminCommunity, marketing/* |
+| 홈 (글 목록) | `app/page.tsx` → `LandingPageClient.tsx` | `BrandBar`, 순위 행 `home-rank-row` |
+| 광장 | `app/community/page.tsx` → `CommunityFeedClient.tsx` | `BrandBar`, `PostRow`, `SearchPanel` |
+| 사연 상세 | `app/community/[id]/page.tsx` → `PostDetailClient.tsx` | `SideStory`, `VoteBar`, `CommunityComment`, `CommentBar` |
+| 댓글 전체 | `app/community/[id]/comments/page.tsx` | `CommunityComment`, `CommentComposeSheet` |
+| 사연 작성 | `app/community/new/page.tsx` | 상단 "등록", 카테고리, 제목, 본문 |
+| 상대 초대 | `app/community/[id]/invite/page.tsx` | `InviteSheet` |
+| 전문 읽기 (일반 경로 제외) | `app/community/[id]/read/page.tsx` | 마케팅 캡처 전용 |
+| 초대 답변 | `app/s/[token]/page.tsx` | `InviteAnswerForm` |
+| 알림 | `app/notifications/page.tsx` | 게스트는 화면 안 로그인 안내 |
+| 내 활동 | `app/(dashboard)/profile/page.tsx` | 2탭(내 사연·투표한 글), `profile-feedback` |
+| 인증 | `app/(auth)/login`, `signup`, `guest`, `forgot-password`, `reset-password/[token]` | 라벨 + 입력칸 + 버튼 |
+| 관리자 | `app/(admin)/admin/` | `components/admin/*` (외관 별도) |
 
----
-
-## 28화면 인덱스 (C3_* 컴포넌트)
-
-> 시각 정본: [`다시봄 광장형 UX (standalone).html` (`frontend/design/다시봄 광장형 UX (standalone).html`)
-> 컴포넌트명은 `ux-c3.jsx` export명과 1:1.
-
-| # | 컴포넌트 | 계열 | 톤 |
-|---|---|---|---|
-| 0 | `C3_Landing` | 작성자 | L |
-| 1 | `C3_Feed` | 작성자 | L |
-| 2 | `C3_Compose` | 작성자 | L |
-| 3 | `C3_Mode` / `C3_ModeGuest` | 작성자 | L |
-| 4 | `C3_Analyzing` | 작성자 | L |
-| 5 | `C3_ResultSolo` | 작성자 | P |
-| 6a | `C3_Invite` | 상대 초대 | L |
-| 6b | `C3_PublishChoice` | 상대 초대 | L |
-| 6c | `C3_Closing` (**legacy — 투표 기간 UI 제거**) | 상대 초대 | — |
-| 6d | `C3_Waiting` | 상대 초대 | L |
-| 6e | `C3_PartnerArrived` | 상대 초대 | P |
-| 6f | `C3_PartnerWrite` | 상대 초대 | L |
-| 7 | `C3_ResultPair` | 상대 초대 | P |
-| 8 | `C3_StoryDetail` (인라인 투표) | 관람·투표·댓글 | L |
-| 8-1 | `C3_StoryRead` (전문) | 관람·투표·댓글 | L |
-| 9 | `C3_Comments` | 관람·투표·댓글 | L |
-| 9-1 | `C3_CommentCompose` | 관람·투표·댓글 | L |
-| R | `C3_Report` | 관람·투표·댓글 | L |
-| L1 | `C3_Login` | 인증 | L |
-| L2 | `C3_Signup` | 인증 | L |
-| G1 | `C3_GuestNotice` | 인증 | L |
-| G2 | `C3_GuestConvert` | 인증 | L |
-| G3 | `C3_GuestSheet` | 인증 | L |
-| M1 | `C3_MyPage` (내 사연) | 관리 | L |
-| M1b | `C3_MyPageVoted` / `C3_MyPageSaved` / `C3_MyPageInfo` | 관리 | L |
-| M2 | `C3_Notifications` | 관리 | L |
-| M4 | `C3_Closed` | 관리 | P |
-
----
-
-## 핵심 컴포넌트 UX 규칙
-
-### FeedCard
-- **역할**: 피드 목록의 개별 사연 카드
-- **하단 색 비율 막대**: 작성자(피치) / 상대방(세이지) — 숫자 없이 색 비율만
-- 클릭 → 사연 상세 (`/community/[id]`)
-
-### SideStory
-- **역할**: 진영 사연 박스 (clamp·selected·onSelect·onMore)
-- **선택 상태**: `_dk` 색 2.5px 테두리 + "· 선택됨"
-- **"더 보기 ›"**: stopPropagation — 투표와 독립된 전문 읽기
-
-### VoteBar
-- **역할**: 피치:세이지 양면 비율 막대 (합 100)
-- big 모드: `%` 표기 / 미니(카드 하단): 숫자 없이 색 비율만
-- 실제 집계값 표시 (임의값·추정값 금지)
-
-### CommunityComment
-- **진영 댓글**: 작성자 닉네임 앞 `*` + 피치색 / 상대방 `*` + 세이지색
-- 일반 사용자: 검정 닉네임, `*` 없음
-- BEST 댓글: 상단 고정
-
----
-
-## SVG 아이콘 컴포넌트 (`components/icons/`)
-
-자세한 카탈로그·사용법: [icons.md](./icons.md)
-
-*최종 갱신: 2026-06-03*
+*최종 갱신: 2026-12-16*

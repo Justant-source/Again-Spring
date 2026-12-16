@@ -13,6 +13,7 @@
  * 항상 비어 있다 — voteStore(localStorage 기반)가 클라이언트에서 채운다.
  * 사연 상세(/community/[id])의 generateMetadata + opengraph-image.tsx는 이미 잘 되어 있어 손대지 않는다.
  */
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import CommunityFeedClient from './CommunityFeedClient';
 import type { PostSummary } from '@/lib/api/community/postApi';
@@ -53,10 +54,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function fetchInitialPosts(): Promise<{ content: PostSummary[]; totalPages: number }> {
+const VALID_CATEGORIES = ['COUPLE', 'MARRIED', 'FRIEND', 'FAMILY', 'WORK', 'OTHER'];
+
+async function fetchInitialPosts(category: string): Promise<{ content: PostSummary[]; totalPages: number }> {
   try {
+    const cat = category ? `&category=${encodeURIComponent(category)}` : '';
     const res = await fetch(
-      `${API_BASE}/api/community/posts?page=0&size=20&sortBy=latest`,
+      `${API_BASE}/api/community/posts?page=0&size=20&sortBy=latest${cat}`,
       {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
@@ -75,7 +79,13 @@ async function fetchInitialPosts(): Promise<{ content: PostSummary[]; totalPages
   }
 }
 
-export default async function Page() {
-  const { content, totalPages } = await fetchInitialPosts();
-  return <CommunityFeedClient initialPosts={content} initialHasMore={totalPages > 1} />;
+export default async function Page({ searchParams }: { searchParams: { category?: string } }) {
+  const raw = (searchParams?.category ?? '').toUpperCase();
+  const category = VALID_CATEGORIES.includes(raw) ? raw : '';
+  const { content, totalPages } = await fetchInitialPosts(category);
+  return (
+    <Suspense fallback={null}>
+      <CommunityFeedClient initialCategory={category} initialPosts={content} initialHasMore={totalPages > 1} />
+    </Suspense>
+  );
 }

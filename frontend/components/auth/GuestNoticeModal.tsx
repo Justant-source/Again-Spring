@@ -16,121 +16,35 @@ export function GuestNoticeModal({ isOpen, onClose, onSignup, onContinueAsGuest 
     <div
       role="dialog"
       aria-modal="true"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0, 0, 0, 0.3)',
-        display: 'flex',
-        alignItems: 'flex-end',
-        zIndex: 9999,
-      }}
+      className="fixed inset-0 z-[300] flex items-end bg-black/30"
       onClick={onClose}
     >
       <div
-        style={{
-          width: '100%',
-          background: 'var(--L-bg)',
-          borderRadius: '20px 20px 0 0',
-          padding: '24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          maxHeight: '80vh',
-          overflow: 'auto',
-        }}
+        className="w-full max-w-[640px] mx-auto bg-bg border-t border-line px-5 pt-5 pb-8 flex flex-col gap-4 max-h-[80vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 드래그 핸들 */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
-          <div
-            style={{
-              width: 40,
-              height: 4,
-              background: 'var(--L-border)',
-              borderRadius: 2,
-            }}
-          />
-        </div>
+        <div className="text-[13px] text-sub">게스트</div>
+        <div className="text-[18px] font-bold text-ink">게스트로 올리면 이런 점이 달라요</div>
 
-        {/* 게스트 뱃지 */}
-        <div
-          style={{
-            display: 'inline-block',
-            padding: '4px 12px',
-            background: 'var(--L-card)',
-            borderRadius: 6,
-            fontSize: 12,
-            color: 'var(--L-sub)',
-            alignSelf: 'flex-start',
-            fontWeight: 600,
-          }}
-        >
-          게스트
-        </div>
+        <ul className="flex flex-col gap-2 text-[14px] text-ink list-disc pl-5">
+          <li>올린 뒤 수정·삭제할 수 없어요</li>
+          <li>내 사연 목록에 저장되지 않아요</li>
+          <li>상대 초대·결과 알림을 받을 수 없어요</li>
+        </ul>
 
-        {/* 제목 */}
-        <div style={{ fontSize: 20, lineHeight: 1.6, marginBottom: 12 }}>
-          게스트로 올리면<br />이렇게 달라져요
-        </div>
-
-        {/* 제약사항 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {[
-            '올린 뒤 수정·삭제할 수 없어요',
-            '내 사연 목록에 저장되지 않아요',
-            '상대 초대·결과 알림을 받을 수 없어요',
-          ].map((text, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-              <span
-                style={{
-                  fontSize: 18,
-                  color: 'var(--L-point)',
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  marginTop: 1,
-                }}
-              >
-                ✕
-              </span>
-              <span style={{ fontSize: 14, color: 'var(--L-ink)', lineHeight: 1.6, flex: 1 }}>
-                {text}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* 버튼 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+        <div className="flex flex-col gap-2 mt-2">
           <button
+            type="button"
             onClick={onSignup}
-            style={{
-              padding: '14px',
-              background: 'var(--B-accent)',
-              color: 'var(--L-bg)',
-              border: 'none',
-              borderRadius: 8,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-              width: '100%',
-            }}
+            className="h-12 rounded-md bg-ink text-bg text-[15px] font-semibold"
           >
             가입하고 올리기
           </button>
           <button
+            type="button"
             data-testid="guest-notice-continue"
             onClick={(e) => { e.stopPropagation(); (onContinueAsGuest || onClose)(); }}
-            style={{
-              padding: '14px',
-              background: 'transparent',
-              color: 'var(--L-ink)',
-              border: '1px solid var(--L-border)',
-              borderRadius: 8,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-              width: '100%',
-            }}
+            className="h-12 rounded-md border border-edge text-ink text-[15px] font-semibold"
           >
             게스트로 올리기
           </button>

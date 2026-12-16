@@ -7,10 +7,9 @@ import { AuthRedirectGuard } from '@/components/shared/AuthRedirectGuard';
 import { DailyLimitModal } from '@/components/shared/DailyLimitModal';
 import { FeedbackModal } from '@/components/feedback/FeedbackModal';
 import { ForcePasswordChangeModal } from '@/components/auth/ForcePasswordChangeModal';
-import { BetaBanner } from '@/components/shared/BetaBanner';
 import { BottomNav } from '@/components/shared/BottomNav';
 import { VisitTracker } from '@/components/VisitTracker';
-import { BlindScope } from '@/components/shared/BlindScope';
+import { AppUiScope } from '@/components/shared/AppUiScope';
 
 export const metadata: Metadata = {
   // og:image / og:url 의 상대 경로 → 절대 URL 해소 기준점
@@ -65,20 +64,23 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body className="blind-ui">
+      <head>
+        {/* Pretendard 자체 호스팅 (SIL OFL). 라이선스: public/licenses/Pretendard-OFL-1.1.txt */}
+        <link rel="stylesheet" href="/fonts/pretendard/pretendard-variable.css" />
+      </head>
+      <body className="app-ui">
         <MSWProvider>
-          <BlindScope />
+          <AppUiScope />
           <AuthBootstrap />
           <AuthRedirectGuard />
           <DailyLimitModal />
-          <BetaBanner />
           <FeedbackModal />
           <ForcePasswordChangeModal />
           <BottomNav />
           <Suspense fallback={null}>
             <VisitTracker />
           </Suspense>
-          <div style={{ paddingTop: '30px', paddingBottom: '0px' }}>{children}</div>
+          <div>{children}</div>
         </MSWProvider>
       </body>
     </html>

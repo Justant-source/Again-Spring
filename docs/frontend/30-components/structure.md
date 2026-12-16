@@ -60,7 +60,7 @@ frontend/
 │   │
 │   ├── community/
 │   │   └── c3/                 # 광장 핵심 컴포넌트
-│   │       ├── FeedCard.tsx
+│   │       ├── PostRow.tsx          # 광장 목록 행 (2026-12-16 개편, FeedCard 대체)
 │   │       ├── VoteBar.tsx
 │   │       ├── CommentBar.tsx
 │   │       ├── CommentComposeSheet.tsx
@@ -72,7 +72,7 @@ frontend/
 │   │       └── index.ts
 │   │
 │   ├── feedback/
-│   ├── icons/                  # 비어 있음. 화면 아이콘은 lucide-react
+│   ├── shared/Icon.tsx         # 아이콘 한 벌 (Material Symbols). 카탈로그: icons.md
 │   ├── legal/
 │   ├── profile/
 │   ├── shared/                 # 공유 컴포넌트
@@ -189,7 +189,7 @@ frontend/
 ### 실재 하는 것
 - `app/community/**` — 광장 피드·상세·작성
 - `app/(admin)/admin/marketing/**` — 마케팅 대시보드
-- `components/community/c3/` — FeedCard, VoteBar, CommentBar, SearchPanel, BrandBar 등
+- `components/community/c3/` — PostRow, VoteBar, CommentBar, SearchPanel, BrandBar 등
 - `lib/api/community.ts` + `lib/api/user.ts` — API 클라이언트
 - `lib/constants/userPermissions.ts` — 3-tier 권한
 - `lib/store/uiStore.ts` — 상태 관리

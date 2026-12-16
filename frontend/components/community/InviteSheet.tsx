@@ -111,24 +111,11 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
           maxWidth: 640,
           marginLeft: 'auto',
           marginRight: 'auto',
-          background: 'var(--B-bg)',
-          borderRadius: '16px 16px 0 0',
-          boxShadow: 'none',
-          borderTop: '1px solid var(--B-border)',
+          background: 'var(--color-bg)',
+          borderTop: '1px solid var(--color-line)',
           padding: '20px 24px max(28px, env(safe-area-inset-bottom, 28px))',
         }}
       >
-        {/* 드래그 핸들 */}
-        <div
-          style={{
-            width: 36,
-            height: 4,
-            borderRadius: 2,
-            background: 'var(--B-border)',
-            margin: '0 auto 20px',
-          }}
-        />
-
         {loading ? (
           // 로딩 상태
           <div
@@ -143,8 +130,8 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
               style={{
                 width: 40,
                 height: 40,
-                border: '3px solid var(--B-border)',
-                borderTopColor: 'var(--B-accent)',
+                border: '3px solid var(--color-edge)',
+                borderTopColor: 'var(--color-ink)',
                 borderRadius: '50%',
                 animation: 'spin 0.8s linear infinite',
               }}
@@ -161,7 +148,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
             <div
               style={{
                 fontSize: 14,
-                color: 'var(--B-accent-dk)',
+                color: 'var(--color-danger)',
                 fontWeight: 500,
                 marginBottom: 20,
               }}
@@ -173,10 +160,10 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
               style={{
                 height: 40,
                 padding: '0 24px',
-                borderRadius: 4,
+                borderRadius: 6,
                 border: 'none',
-                background: 'var(--B-accent)',
-                color: 'var(--B-accent-fg)',
+                background: 'var(--color-ink)',
+                color: 'var(--color-bg)',
                 fontSize: 14,
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -192,7 +179,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
             {/* 제목 + 공유 아이콘 버튼 — 재발송(initialToken) vs 신규 초대 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
               <div
-                style={{ fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--B-ink)' }}
+                style={{ fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--color-ink)' }}
               >
                 {initialToken ? '같은 링크로 다시 보내세요' : '링크로 상대를 초대하세요'}
               </div>
@@ -201,24 +188,19 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                 aria-label="공유하기"
                 style={{
                   flexShrink: 0,
-                  width: 40,
                   height: 40,
-                  borderRadius: '50%',
-                  border: '1px solid var(--B-border)',
-                  background: 'var(--B-bg)',
-                  color: 'var(--B-ink)',
+                  padding: '0 4px',
+                  border: 'none',
+                  background: 'none',
+                  color: 'var(--color-ink)',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  textDecoration: 'underline',
                   cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
                   marginLeft: 12,
                 }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8" />
-                  <polyline points="16 6 12 2 8 6" />
-                  <line x1="12" y1="2" x2="12" y2="15" />
-                </svg>
+                공유
               </button>
             </div>
 
@@ -228,10 +210,8 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                padding: '10px 12px',
-                border: '1px solid var(--B-border)',
-                borderRadius: 4,
-                background: 'var(--B-surface)',
+                padding: '10px 0',
+                borderBottom: '1px solid var(--color-line)',
               }}
             >
               <div
@@ -243,7 +223,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
-                  color: 'var(--B-ink)',
+                  color: 'var(--color-ink)',
                 }}
               >
                 {inviteUrl}
@@ -252,7 +232,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                 onClick={handleCopyUrl}
                 style={{
                   fontSize: 12,
-                  color: copied ? 'var(--B-meta)' : 'var(--B-ink)',
+                  color: copied ? 'var(--color-sub)' : 'var(--color-ink)',
                   fontWeight: 500,
                   cursor: 'pointer',
                   background: 'none',
@@ -264,7 +244,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                   transition: 'color 0.2s',
                 }}
               >
-                {copied ? '복사됨 ✓' : '복사'}
+                {copied ? '복사됨' : '복사'}
               </button>
             </div>
 
@@ -275,7 +255,7 @@ export function InviteSheet({ postId, initialToken, onClose, onSent }: InviteShe
                 marginTop: 14,
                 textAlign: 'center',
                 fontSize: 14,
-                color: 'var(--B-sub)',
+                color: 'var(--color-sub)',
                 cursor: 'pointer',
                 background: 'none',
                 border: 'none',

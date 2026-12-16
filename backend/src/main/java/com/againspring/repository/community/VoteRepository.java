@@ -72,6 +72,9 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
      */
     List<Vote> findByVoterUserIdAndPostIdIn(String voterUserId, List<String> postIds);
 
+    /** 포스트 안에서 여러 투표자의 투표 일괄 조회 (댓글 목록 voteSide용, 목록당 1회) */
+    List<Vote> findByPostIdAndVoterUserIdIn(String postId, java.util.Collection<String> voterUserIds);
+
     /** 특정 사용자의 투표 수 */
     long countByVoterUserId(String voterUserId);
 

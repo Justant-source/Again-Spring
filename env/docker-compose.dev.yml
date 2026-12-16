@@ -76,6 +76,8 @@ services:
       # 열어야만 새 사연이 풀에 들어가고, 열지 않은 날은 영상 잡이 0건이 된다.
       # 무인 스케줄러라 코드 기본값은 false — 켜는 곳에서 명시한다.
       MARKETING_HOLDING_POOL_REFRESH_ENABLED: ${MARKETING_HOLDING_POOL_REFRESH_ENABLED:-false}
+      # 댓글 투표 쪽 공개 기준 시각(ISO-8601 UTC). 비면 voteSide 전부 null. 이전 댓글은 null.
+      COMMENT_VOTE_SIDE_FROM: ${COMMENT_VOTE_SIDE_FROM:-}
       # L3: shared LLM/ai-user 호스트명 해석 자체를 막음 (againspring 네트워크 미연결)
       AI_LEARNING_URL: http://127.0.0.1:1
       AI_USER_LLM_URL: http://127.0.0.1:1
