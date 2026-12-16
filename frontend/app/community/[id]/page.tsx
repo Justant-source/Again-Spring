@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!p.ok || !p.crawlable) {
     return {
       title: '다시봄 · 사연',
-      description: '관계 회복을 돕는 AI 중재자, 다시봄.',
+      description: '갈등 사연 커뮤니티, 다시봄.',
       openGraph: { title: '다시봄', url, type: 'article' },
     };
   }
