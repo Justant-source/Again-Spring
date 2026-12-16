@@ -26,13 +26,12 @@
 - [x] 3. 상세 / read / 댓글 + 캡처 상수
 - [x] 4. 나머지 화면
 - [x] 5. 통합 검증 (tsc·lint·vitest·build·e2e-realbe)
-- [ ] 6. dev 배포(완료 2026-12-16), 운영자 확인(대기)
-- [ ] 7. (지시 시) ASM 캡처 검증 + prod 배포
+- [x] 6. dev 배포, 운영자 확인
+- [x] 7. ASM 캡처 검증 + prod 배포 (2026-12-16)
 
 ## 마케팅 표면 (2026-12-16 점검)
 
 - X 스레드 캡처: 코드 변경 없음. dev 글 2건으로 캡처 확인.
 - OG 링크 미리보기: `frontend/lib/og/OgCard.tsx` 팔레트 교체. prod UI 배포에 포함된다.
-- 인스타 피드(ASM, 기준 521f057): 패치 `WSL:~/Data/blind-ui-patches/asm.patch`. 미적용. 적용 = `git apply` 후 `asm` 이미지 재빌드. 크롭은 구·신 UI 캡처 모두 지원.
-- 쇼츠·릴스(WaggleBot, 기준 5519c92): 패치 `WSL:~/Data/blind-ui-patches/wagglebot.patch`. 미적용. 운영 컨테이너가 작업 트리를 bind-mount하므로 `git apply` 순간부터 운영에 영향이 있다. 적용 후 렌더 워커 재시작 + 테스트 렌더 1건 육안 확인 필요. 헤더 바와 영상 자막 오버레이는 미리보기하지 못했다.
-- **운영자 승인(2026-12-16): prod 배포 지시가 오면 두 패치도 같이 운영에 적용한다.** 순서 = AS prod 배포 → ASM 패치 적용 + `asm` 이미지 재빌드 → WaggleBot 패치 적용 + 렌더 워커 재시작 → 테스트 렌더 1건 육안 확인. 진행 중인 렌더·게시 잡이 없을 때 적용한다.
+- 인스타 피드: ASM `be364f6`로 2026-12-16 운영 적용. 롤백 이미지 = WSL `asm-rollback:pre-blind-ui`. 크롭은 구·신 UI 캡처 모두 지원.
+- 쇼츠·릴스: WaggleBot `9bc55e3`로 2026-12-16 운영 적용. 프레임 단위 렌더로 확인했고 TTS 포함 전체 렌더는 돌리지 않았다.
